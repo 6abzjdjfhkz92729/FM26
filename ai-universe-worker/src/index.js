@@ -47,9 +47,10 @@ async function callChatApi(url, apiKey, model, messages, provider) {
     const body = {
       model,
       messages,
-      temperature: 0.65,
-      max_tokens: 300
+      temperature: 0.65
     };
+    if (provider === "groq") body.max_completion_tokens = 300;
+    else body.max_tokens = 300;
     const headers = {
       "Authorization": "Bearer " + apiKey,
       "Content-Type": "application/json"
