@@ -113,7 +113,7 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      return response({ ok: true }, 204, origin, allowedOrigin);
+      return response({ ok: true }, 200, origin, allowedOrigin);
     }
 
     const url = new URL(request.url);
