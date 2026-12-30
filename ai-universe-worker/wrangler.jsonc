@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fm26-ai-universe",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "vars": {
+    "ALLOWED_ORIGIN": "https://6abzjdjfhkz92729.github.io"
+  }
+}
