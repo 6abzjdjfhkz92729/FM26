@@ -21,7 +21,7 @@ Prototype de simulation de management football en une seule page, conçu pour Gi
 
 ## Déploiement
 
-Dans GitHub : Settings → Pages → Deploy from branch → main → /(root).
+Dans GitHub : Settings → Pages → Build and deployment → Source : GitHub Actions. Le workflow `.github/workflows/pages.yml` publie le site à chaque mise à jour de `main`.
 
 La version actuelle ne dépend d'aucune API externe, donc elle fonctionne en statique. Les conversations de joueurs sont des simulations locales ; aucune clé d'API n'est stockée côté navigateur.
 
@@ -31,7 +31,7 @@ La version actuelle ne dépend d'aucune API externe, donc elle fonctionne en sta
 La passerelle est préparée dans `ai-universe-worker/`. Tant que son URL n'est pas renseignée dans `fm26-ai-config.js`, les discussions restent en **simulation locale** : aucune API externe n'est appelée.
 
 Quand elle sera activée, chaque message libre suivra ce parcours :
-1. Groq (`openai/gpt-oss-20b)) répond en tenant le rôle du contact sélectionné dans FM26.
+1. Groq (`openai/gpt-oss-20b`) répond en tenant le rôle du contact sélectionné dans FM26.
 2. OpenRouter (`openrouter/free`) relit la première réponse et apporte un avis complémentaire.
 3. Les deux interventions apparaissent séparément dans la conversation.
 
