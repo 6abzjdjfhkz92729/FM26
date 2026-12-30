@@ -33,7 +33,7 @@
   function updateNotice() {
     const panel = document.querySelector('.fm26-conversation');
     if (!panel) return;
-    const note = panel.querySelector('small.mu');
+    const note = panel.querySelector('.fm26-choice-list + div + small.mu');
     if (note) {
       note.textContent = endpoint
         ? 'AI Universe : ton message et un résumé de la carrière sont envoyés à Groq et OpenRouter. N’écris aucune information personnelle.'
