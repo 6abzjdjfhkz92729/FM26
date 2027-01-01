@@ -143,3 +143,78 @@ Une entrée ne passe de « triée » à « intégrée » qu'après :
 - Moteurs nouvellement activés : **0/93**.
 
 Ce document est un tri de préparation, pas un déploiement. Le total de 93 devra être réconcilié avec les doublons et les variantes lors de la conversion en registre technique.
+
+
+## Classement opérationnel — ordre conseillé d'intégration
+
+Ce classement privilégie d'abord les modèles utiles au code du projet, puis les moteurs généralistes, puis les outils spécialisés. Il ne signifie pas que les modèles sont déjà installables gratuitement : chaque ligne reste soumise aux contrôles d'accès, de licence, de coût et de compatibilité décrits plus haut.
+
+### Priorité 1 — premiers essais dans l'environnement existant
+
+1. **Qwen2.5-Coder 32B** — premier choix pour la programmation et la revue de code ; candidat Cloudflare à revalider.
+2. **Llama 4 Scout** — généraliste multimodal, utile pour analyser des demandes mêlant texte et images.
+3. **Gemma SEA-LION v4 27B** — complément multilingue.
+4. **Llama 3.2 Vision 11B** — analyse de captures d'écran et d'interfaces ; adaptateur vision distinct.
+5. **GPT-OSS 120B** — raisonnement et code, mais variante de la famille GPT-OSS déjà représentée ; ne pas compter comme nouvelle famille distincte et vérifier les limites de ressources.
+6. **Mistral 7B Instruct v0.2 LoRA** — candidat de chat léger, seulement après confirmation du tarif exact.
+7. **Llama Guard 3 8B** — filtre de sécurité, pas moteur de génération de code.
+
+Règle d'exécution : un seul essai court à la fois, après vérification du catalogue et du coût en Neurons. Ne pas lancer ces appels si le quota est épuisé. Les identifiants Clairic/Clef et PhoneLLM restent dans la file spécialisée, pas dans le routeur de chat.
+
+### Priorité 2 — programmation et ingénierie logicielle à évaluer
+
+8. **Qwen3-Coder-Next** — agent de programmation et modifications multi-étapes ; hébergement à vérifier.
+9. **Devstral Small 2 24B** — exploration et modification de codebases ; hébergement à vérifier.
+10. **IBM Granite 4.2** — raisonnement et code ; famille déjà représentée par Granite 4.0, donc ne pas compter automatiquement comme famille distincte.
+11. **Ai2 SERA** — candidat pour les tâches de développement et d'ingénierie logicielle.
+12. **Amazon LAR** — candidat orienté développement/agents.
+13. **JetBrains Mellum 2.1** — spécialité code.
+14. **Microsoft AesCode** — spécialité code.
+15. **IQuest-Q1** — raisonnement et programmation.
+16. **Cohere North Mini Code** — programmation.
+17. **CodeGemma** — génération et complétion de code ; famille dérivée de Gemma, à traiter comme variante spécialisée et non comme nouvelle lignée généraliste.
+18. **StarCoder2** — complétion de code ; licence BigCode OpenRAIL-M à examiner.
+19. **DeepSeek-Coder-V2** — programmation ; licence et ressources à examiner.
+20. **Xiaomi MiMo** — candidat code/raisonnement.
+21. **EKA-1** — candidat mathématiques, code et raisonnement ; matériel requis à vérifier.
+
+Les autres candidats de programmation du registre suivent dans cette priorité après vérification individuelle de leur identité, licence et mode d'hébergement. Les poids ouverts sans hôte disponible restent en statut needs-hosting, jamais active.
+
+### Priorité 3 — généralistes et raisonnement
+
+À traiter après les premiers moteurs de code : MiniMax M3.1 Flash, NVIDIA Nemotron (famille), GLM-5.x et GLM-4.x (en tenant compte des familles déjà représentées), Step-5 Preview, Kimi, DeepSeek V4, Qwen-SEA-LION, Cohere Command, Hunyuan, Meta Muse, Atria, Intern-S2, K-EXAONE, Olmo, A.X LLM, Ring, Ming, Arcee Neo, River, HyperCLOVA X et Olmicro.
+
+Les previews, variantes déjà représentées et modèles nécessitant plusieurs GPU sont relégués derrière les modèles dont l'accès et l'hébergement peuvent être démontrés.
+
+### Priorité 4 — outils spécialisés
+
+22. **Granite Docling V2** — extraction et compréhension de documents.
+23. **SPECTER3** — représentation et recherche documentaire.
+24. **Clipstral** — recherche multimodale.
+25. **Molmo 2 / Molmo 3 / MolmoWeb 2** — vision et compréhension d'interfaces.
+26. **Phi-4 Reasoning Vision** — raisonnement visuel.
+27. **Fara 1.5** — interaction avec interfaces, à isoler derrière des contrôles stricts.
+28. **PhoneLLM Mini Alpha 2** et **MiniCPM-o** — audio/voix.
+29. **Chronos-3** — prévision de séries temporelles.
+30. **Kumo Tabular / Kumo Relational** — analyse de données structurées.
+31. **Fastino GLiNER2 PII** — détection de données personnelles.
+32. **NVIDIA Nemotron Decision / Perplexity Decider / Sarvam-Prism** — décision et scoring structurés.
+33. **Clairic / Clef** — calcul, extraction et décisions multimodales.
+34. **PAN 2 / SeedWorld / NVIDIA Cosmos 3 / Hy-Nomas / FAR-1** — simulation et modèles du monde.
+35. **MedGemma 2** — recherche santé uniquement, jamais décision médicale.
+
+### Priorité 5 — en attente ou exclus
+
+- FLUNG 8B : exclu de tout usage commercial sous la licence non commerciale signalée.
+- Apertus et EuroLLM : attendre une autorisation officielle d'accès.
+- Tout modèle payant, déprécié, non compatible ou dont les conditions d'âge ne conviennent pas : ne pas activer.
+- Tout modèle sans infrastructure d'inférence : conserver en statut needs-hosting.
+
+### Compteur de suivi
+
+- Entrées documentaires classées : 93/93 (selon l'inventaire actuel, à dédupliquer lors du registre machine).
+- Nouveaux moteurs configurés : 0/93.
+- Nouveaux moteurs testés avec succès : 0/93.
+- Nouveaux moteurs activés : 0/93.
+
+Ordre de travail recommandé : vérifier d'abord les candidats Cloudflare de priorité 1, puis les modèles de code de priorité 2 qui disposent d'un hébergement réel. Ne jamais confondre priorité de recherche et disponibilité immédiate.
