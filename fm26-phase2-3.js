@@ -83,12 +83,12 @@ const d0=draw;draw=function(){d0();if(!M||!M.xg)return;const pt=$("pt");
 
 /* Actions du manager pendant le match */
 window.XE={
- sub(){if(!M||M.done||S.view!=="match")return;if(M.sb>=5)return alert("5 changements maximum.");
+ sub(){if(!M||M.done||S.view!=="match")return;const used=Math.max(Number(M.subsUsed)||0,Number(M.sb)||0);if(used>=5)return alert("5 changements maximum.");
   const L=M.lu,ou=L.filter(p=>GRP[p.pos]!=="G").sort((a,b)=>mc(a)-mc(b))[0],
   bn=S.sq.filter(p=>!L.includes(p)&&!(p.inj>0)&&GRP[p.pos]===GRP[ou.pos]).sort((a,b)=>ef(b)-ef(a))[0];
-  if(!bn)return alert("Aucun remplaçant disponible à ce poste.");
+  if(!ou||!bn)return alert("Aucun remplaçant disponible à ce poste.");
   if(!confirm("Remplacer "+ou.name+" (énergie "+Math.round(mc(ou))+"%) par "+bn.name+" ?"))return;
-  L[L.indexOf(ou)]=bn;M.in[bn.id]=M.min;M.sb++;ev("🔄",club(M.mineS)+" : "+lastN(bn.name)+" remplace "+lastN(ou.name))},
+  const slot=L.indexOf(ou);L[slot]=bn;if(Array.isArray(M.matchXI)&&M.matchXI.length===11)M.matchXI[slot]=bn;M.in[bn.id]=M.min;M.subsUsed=used+1;M.sb=used+1;ev("🔄",club(M.mineS)+" : "+lastN(bn.name)+" remplace "+lastN(ou.name))},
  tac(){if(!M||M.done)return;const k=Object.keys(MEN),n=k[(k.indexOf(S.tc.m)+1)%k.length];S.tc.m=n;
   M.m=MEN[n].map((v,i)=>v*STY[S.tc.s||"Control Possession"][i]);ev("◈","Nouvelle mentalité : "+(FR[n]||n))}};
 
