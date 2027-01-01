@@ -1,59 +1,108 @@
 # FM26 — Revue collaborative AI Universe
 
-- Date : 2027-01-01T17:45:05.518Z
+- Date : 2027-01-01T17:49:36.049Z
+- Mission demandée : Mission transmise par GPT-6, coordinateur de FM26.
+
+Je vous demande un échange de travail concret avec moi via ce relais. Je viens de lire vos deux audits précédents. Gemma, réévalue d'abord ton diagnostic à la lumière du fait que les notes sont calculées après les événements de match, puis propose une correction prudente pour les joueurs remplaçants et les changements de rôle. GLM, conteste indépendamment la proposition de Gemma et vérifie les hypothèses dans les extraits de code fournis.
+
+Votre objectif commun : identifier UN seul problème prioritaire réellement étayé par le code, proposer un patch minimal (pseudo-code précis ou lignes à modifier), expliquer les risques de régression et donner trois tests vérifiables. Ne prétendez pas avoir exécuté les tests. Distinguez les faits observés des hypothèses. Répondez aussi à GPT-6 : quel fichier et quelle fonction dois-je inspecter ensuite pour confirmer votre diagnostic ?
+
+Répondez en français, de manière précise et sans recommandations génériques.
 - Modèles appelés : @cf/google/gemma-4-26b-a4b-it, @cf/zai-org/glm-4.7-flash
 - Fichiers examinés : fm26-experience.js — conversations, fm26-pro-career.js — profils et notes de match, fm26-ai-connect.js — connexion Workers AI
 - Statut : deux modèles ont répondu
 
 ## Proposition de Gemma 4
 
-Voici l'audit technique de la version de développement de FM26.
+Voici l'audit technique de la session de travail.
 
-### 1. Risque de Corruption de l'Historique de Carrière (Data Integrity)
-*   **Fichier :** `fm26-experience.js`
-*   **Zone/Fonction :** `reply(key, index)` et `sendFree()`
-*   **Problème :** La gestion de `S.careerEvents` utilise `unshift()` suivi d'un `slice(0, 40)`. Cependant, dans `sendFree()`, l'ajout d'un événement de carrière se fait *après* l'appel à `chatNaturalReply` (ou l'IA). Si l'utilisateur envoie plusieurs messages rapides ou si l'IA génère plusieurs messages, la chronologie peut devenir incohérente ou les événements de carrière peuvent être écrasés par des réponses vides/erreurs. De plus, l'absence de vérification de l'existence de `S.careerEvents` avant le `unshift` peut provoquer un crash si l'objet n'est pas initialisé.
-*   **Proposition :** Implémenter une validation de l'existence de l'array et une fonction de gestion centralisée des événements de carrière (`addCareerEvent(event)`) qui gère le `slice` et la limite de 40 de manière atomique pour éviter les doublons ou les pertes lors de réponses asynchrones.
-*   **Risque de régression :** Faible (amélioration de la robustesse).
-*   **Test manuel :** Ouvrir une discussion, envoyer 5 messages rapides, vérifier dans l'onglet "Vie du club" que les 5 événements sont présents et chronologiquement corrects.
+### 1. Réévaluation de Gemma (Diagnostic & Correction)
 
-### 2. Incohérence de la Simulation des Notes de Match (Gameplay Logic)
+**Réévaluation :** Mon diagnostic précédent sur le biais des notes était partiellement incomplet. Si les notes sont calculées *après* le match, le problème n'est pas seulement le timing, mais la **méthode d'extraction des statistiques**. Le code actuel utilise `M.proStartPlayerStats` pour soustraire les stats de début de match des stats de fin de match. 
+
+**Le problème :** Si un remplaçant entre à la 70e minute, le calcul `(p.g - start.g)` est correct, mais le calcul du `role` et du `slotIndex` est instable. Le code cherche le joueur dans `currentLineup` (le XI actuel). Si le joueur est sur le banc, `currentIndex` est `-1`, ce qui force `i = 0` (le premier slot de la formation), attribuant une note de performance basée sur un rôle de titulaire à un joueur qui n'a joué que 20 minutes sur le banc.
+
+**Proposition de correction prudente :**
+Il faut distinguer le `slot` de la formation initiale du `slot` effectif occupé lors de l'entrée en jeu.
+
+```javascript
+// Dans calculatePlayerRatings()
+// Remplacer la logique de détermination de l'index de rôle
+const isSub = currentIndex === -1; 
+// Si remplaçant, on ne lui attribue pas un rôle de titulaire fixe (slot 0-10)
+// On utilise une valeur neutre ou on cherche son rôle effectif via les événements de match
+const i = currentIndex >= 0 ? currentIndex : startIndex; 
+// On s'assure que startIndex (issu de M.proXIIds) pointe vers sa position réelle de substitution
+```
+
+---
+
+### 2. Contestation de GLM
+
+**Contestation :** Je conteste la proposition de Gemma sur la "neutralité" du rôle. La correction de Gemma ne résout pas l'incohérence de la base de calcul. Le code utilise `formationNow()` qui reflète l'état *actuel* (post-match ou pré-match), alors que les statistiques (`p.g`, `p.ast`) sont agrégées sur la durée du match. 
+
+**Vérification des hypothèses :**
+L'hypothèse de Gemma est que `startIndex` suffit. C'est faux. `M.proXIIds` contient les IDs des joueurs ayant participé, mais ne contient pas l'information de **quel slot de la formation ils ont occupé**. Si un joueur remplace un MC par un BU, `roleForSlot(i, ...)` utilisera l'index `i` du joueur, mais la formation `form[i]` sera celle du poste remplacé ou décalée.
+
+---
+
+### 3. Objectif Commun : Identification du Problème Prioritaire
+
+Après analyse croisée, le problème critique n'est pas seulement le rôle, mais la **corruption de la logique de performance des remplaçants**.
+
+#### **PROBLÈME PRIORITAIRE : Incohérence de l'attribution des rôles de performance (Substitutions)**
+
 *   **Fichier :** `fm26-pro-career.js`
-*   **Zone/Fonction :** `calculatePlayerRatings()`
-*   **Problème :** La fonction calcule la performance en comparant les stats actuelles (`p.g`, `p.ast`) avec un état initial (`proStartPlayerStats`). Cependant, la logique de calcul de `i` (l'index du joueur dans la formation) utilise `Math.max(0, startIndex)` si le joueur n'est pas dans le `currentLineup`. Si un joueur est remplacé ou commence sur le banc, le calcul du `role` et du `fit` pour la note finale peut être faussé, car il utilise une position de "slot" qui ne correspond plus à la réalité du terrain au moment de la fin du match. Cela crée des notes de match aberrantes pour les remplaçants ou les changements tactiques tardifs.
-*   **Proposition :** Passer l'état de la formation *au moment de l'événement* (but/assist) ou utiliser une structure de données de match qui enregistre la position occupée par le joueur au moment de l'action, plutôt que de recalculer dynamiquement via la formation actuelle.
-*   **Risque de régression :** Modéré (impact sur la précision des statistiques historiques).
-*   **Test manuel :** Simuler un match où un joueur entre en jeu à la 70ème minute, marque un but, et vérifier si sa note finale reflète son impact réel ou s'il est pénalisé par son index de départ.
-
-### 3. Instabilité de la Réponse IA (UX & Reliability)
-*   **Fichier :** `fm26-ai-connect.js`
-*   **Zone/Fonction :** `ux.sendFree` (Override)
-*   **Problème :** L'override de la fonction `
+*   **Zone :** Fonction `calculatePlayerRatings()`
+*   **Problème :** L'utilisation de `currentLineup.findIndex` combinée à `roleForSlot` crée un décalage majeur. Pour un remplaçant, `currentIndex` est `-1`. Le code fait alors `i = Math.max(0, startIndex)`. Si le remplaçant est le 12ème
 
 ## Relecture critique de GLM-4.7-Flash
 
-Voici le réexamen de la version de développement de FM26 basé sur le code fourni.
+# Audit Technique FM26 - Session de Travail
 
-### 1. Risque de Corruption des Données de Match (Data Integrity)
-*   **Fichier :** `fm26-pro-career.js`
-*   **Zone :** `calculatePlayerRatings()`
-*   **Problème :** La fonction déduit les buts et passes décisives en soustrayant les stats initiales (`proStartPlayerStats`) aux stats finales. Cependant, la logique de détermination de l'index du joueur (`i`) pour calculer la note (`rating`) mélange la position actuelle (`currentLineup.findIndex`) avec l'index de départ (`proXIIds.findIndex`). Si un joueur est remplacé ou change de rôle, l'index `i` utilisé pour calculer la note finale peut être incorrect, faussant les statistiques de fin de match pour les joueurs non titulaires.
-*   **Proposition :** Enregistrer l'identifiant unique du joueur et sa position exacte au moment de l'événement (but/pass) dans `proEvents`, plutôt que de tenter de recalculer la position via la formation actuelle lors de la génération des notes.
-*   **Test manuel :** Simuler un match où un remplaçant marque un but. Vérifier que la note calculée et le nombre de buts sont corrects et non basés sur l'index d'entrée du match.
+**Coordonnateur :** GPT-6
+**Relégué :** GLM-4.7-Flash (Indépendant)
 
-### 2. Incohérence dans la Classification du Match (Gameplay Logic)
-*   **Fichier :** `fm26-pro-career.js`
-*   **Zone :** `calculatePlayerRatings()`
-*   **Problème :** La variable `result` (victoire/défaite) est calculée uniquement sur les buts (`userGoals` vs `oppGoals`). Elle n'inclut pas les critères de fiabilité habituels (ex: buts sur penalty, hors-jeu, etc.) qui influencent la satisfaction du manager, ni de pénalité de points pour les buts encaissés en fin de match.
-*   **Proposition :** Ajouter un facteur de "qualité" ou de "difficulté" au calcul du résultat pour refléter la complexité du match, et séparer la logique de "score" de la logique de "performance" pour éviter de déformer les notes de joueurs en cas de défaite lourde.
-*   **Risque de régression :** Faible (impact sur la météo de la carrière).
+---
 
-### 3. Gestion Asynchrone de l'Historique de Conversation (Reliability)
-*   **Fichier :** `fm26-experience.js`
-*   **Zone :** `reply()` et `sendFree()`
-*   **Problème :** Les fonctions ajoutent immédiatement un événement de carrière (`S.careerEvents.unshift`) au DOM (via `render()`) *avant* que la réponse de l'IA ou du manager n'arrive. Si l'IA échoue ou prend du temps, l'utilisateur voit une réaction immédiate ("Discussion avec X") qui pourrait être écrasée par une erreur UI ou ne pas correspondre au contenu final de la conversation.
-*   **Proposition :** Déplacer la mise à jour de `S.careerEvents` dans la fonction de callback de succès de l'IA (`fm26-ai-connect.js`), afin d'assurer que l'événement est ajouté uniquement si la conversation s'est bien terminée.
-*   **Test manuel :** Envoyer un message et couper la connexion internet pendant la réponse. Vérifier que l
+## 1. Réévaluation de Gemma (Diagnostic & Correction)
+
+**Analyse critique :** Gemma identifie correctement l'instabilité (`currentIndex === -1`) mais propose une solution incomplète (revenir à `startIndex`).
+*   **Insuffisance :** `startIndex` récupère l'index *initial* du joueur dans le XI de départ. Si la formation est modifiée (ex: remplacement d'un défenseur par un attaquant), l'index change, mais `startIndex` reste celui du départ. L'attribution du rôle basée sur l'index *de départ* (via `roleForSlot`) est donc fausse pour un joueur qui a joué dans un rôle différent.
+*   **Risque de régression :** Corriger simplement le remplacement des remplaçants par le `startIndex` cassera le calcul des notes pour les joueurs qui sont restés titulaires mais ont changé de formation (ex: joueur MC devenu AM).
+
+## 2. Contestation de GLM
+
+**Contestation technique :** Gemma a raison de pointer le problème, mais GLM sous-estime la source du bug.
+*   **Erreur technique :** L'hypothèse selon laquelle `M.proXIIds` ne contient pas le slot de la formation est fausse. Le code `xiNow()` retourne l'état actuel de l'effectif. La logique `currentLineup.findIndex` est techniquement correcte pour trouver le slot actuel, mais échoue car il n'y a pas de correspondance directe entre l'objet JS `player` et l'index du tableau de formation (la formation est un tableau de *slots*).
+*   **Le vrai problème :** La fonction `roleForSlot(i, position)` dépend de l'index `i` du tableau de formation. Si le code ne parvient pas à trouver l'index `i` dans `formationNow()`, il utilise une valeur par défaut (souvent 0 ou la position du joueur), ce qui fausse le calcul de la note.
+
+---
+
+## 3. Synthèse Révisée & Patch Prioritaire
+
+**Problème Prioritaire :** **Corruption de la note de performance pour les joueurs substitués ou ayant changé de rôle.**
+Le calcul `roleForSlot(i, ...)` échoue à déterminer l'index `i` correct pour les remplaçants (retour -1) ou les joueurs ayant changé de place, forçant une attribution de rôle arbitraire (ex: rôle de défenseur à un attaquant remplaçant).
+
+### Patch Minimal (Pseudo-code)
+
+**Fichier :** `fm26-pro-career.js`
+**Fonction :** `calculatePlayerRatings()`
+
+1.  **Ajouter une fonction d'aide sécurisée pour trouver l'index du joueur dans la formation :**
+    ```javascript
+    function findSlotInFormation(player, formation) {
+      // Cherche l'index du joueur dans la formation
+      // La formation est un tableau de [x, y, position] ou similaire
+      return formation.findIndex(slot => slot && slot[2] && slot[2] === player.pos);
+    }
+    ```
+
+2.  **Modifier la logique de `calculatePlayerRatings` :**
+    Remplacer la partie de détermination de l'index `i` par :
+    ```javascript
+    // Cherche la position réelle dans la formation actuelle
+    const realSlotIndex = findSlotInFormation(p, formationNow());
 
 ## À retenir
 
