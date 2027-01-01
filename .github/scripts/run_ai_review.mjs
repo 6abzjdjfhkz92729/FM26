@@ -55,8 +55,8 @@ function saveReport(sections, totalBatches, status, extra = "") {
   const report = [
     "# FM26 — Débat complet AI Universe",
     "",
-    "- Conseil AI Universe : 100 sièges de spécialistes répartis en sept cellules de modèles.",
-    "- Les 100 sièges sont des rôles spécialisés portés collectivement par sept moteurs ; ils ne constituent pas 100 fournisseurs ou processus IA indépendants.",
+    "- Conseil AI Universe : 193 profils d'agents spécialisés répartis en sept cellules de modèles.",
+    "- Les 193 profils sont des rôles spécialisés portés collectivement par sept moteurs ; ils ne constituent pas 193 fournisseurs ou processus IA indépendants.",
     "- Lots prévus : " + totalBatches,
     "- Lots traités : " + sections.length,
     "- État : " + status,
@@ -75,7 +75,7 @@ function saveReport(sections, totalBatches, status, extra = "") {
       "",
       item.glm || item.warning || "Aucune réponse.",
       "",
-      "#### Contributions des 20 spécialistes",
+      "#### Contributions des agents spécialistes",
       "",
       ...(item.agents || []).flatMap(agent => [
         "##### " + agent.speaker + " — " + (agent.agentIds || []).join(", "),
