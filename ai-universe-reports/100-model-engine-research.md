@@ -547,3 +547,108 @@ Cette vague élargit volontairement la sélection au-delà du football. Le proje
 ### Règles de sélection conservées
 
 AI Universe ne sera pas limité au football : le football est le domaine du jeu, mais les moteurs recherchés doivent être performants de manière générale. Priorité aux modèles de qualité en raisonnement, code, recherche et usage d'outils. Les modèles ouverts à télécharger ne sont pas automatiquement gratuits à exécuter : matériel, hébergement et consommation doivent rester à 0 € pour toute intégration. Les crédits d'essai temporaires ne sont pas comptés comme gratuité durable. Aucun fournisseur réservé aux adultes ne doit être utilisé ni faire l'objet d'un contournement d'âge.
+
+
+## Inventaire consolidé et dédoublonné — 1er janvier 2027
+
+Cette section corrige les anciens chiffres approximatifs. Le code du Worker a été relu : il contient exactement 7 identifiants de modèles configurés. Le registre de recherche permet d'identifier 47 familles/candidats supplémentaires listés ci-dessous, mais ils ne sont ni tous gratuits, ni tous accessibles, ni tous testés. Cinq modèles spécialisés supplémentaires du catalogue NVIDIA sont aussi répertoriés à part car ils ne sont pas des assistants conversationnels généralistes.
+
+### A. Les 7 moteurs actuellement configurés dans le Worker
+
+1. Google Gemma 4 26B A4B — `@cf/google/gemma-4-26b-a4b-it`
+2. Z.AI GLM-4.7-Flash — `@cf/zai-org/glm-4.7-flash`
+3. Alibaba Qwen3.8-27B — `@cf/qwen/qwen3.8-27b`
+4. OpenAI GPT-OSS 20B — `@cf/openai/gpt-oss-20b`
+5. IBM Granite 4.0 H Micro — `@cf/ibm-granite/granite-4.0-h-micro`
+6. Meta Llama 3.3 70B — `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+7. Mistral Small 3.1 24B — `@cf/mistralai/mistral-small-3.1-24b-instruct`
+
+« Configuré » signifie que l'identifiant est présent dans le Worker, pas que les sept modèles ont tous passé un test de réponse récent dans cette consolidation.
+
+### B. Les 47 familles/candidats supplémentaires consignés
+
+**Cloudflare, vision, sécurité, voix et modèles à accès restreint**
+1. Qwen2.5-Coder 32B.
+2. Meta Llama 4 Scout.
+3. Meta Llama 3.2 Vision 11B.
+4. Gemma SEA-LION v4 27B.
+5. Meta Llama Guard 3 8B.
+6. Clairic (incluant Clairic Flash).
+7. Clef (incluant Clef 2, Clef Flash et Clef Omni).
+8. Daily.co PhoneLLM Mini Alpha 2.
+9. Mistral 7B Instruct v0.2 LoRA.
+10. Swiss AI Apertus 1.5 8B — accès sur demande, non disponible tant qu'il n'est pas accordé.
+11. EuroLLM 9B Instruct — accès sur demande, non disponible tant qu'il n'est pas accordé.
+
+**Modèles ouverts orientés code et checkpoints regroupés par famille**
+12. Qwen3-Coder (30B-A3B, 480B-A35B, Coder-Next et variantes Base/Instruct documentées).
+13. IBM Granite 4.2 (3B, 8B, 30B).
+14. StarCoder2 (3B, 7B, 15B).
+15. DeepSeek-Coder-V2 (Lite 16B et 236B, Base/Instruct).
+16. Devstral (Small 2 24B et Devstral 2 123B).
+17. Google CodeGemma (2B, 7B, 7B IT).
+18. Ai2 SERA (8B, 14B, 32B et variantes GA).
+
+**Modèles généralistes/agentiques repérés dans les catalogues NVIDIA et Z.AI**
+19. MiniMax M3.1 Flash.
+20. NVIDIA Nemotron 3.5 (Super VL 120B-A12B, Bolt 74B-A9B, Bolt E4B, Lightning 30B-A3B — regroupés en une famille).
+21. Z.AI GLM-5.3 Flash.
+22. Step-5 Preview.
+23. Inkling 2 (Mini et Small).
+24. Kimi K3.1 Pro — endpoint affiché comme gratuit lors de la recherche, disponibilité et conditions à revalider.
+25. Z.AI GLM-4.5 Flash.
+26. Z.AI GLM-4.6V Flash.
+27. DeepSeek V4.1 Flash.
+28. NVIDIA Nemotron 3 Ultra 550B-A55B.
+29. AI Singapore Qwen-SEA-LION v5.
+
+**Autres familles ouvertes et agents polyvalents**
+30. Reflection Beam.
+31. Amazon Ergo.
+32. Cohere Command A+.
+33. Amazon LAR (9B et 27B).
+34. JetBrains Mellum 2.1 (Thinking et Instruct).
+35. Microsoft AesCode (8B et 32B).
+36. InternScience Sage-A1.5.
+37. Xiaomi MiMo (MiMo-V2.6-Distill-Qwen-9B).
+38. IQuest-Q1.
+39. Cohere North Mini Code.
+40. Ornith 1.0.
+41. Recursive Flint 1.1.
+42. Nex-N2.5.
+43. Tencent Hunyuan Hy4 Preview.
+44. Meta Muse Glimmer.
+45. Institute of Foundation Models K2-Horizon.
+46. Liquid AI LFM2.5.
+47. Kolibri 1.1 — repéré dans la recherche, mais pas retenu comme candidat de code confirmé.
+
+Les tailles, quantifications, variantes Instruct/Thinking et checkpoints d'une même famille sont regroupés ici pour éviter de les compter comme plusieurs moteurs indépendants. GPT-OSS 120B est également une variante de la famille GPT-OSS déjà représentée dans les sept modèles configurés ; il n'est donc pas ajouté aux 47.
+
+### C. Cinq modèles spécialisés supplémentaires, non conversationnels
+
+Ils peuvent être des outils complémentaires, mais ne doivent pas être présentés comme des assistants généralistes :
+1. NVIDIA Nemotron 3.5 Decision 8B.
+2. Perplexity Decider v1.3.
+3. Fastino GLiNER2 PII.
+4. Kumo Tabular.
+5. Kumo Relational.
+
+### D. Modèles identifiés mais exclus du décompte des candidats intégrables
+
+- Kimi K2.6 : tarif/conditions non compatibles avec la règle 0 € vérifiée.
+- GLM-5.2 et GLM-5.3 (dont variantes Flash) : accès payant ou conditions non validées dans le catalogue consulté.
+- DeepSeek V4 Flash 0731, DeepSeek V4.1 Flash 1017/1214 et DeepSeek V4 Pro 0813 : modèles soumis à conditions payantes ; les variantes appartiennent à la famille DeepSeek V4 déjà listée comme candidat à part.
+- Mistral Medium 3.5 128B : repéré mais déprécié, donc pas candidat pour une nouvelle intégration.
+- Gemini API : le fournisseur impose des conditions d'âge incompatibles avec l'utilisateur ; aucune intégration ni création de compte ne doit être proposée.
+- OpenRouter : conditions d'âge 18+ ; exclu.
+- Groq, SambaNova, Hugging Face Inference Providers, Cerebras et Alibaba Cloud Model Studio : les conditions de gratuité durable ou d'accès ne satisfont pas les critères retenus dans le rapport ; ne pas les compter comme moteurs gratuits activables.
+
+### E. Décompte exact selon les catégories du registre
+
+- 7 moteurs configurés dans le Worker.
+- 47 familles/candidats supplémentaires consignés, avec des statuts différents (accès sur demande, auto-hébergement, endpoint d'évaluation, gratuité non confirmée ou modèle non retenu).
+- 5 modèles spécialisés non conversationnels consignés à part.
+- Total documentaire : 59 entrées/familles répertoriées (7 + 47 + 5), **pas 59 moteurs gratuits et actifs**.
+- Moteurs nouvellement activés et testés lors de cette consolidation : 0.
+
+Le chiffre de 70 évoqué dans des échanges précédents n'est pas confirmé par le registre maître après dédoublonnage. Il provenait d'un mélange de checkpoints, tailles, variantes, endpoints et profils. Pour atteindre l'objectif de 100, il faut rechercher 41 nouvelles familles/candidats en plus des 59 entrées documentaires, puis vérifier leur caractère réellement distinct, leur accessibilité, leur coût et leurs performances. Les profils spécialisés ne sont jamais ajoutés au compteur des moteurs.
