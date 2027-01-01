@@ -406,3 +406,40 @@ La FAQ officielle indique une API gratuite de preuve de concept limitée à 10 r
 - Aucun de ces candidats n'est encore intégré au Worker.
 
 Ne pas confondre accès d'évaluation temporaire et service gratuit garanti pour une application en production.
+
+
+## Nouvelle vague — modèles ouverts 2026 vérifiés sur sources officielles (1er janvier 2027)
+
+Cette vague ajoute des candidats qui n'étaient pas dans les listes précédentes. Les poids sont téléchargeables, mais aucun de ces modèles n'est actuellement hébergé dans notre Worker. « Open-weight » ne veut pas dire « API gratuite » : l'exécution nécessite du matériel compatible ou un fournisseur d'inférence autorisé.
+
+| Modèle / checkpoint | Famille | Intérêt pour AI Universe | Réserve / statut |
+|---|---|---|---|
+| Beam | Reflection | Programmation, raisonnement, tâches agentiques longues | Poids Apache 2.0 annoncés ; modèle massif, infrastructure locale coûteuse ; non testé |
+| Amazon Ergo | Amazon Frontier Model Research | Ingénierie logicielle et workflows agentiques | Poids ouverts ; taille très importante ; non testé |
+| Command A+ (command-a-plus-05-2026) | Cohere | Raisonnement, agents, vision et multilingue | Apache 2.0 ; configuration matérielle lourde ; non intégré |
+| Nemotron 3.5 Super VL 120B-A12B | NVIDIA Nemotron | Agents spécialisés, raisonnement et multimodal | Poids ouverts ; matériel/serveur requis ; non testé |
+| Nemotron 3.5 Bolt 74B-A9B 24GB | NVIDIA Nemotron | Agent local compact pour tâches générales et tool use | Variante quantifiée optimisée pour 24 Go ; non testée |
+| Nemotron 3.5 Bolt E4B 4GB | NVIDIA Nemotron | Petit agent conversationnel local, interface vocale/embarquée | Variante compacte ; modèle dérivé de Gemma 4 avec post-entraînement NVIDIA ; non testé |
+
+Sources officielles :
+- Beam, annonce de Reflection (16 octobre 2026) : https://reflection.ai/blog/beam-is-available
+- Amazon Ergo, annonce Amazon (1er décembre 2026) : https://www.aboutamazon.com/amazon-ergo
+- Command A+, annonce Cohere : https://cohere.com/blog/command-a-plus
+- Command A+, fiche API et identifiant exact : https://docs.cohere.com/docs/command-a-plus
+- NVIDIA Nemotron 3.5 Super VL et Bolt : https://blogs.nvidia.com/blog/nemotron-3-5-super-vl/
+- Nemotron 3.5 Bolt 74B-A9B : https://research.nvidia.com/labs/nemotron/Nemotron-3.5-Bolt-24GB/
+- Nemotron 3.5 Bolt E4B : https://research.nvidia.com/labs/nemotron/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/
+
+### Modèle découvert mais non retenu comme candidat actif
+
+Mistral Medium 3.5 128B possède des capacités de raisonnement, de codage et d'outils, mais la documentation officielle indique qu'il est déprécié depuis le 31 octobre 2026 et recommande Mistral Large 4 pour les nouvelles intégrations. Il n'est donc pas retenu pour une nouvelle intégration. Source : https://docs.mistral.ai/models/model-cards/mistral-medium-3-5-26-04
+
+### Bilan de cette vague
+
+- 6 checkpoints/modèles documentés.
+- 4 familles supplémentaires représentées : Reflection, Amazon, Cohere et NVIDIA Nemotron.
+- 1 modèle Mistral identifié mais écarté car déprécié.
+- 0 moteur activé ou testé depuis le Worker.
+- Aucun de ces modèles ne doit être compté comme « gratuit hébergé » : les poids ouverts nécessitent un environnement de calcul, et les services gérés ont leurs propres conditions, quotas et tarifs.
+
+Le compteur de modèles candidats doit continuer à distinguer les checkpoints, les familles indépendantes, les fournisseurs d'hébergement et les moteurs réellement actifs. Les six modèles ci-dessus ne sont pas six fournisseurs indépendants et ne doivent pas être présentés comme six agents opérationnels.
