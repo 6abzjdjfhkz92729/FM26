@@ -103,7 +103,7 @@ async function postProviderJson(url, headers, body, provider) {
 }
 
 async function askGemini(env, messages, maxTokens) {
-  const model = safeModelName(env.GEMINI_MODEL, "gemini-3-flash-preview");
+  const model = safeModelName(env.GEMINI_MODEL, "gemini-3.8-flash");
   const systemText = messages.filter(item => item && item.role === "system")
     .map(item => cleanText(item.content, 5000)).join("\n");
   const contents = messages.filter(item => item && item.role !== "system")
