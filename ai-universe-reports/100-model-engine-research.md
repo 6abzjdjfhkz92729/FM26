@@ -1036,3 +1036,42 @@ Cette vague ajoute une famille généraliste orientée programmation/agents et t
 - Il reste 13 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et modèles spécialisés documentés, pas 87 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
+
+
+
+## Nouvelle vague de recherche — Fara1.5 et Hy-Nomas (1er janvier 2027)
+
+Cette recherche ajoute deux familles spécialisées distinctes, utiles pour les capacités d'interaction avec des interfaces et de simulation vidéo interactive. Aucune nouvelle famille généraliste de conversation/code n'a été validée dans cette vague.
+
+### Modèles spécialisés ajoutés
+
+| Modèle spécialisé | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Fara1.5 | Microsoft Research | Famille de Computer Use Agents en 4B, 9B et 27B ; boucle observe-réfléchis-agis à partir de captures d'écran, commandes souris/clavier et navigation web ; entraînement sur des tâches de navigateur réalistes | Les trois tailles sont regroupées en une entrée. Les poids sont annoncés sous licence MIT. Modèle spécialisé d'utilisation d'interface, pas un LLM généraliste indépendant ; construit sur Qwen3.5, déjà présent dans l'inventaire, donc ne compte pas comme nouvelle famille de base. Non intégré ni testé dans AI Universe |
+| Hy-Nomas | Tencent | Modèle du monde vidéo interactif ; génère des segments vidéo successifs guidés par instructions textuelles et contrôle de caméra ; conserve l'historique pour permettre des interactions multi-tours et la cohérence du monde | Modèle spécialisé de génération vidéo/world model, pas un assistant généraliste. Poids et code publiés sous Apache-2.0 selon la model card ; l'inférence reste coûteuse en GPU et les ressources web démo nécessitent une infrastructure dédiée. Non intégré ni testé |
+
+### Sources primaires
+
+- Microsoft Research — Fara1.5 : https://www.microsoft.com/en-us/research/articles/fara1-5-computer-use-agent/
+- Dépôt officiel Microsoft Fara : https://github.com/microsoft/fara
+- Tencent — Hy-Nomas model card : https://huggingface.co/tencent/Hy-Nomas
+- Article scientifique Hy-Nomas : https://arxiv.org/abs/2610.36729
+
+### Déduplication et vérifications
+
+- Fara1.5 est compté comme une seule famille spécialisée malgré les trois tailles 4B/9B/27B. Sa base Qwen3.5 n'est pas recomptée.
+- Hy-Nomas est distinct de PAN 2, SeedWorld et Cosmos 3 : il se concentre sur la génération vidéo interactive segmentée et le contrôle de caméra au fil d'instructions successives.
+- Ornith 1.0 a été retrouvé dans la recherche récente mais figure déjà dans l'inventaire ; il n'est pas ajouté une deuxième fois.
+- K2 Horizon est déjà présent et n'est pas recompté.
+- Aucun modèle de cette vague n'est connecté ou testé dans le Worker. Les poids téléchargeables ne signifient pas que l'inférence est gratuite : le calcul GPU et l'hébergement peuvent coûter de l'argent. Aucun service payant ni aucune facturation ne sont autorisés.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 67 familles/candidats supplémentaires consignés.
+- 15 modèles/outils spécialisés consignés séparément (13 précédents + Fara1.5 + Hy-Nomas).
+- Total documentaire : 89 entrées (7 + 67 + 15).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 11 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et modèles spécialisés documentés, pas 89 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
