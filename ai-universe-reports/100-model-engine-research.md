@@ -118,3 +118,48 @@ Le catalogue Cloudflare seul ne permet pas d'atteindre 100 moteurs distincts act
 5. Continuer la recherche de modèles ouverts pouvant être exécutés localement, si le matériel disponible le permet, sans prétendre qu'ils sont hébergés ou actifs dans le Worker.
 
 Aucune clé API, aucun secret et aucun moyen de paiement ne doivent être ajoutés au dépôt GitHub.
+
+
+## Deuxième piste : modèles à poids ouverts pour hébergement local
+
+La recherche confirme qu'il existe des familles de modèles spécialisés en code dont les poids peuvent être téléchargés et exécutés sur une machine compatible. C'est une piste distincte des API Cloudflare : **ces modèles ne peuvent pas être ajoutés au Worker comme de simples identifiants**. Il faut un ordinateur/serveur avec suffisamment de mémoire et de puissance, puis héberger le modèle soi-même. Le téléchargement des poids peut être gratuit, mais l'inférence locale dépend du matériel et de son coût d'utilisation.
+
+### Candidats dont l'existence et les caractéristiques sont documentées
+
+| Famille | Checkpoints distincts repérés | Licence / réserve | Statut AI Universe |
+|---|---|---|---|
+| Qwen2.5-Coder | 0.5B, 1.5B, 3B, 7B, 14B, 32B Instruct | Apache 2.0 ; cartes des modèles et tailles publiées | Poids ouverts ; exécution locale à étudier |
+| Qwen3-Coder | 30B-A3B-Instruct | Apache 2.0 confirmé sur cette fiche | Poids ouverts ; exécution locale à étudier |
+| Granite 4.2 | 3B, 8B, 30B | Apache 2.0 confirmé sur les fiches consultées | Modèles généralistes avec compétences code/raisonnement |
+| StarCoder2 | 3B, 7B, 15B | BigCode OpenRAIL-M ; licence avec conditions d'utilisation à examiner | Modèles code ; pas une licence Apache permissive |
+| DeepSeek-Coder-V2 | Lite 16B Base/Instruct et 236B Base/Instruct | Licence DeepSeek dédiée ; lire les conditions d'usage du modèle | Poids ouverts ; ressources matérielles importantes |
+| Devstral | Devstral 2 123B et Devstral Small 2 24B | Licence modifiée MIT pour Devstral 2 ; Apache 2.0 pour Small 2 | Modèles d'ingénierie logicielle ; vérifier le déploiement local |
+
+Sources officielles :
+- Qwen2.5-Coder : https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct et https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct
+- Qwen3-Coder : https://github.com/QwenLM/Qwen3-Coder et https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct
+- Granite 4.2 : https://huggingface.co/ibm-granite/granite-4.2-3b ; https://huggingface.co/ibm-granite/granite-4.2-8b ; https://huggingface.co/ibm-granite/granite-4.2-30b
+- StarCoder2 : https://huggingface.co/bigcode/starcoder2-3b ; https://huggingface.co/bigcode/starcoder2-7b ; https://huggingface.co/bigcode/starcoder2-15b
+- DeepSeek-Coder-V2 : https://github.com/deepseek-ai/DeepSeek-Coder-V2
+- Devstral : https://mistral.ai/news/devstral-2-vibe-cli/
+
+### Décompte local prudent
+
+Cette première liste représente 19 checkpoints distincts repérés (en comptant les tailles et variantes Base/Instruct séparément). Ce sont des candidats de modèles à poids ouverts, pas 19 services API gratuits, pas 19 moteurs installés, et pas 19 réponses testées. Les variantes d'une même famille sont différentes en poids mais partagent une même lignée ; AI Universe devra afficher à la fois le nombre de checkpoints et le nombre de familles pour éviter de gonfler artificiellement la diversité.
+
+Les modèles 30B, 123B et 236B nécessitent des ressources importantes. Même les petits modèles doivent être mesurés sur le matériel réel avant de promettre une utilisation fluide. Aucun de ces poids n'est actuellement hébergé dans notre Worker.
+
+### Ce que cette piste change
+
+- Elle permet d'élargir la liste des modèles de programmation sans dépendre d'une API facturée à la requête.
+- Elle ne rend pas les modèles gratuits à exécuter dans le cloud : le calcul doit être fourni par une machine disponible.
+- Elle ne permet pas de lancer 100 modèles simultanément sur un petit serveur ou dans Cloudflare Workers.
+- Il faut connaître les capacités de la machine d'hébergement avant de décider quels modèles sont réellement exploitables.
+
+## Mise à jour du décompte
+
+- 7 moteurs déjà configurés dans le Worker.
+- 14 candidats Cloudflare supplémentaires identifiés au catalogue (non testés).
+- 19 checkpoints à poids ouverts identifiés pour une éventuelle exécution locale (non installés, non testés).
+- Les deux listes peuvent se recouper sur certains modèles sous-jacents ; il faudra dédupliquer avant de produire un total global.
+- Aucun nouveau moteur déclaré actif.
