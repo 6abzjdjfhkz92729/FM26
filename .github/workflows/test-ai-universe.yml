@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/test-ai-universe.yml"
       - "ai-universe-worker/src/index.js"
+      - "ai-universe-worker/test-trigger.txt"
 jobs:
   test:
     runs-on: ubuntu-latest
