@@ -5,18 +5,18 @@ const recentRequests = new Map();
 const MODEL_ONE = "@cf/google/gemma-4-26b-a4b-it";
 const MODEL_TWO = "@cf/zai-org/glm-4.7-flash";
 const CORE_AGENT_IDS = {
-  gemma: ["architecte", "javascript", "match_engine"],
-  glm: ["tactics", "football_realism", "data_integrity"]
+  gemma: ["architecte","javascript","match_engine","tactics","football_realism","data_integrity","transfers","players","player_ai","press","inbox","supporters","saves","performance"],
+  glm: ["accessibility","qa","security","automated_tests","interface","directeur_produit","typescript","architecture_front","architecture_backend","modules_js","async_js","state_management","dom_events","browser_compat"]
 };
 
 // Additional Cloudflare-hosted models. They require no separate provider API key.
 // Optional model seats are attempted only when enabled in Worker configuration; failures are reported without paid fallback.
 const EXTRA_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "raisonnement, compréhension et revue de code", agentIds: ["transfers","players","player_ai"] },
-  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "raisonnement et analyse technique", agentIds: ["press","inbox","supporters"] },
-  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "suivi d'instructions et tâches agentiques", agentIds: ["saves","performance","accessibility"] },
-  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "analyse générale et revue de code", agentIds: ["qa","security","automated_tests"] },
-  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement", agentIds: ["interface", "directeur_produit"] }
+  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "développement et systèmes joueurs", agentIds: ["ios_safari","responsive_css","css_arch","ui_components","rendering","memory_leaks","profiling","web_vitals","storage_local","save_migrations","serialization","data_validation","api_contracts","worker_runtime"] },
+  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "programmation, presse et messagerie", agentIds: ["ai_orchestration","prompt_engineering","token_budget","rate_limits","fault_tolerance","logging","observability","security_web","xss","privacy","secrets","github_actions","ci_cd","deployment"] },
+  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "programmation, sauvegardes et performance", agentIds: ["unit_tests","integration_tests","e2e_tests","regression_tests","test_fixtures","mocking","property_tests","debugging","code_review","refactoring","lint_quality","accessibility_code","i18n","deterministic_rng"] },
+  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "programmation, qualité et sécurité", agentIds: ["match_state","match_events_code","substitution_code","referee_logic","tactics_engine","player_progression_code","transfer_engine","inbox_engine","career_persistence","data_consistency","match_balance","competition_rules","calendar_logic","player_roles","training_design"] },
+  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
 ];
 
 const AI_UNIVERSE_AGENTS = [
@@ -39,7 +39,87 @@ const AI_UNIVERSE_AGENTS = [
   { id: "security", name: "Expert sécurité", mission: "validation des entrées, secrets et surface d'attaque" },
   { id: "automated_tests", name: "Expert tests automatisés", mission: "tests unitaires, intégration et vérifications reproductibles" },
   { id: "interface", name: "Designer interface FM", mission: "interface, navigation et cohérence visuelle FM" },
-  { id: "directeur_produit", name: "Président du conseil et directeur game design", mission: "équilibre, immersion, priorisation, vision globale et arbitrage des propositions" }
+  { id: "directeur_produit", name: "Président du conseil et directeur game design", mission: "équilibre, immersion, priorisation, vision globale et arbitrage des propositions" },
+  { id: "typescript", name: "Expert TypeScript", mission: "types robustes", specialty: "code" },
+  { id: "architecture_front", name: "Architecte frontend", mission: "composants frontend", specialty: "code" },
+  { id: "architecture_backend", name: "Architecte backend", mission: "services et contrats", specialty: "code" },
+  { id: "modules_js", name: "Expert modularisation JS", mission: "modules et dépendances", specialty: "code" },
+  { id: "async_js", name: "Expert JavaScript asynchrone", mission: "promesses et concurrence", specialty: "code" },
+  { id: "state_management", name: "Expert gestion des états", mission: "source de vérité", specialty: "code" },
+  { id: "dom_events", name: "Expert événements DOM", mission: "écouteurs et propagation", specialty: "code" },
+  { id: "browser_compat", name: "Expert compatibilité navigateurs", mission: "Safari et Chrome", specialty: "code" },
+  { id: "ios_safari", name: "Expert Safari iOS", mission: "viewport et stockage mobile", specialty: "code" },
+  { id: "responsive_css", name: "Expert CSS responsive", mission: "adaptation écrans", specialty: "code" },
+  { id: "css_arch", name: "Architecte CSS", mission: "organisation des styles", specialty: "code" },
+  { id: "ui_components", name: "Expert composants UI", mission: "composants réutilisables", specialty: "code" },
+  { id: "rendering", name: "Expert rendu navigateur", mission: "fluidité et reflows", specialty: "code" },
+  { id: "memory_leaks", name: "Expert fuites mémoire", mission: "cycle de vie", specialty: "code" },
+  { id: "profiling", name: "Expert profilage JS", mission: "mesure des performances", specialty: "code" },
+  { id: "web_vitals", name: "Expert performances web", mission: "chargement et réactivité", specialty: "code" },
+  { id: "storage_local", name: "Expert stockage local", mission: "localStorage et IndexedDB", specialty: "code" },
+  { id: "save_migrations", name: "Expert migrations sauvegardes", mission: "versions compatibles", specialty: "code" },
+  { id: "serialization", name: "Expert sérialisation", mission: "JSON et dates", specialty: "code" },
+  { id: "data_validation", name: "Expert validation données", mission: "schémas et contraintes", specialty: "code" },
+  { id: "api_contracts", name: "Expert contrats API", mission: "requêtes et réponses", specialty: "code" },
+  { id: "worker_runtime", name: "Expert Cloudflare Workers", mission: "runtime et bindings", specialty: "code" },
+  { id: "ai_orchestration", name: "Architecte orchestration IA", mission: "répartition des tâches", specialty: "code" },
+  { id: "prompt_engineering", name: "Expert prompts", mission: "consignes et sorties structurées", specialty: "code" },
+  { id: "token_budget", name: "Expert budget tokens", mission: "contexte et quotas", specialty: "code" },
+  { id: "rate_limits", name: "Expert limitation débit", mission: "quotas et reprise", specialty: "code" },
+  { id: "fault_tolerance", name: "Expert tolérance pannes", mission: "timeouts et reprise", specialty: "code" },
+  { id: "logging", name: "Expert journalisation", mission: "logs et diagnostic", specialty: "code" },
+  { id: "observability", name: "Expert observabilité", mission: "santé et traçabilité", specialty: "code" },
+  { id: "security_web", name: "Expert sécurité web", mission: "CORS et contrôle accès", specialty: "code" },
+  { id: "xss", name: "Expert prévention XSS", mission: "rendu sûr", specialty: "code" },
+  { id: "privacy", name: "Expert confidentialité", mission: "minimisation données", specialty: "code" },
+  { id: "secrets", name: "Expert gestion secrets", mission: "protection des clés", specialty: "code" },
+  { id: "github_actions", name: "Expert GitHub Actions", mission: "déclencheurs et jobs", specialty: "code" },
+  { id: "ci_cd", name: "Architecte CI/CD", mission: "pipelines", specialty: "code" },
+  { id: "deployment", name: "Expert déploiement", mission: "publication et vérification", specialty: "code" },
+  { id: "unit_tests", name: "Expert tests unitaires", mission: "fonctions et cas limites", specialty: "code" },
+  { id: "integration_tests", name: "Expert tests intégration", mission: "interaction modules", specialty: "code" },
+  { id: "e2e_tests", name: "Expert tests end-to-end", mission: "parcours complets", specialty: "code" },
+  { id: "regression_tests", name: "Expert tests régression", mission: "prévention des retours bugs", specialty: "code" },
+  { id: "test_fixtures", name: "Expert données de test", mission: "fixtures déterministes", specialty: "code" },
+  { id: "mocking", name: "Expert mocks", mission: "simulation API", specialty: "code" },
+  { id: "property_tests", name: "Expert tests propriétés", mission: "invariants et cas générés", specialty: "code" },
+  { id: "debugging", name: "Expert débogage", mission: "reproduction des causes", specialty: "code" },
+  { id: "code_review", name: "Expert revue de code", mission: "preuves et risques", specialty: "code" },
+  { id: "refactoring", name: "Expert refactorisation", mission: "simplification sûre", specialty: "code" },
+  { id: "lint_quality", name: "Expert qualité statique", mission: "lint et erreurs", specialty: "code" },
+  { id: "accessibility_code", name: "Expert accessibilité technique", mission: "ARIA et focus", specialty: "code" },
+  { id: "i18n", name: "Expert internationalisation", mission: "formats et langues", specialty: "code" },
+  { id: "deterministic_rng", name: "Expert simulation déterministe", mission: "graine aléatoire", specialty: "code" },
+  { id: "match_state", name: "Expert états du match", mission: "phases et chronomètre", specialty: "code" },
+  { id: "match_events_code", name: "Développeur événements match", mission: "ordre des événements", specialty: "code" },
+  { id: "substitution_code", name: "Développeur remplacements", mission: "règles et effectifs", specialty: "code" },
+  { id: "referee_logic", name: "Développeur logique arbitrale", mission: "fautes et sanctions", specialty: "code" },
+  { id: "tactics_engine", name: "Développeur moteur tactique", mission: "formations et consignes", specialty: "code" },
+  { id: "player_progression_code", name: "Développeur progression joueurs", mission: "attributs et évolution", specialty: "code" },
+  { id: "transfer_engine", name: "Développeur moteur transferts", mission: "offres et contrats", specialty: "code" },
+  { id: "inbox_engine", name: "Développeur messagerie", mission: "événements et priorités", specialty: "code" },
+  { id: "career_persistence", name: "Développeur persistance carrière", mission: "sauvegardes", specialty: "code" },
+  { id: "data_consistency", name: "Expert cohérence inter-modules", mission: "synchronisation", specialty: "code" },
+  { id: "match_balance", name: "Analyste équilibre simulation", mission: "plausibilité résultats", specialty: "football" },
+  { id: "competition_rules", name: "Expert règlements compétitions", mission: "ligues et coupes", specialty: "football" },
+  { id: "calendar_logic", name: "Expert calendrier football", mission: "journées et repos", specialty: "football" },
+  { id: "player_roles", name: "Expert rôles joueurs", mission: "postes et responsabilités", specialty: "football" },
+  { id: "training_design", name: "Expert entraînement", mission: "séances et développement", specialty: "football" },
+  { id: "morale_dynamics", name: "Expert vestiaire", mission: "moral et cohésion", specialty: "football" },
+  { id: "club_finance", name: "Expert finances club", mission: "budgets et salaires", specialty: "football" },
+  { id: "scouting", name: "Expert recrutement", mission: "observation joueurs", specialty: "football" },
+  { id: "youth_academy", name: "Expert centre formation", mission: "jeunes et progression", specialty: "football" },
+  { id: "media_sim", name: "Expert médias sportifs", mission: "réactions et narration", specialty: "football" },
+  { id: "ux_navigation", name: "Expert navigation UX", mission: "parcours écrans", specialty: "ux" },
+  { id: "ux_feedback", name: "Expert retours interface", mission: "chargement et erreurs", specialty: "ux" },
+  { id: "visual_hierarchy", name: "Expert hiérarchie visuelle", mission: "lisibilité", specialty: "ux" },
+  { id: "touch_interactions", name: "Expert interactions tactiles", mission: "gestes et zones tactiles", specialty: "ux" },
+  { id: "design_system", name: "Expert système design", mission: "cohérence visuelle", specialty: "ux" },
+  { id: "game_economy", name: "Directeur économie jeu", mission: "progression et équilibre", specialty: "product" },
+  { id: "career_immersion", name: "Directeur immersion carrière", mission: "continuité narrative", specialty: "product" },
+  { id: "feature_priorities", name: "Responsable priorisation", mission: "impact et effort", specialty: "product" },
+  { id: "player_experience", name: "Responsable expérience manager", mission: "clarté des décisions", specialty: "product" },
+  { id: "release_quality", name: "Responsable qualité produit", mission: "critères de sortie", specialty: "product" }
 ];
 
 function agentBrief(agentIds) {
@@ -308,8 +388,10 @@ export default {
         })),
         extra_cloudflare_models_enabled: extraCloudflareModelsEnabled(env),
         ai_universe_agent_seats: AI_UNIVERSE_AGENTS.length,
+        ai_universe_programming_specialists: AI_UNIVERSE_AGENTS.filter(agent => agent.specialty === "code").length,
         ai_universe_agents: AI_UNIVERSE_AGENTS,
         configured_cloudflare_backends: 2 + EXTRA_CLOUDFLARE_MODELS.length,
+        specialist_seats_per_backend: { gemma: CORE_AGENT_IDS.gemma.length, glm: CORE_AGENT_IDS.glm.length, qwen: EXTRA_CLOUDFLARE_MODELS[0].agentIds.length, gpt_oss: EXTRA_CLOUDFLARE_MODELS[1].agentIds.length, granite: EXTRA_CLOUDFLARE_MODELS[2].agentIds.length, llama: EXTRA_CLOUDFLARE_MODELS[3].agentIds.length, mistral: EXTRA_CLOUDFLARE_MODELS[4].agentIds.length },
         mode: "paid-providers-disabled-unless-explicitly-approved"
       }, 200, origin, allowedOrigin);
     }
