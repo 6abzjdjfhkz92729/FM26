@@ -443,3 +443,44 @@ Mistral Medium 3.5 128B possède des capacités de raisonnement, de codage et d'
 - Aucun de ces modèles ne doit être compté comme « gratuit hébergé » : les poids ouverts nécessitent un environnement de calcul, et les services gérés ont leurs propres conditions, quotas et tarifs.
 
 Le compteur de modèles candidats doit continuer à distinguer les checkpoints, les familles indépendantes, les fournisseurs d'hébergement et les moteurs réellement actifs. Les six modèles ci-dessus ne sont pas six fournisseurs indépendants et ne doivent pas être présentés comme six agents opérationnels.
+
+
+## Nouvelle vague — cinq familles de modèles ouvertes vérifiées (1er janvier 2027)
+
+Cette vague s'appuie sur les fiches officielles des équipes ou des dépôts de modèles. Elle ajoute cinq familles distinctes. Les modèles sont documentés et téléchargeables, mais aucun appel hébergé gratuit n'a été vérifié et aucun n'a été activé dans AI Universe.
+
+| Famille | Checkpoints / variantes vérifiés | Spécialité | Statut |
+|---|---|---|---|
+| Amazon LAR | LAR-9B, LAR-27B | Agents de programmation entraînés avec récompense de processus et tâches Lean 4 | Poids ouverts Apache 2.0 ; installation locale requise ; non testé |
+| JetBrains Mellum 2.1 | 12B-A2.5B Thinking, 12B-A2.5B Instruct | Agent de code qui explore un dépôt, modifie des fichiers, lance des commandes et vérifie les changements | Apache 2.0 ; auto-hébergement ; non testé |
+| Microsoft AesCode | AesCode-8B, AesCode-32B | Génération d'interfaces visuelles structurées en HTML/CSS : tableaux de bord, affiches, présentations | Apache 2.0 ; spécialisé design/code, pas un assistant généraliste ; non testé |
+| InternScience Sage-A1.5 | Sage-A1.5, Sage-A1.5-FP8 | Agent de recherche scientifique à long horizon, orchestration, vérification et usage d'outils | Apache 2.0 ; le dépôt précise qu'aucun fournisseur d'inférence n'est actuellement déployé ; non testé |
+| Xiaomi MiMo | MiMo-V2.6-Distill-Qwen-9B | Agent 9B pour programmation, tâches générales, vision et usage d'outils | Licence MIT indiquée sur la fiche ; checkpoint de recherche SFT ; non testé |
+
+### Résultats et limites documentés
+
+- Amazon indique pour LAR-27B un score publié de 84,2 % sur SWE-Bench Verified ; sa fiche précise que le checkpoint est post-entraîné depuis Qwen3.8-27B et fournit des instructions de service local avec GPU NVIDIA. Il s'agit du score annoncé par l'équipe, pas d'un test indépendant réalisé par nous.
+- Mellum 2.1 est un MoE de 12B paramètres au total avec 2,5B actifs et 131 072 tokens de contexte. JetBrains le décrit comme conçu pour les tâches agentiques dans des dépôts de code. Les versions Thinking et Instruct sont deux variantes du même modèle/famille, pas deux fournisseurs indépendants.
+- AesCode-32B part de Qwen3-VL-32B-Instruct et génère des documents visuels éditables en HTML/CSS. Sa fiche indique environ 65 Go de mémoire accélérateur pour les poids BF16 seuls ; ce n'est pas un modèle à déployer sur un petit serveur gratuit.
+- Sage-A1.5 est un modèle MoE de 35B orienté recherche scientifique et orchestration d'agents, pas un spécialiste de programmation logicielle. La fiche du checkpoint FP8 signale explicitement qu'il n'est pas déployé par un fournisseur d'inférence.
+- MiMo-V2.6-Distill-Qwen-9B est un checkpoint de distillation SFT de 9B. Xiaomi publie des résultats sur des benchmarks de code et d'agents, mais ce sont les résultats rapportés par l'équipe et non des tests d'AI Universe.
+
+### Sources primaires
+
+- Amazon LAR-27B : https://huggingface.co/amazon/LAR-27B
+- JetBrains Mellum 2.1 Thinking : https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking
+- JetBrains Mellum 2.1 Instruct : https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Instruct-MTP
+- Présentation officielle JetBrains : https://blog.jetbrains.com/ai/2026/10/mellum2-1-gets-to-work-a-fast-open-model-for-coding-agents/
+- Microsoft AesCode-32B : https://huggingface.co/microsoft/AesCode-32B
+- Projet Microsoft AesCode : https://github.com/microsoft/AesCode
+- InternScience Sage-A1.5-FP8 : https://huggingface.co/InternScience/Sage-A1.5-FP8
+- Xiaomi MiMo-V2.6-Distill-Qwen-9B : https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B
+
+### Décompte de cette vague
+
+- 5 nouvelles familles documentées.
+- 9 variantes/checkpoints cités dans les fiches et dépôts (les variantes d'une même famille ne doivent pas être comptées comme des fournisseurs indépendants).
+- 4 familles ont un lien direct avec le code ou la création d'interfaces par code ; Sage-A1.5 est un agent scientifique généraliste.
+- 0 moteur activé dans le Worker ; 0 nouvel appel API gratuit vérifié.
+
+Ces candidats enrichissent le catalogue de recherche, mais ne permettent pas d'augmenter le compteur des moteurs opérationnels. Les exigences de matériel, de licence, de disponibilité et d'âge du fournisseur doivent être vérifiées séparément avant toute intégration.
