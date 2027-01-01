@@ -163,3 +163,47 @@ Les modèles 30B, 123B et 236B nécessitent des ressources importantes. Même le
 - 19 checkpoints à poids ouverts identifiés pour une éventuelle exécution locale (non installés, non testés).
 - Les deux listes peuvent se recouper sur certains modèles sous-jacents ; il faudra dédupliquer avant de produire un total global.
 - Aucun nouveau moteur déclaré actif.
+
+
+## Mise à jour de vérification — 1er janvier 2027
+
+### Comptage du catalogue Cloudflare : correction de méthode
+
+La page officielle ouverte pendant cette vérification affiche 55 modèles dans le catalogue complet (toutes tâches confondues), lignes 27 à 39 et liste de modèles jusqu'à la ligne 323. Une recherche filtrée peut afficher un total différent selon le filtre ou l'indexation ; pour ce rapport, le chiffre retenu est celui de la page catalogue complète effectivement ouverte : 55. Source : https://developers.cloudflare.com/workers-ai/models/
+
+Le catalogue mélange plusieurs types de moteurs : génération de texte, embeddings, classement, classification, traduction, transcription audio, synthèse vocale et génération d'images. Ces moteurs ne sont pas tous interchangeables avec nos sept modèles de conversation. Un moteur de transcription ou d'image peut enrichir AI Universe comme outil spécialisé, mais ne doit pas être présenté comme un modèle conversationnel capable de relire le code.
+
+### Candidats supplémentaires prioritaires, à vérifier avant activation
+
+| Identifiant Cloudflare | Rôle | Décision |
+|---|---|---|
+| `@cf/qwen/qwen2.5-coder-32b-instruct` | LLM spécialisé programmation | Priorité de test ; distinct des 7 configurés |
+| `@cf/openai/gpt-oss-120b` | Raisonnement et développement | Priorité de test ; distinct de GPT-OSS 20B |
+| `@cf/meta/llama-4-scout-17b-16e-instruct` | LLM multimodal généraliste | Candidat, non testé |
+| `@cf/meta/llama-3.2-11b-vision-instruct` | Vision et analyse de captures | Outil visuel, pas spécialiste code |
+| `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Multilingue régional | Candidat généraliste spécialisé |
+| `@cf/meta/llama-guard-3-8b` | Classification de sécurité | Outil de contrôle, pas agent développeur |
+| `@cf/cloudflare/clairic` et `@cf/cloudflare/clairic-flash` | Extraction, calcul et prévision structurés | Outils de décision en aperçu |
+| `@cf/cloudflare/clef`, `clef-2`, `clef-flash`, `clef-omni` | Décision multimodale structurée | Outils de décision, non interchangeables avec un chat LLM |
+| `@cf/mistral/mistral-7b-instruct-v0.2-lora` | LLM généraliste léger | Tarif exact à confirmer avant tout appel |
+| `@cf/daily-co/phonellm-mini-alpha-2` | Agent vocal | Spécialiste voix |
+
+La page du catalogue confirme ces entrées et leurs descriptions : https://developers.cloudflare.com/workers-ai/models/
+
+### Limite mathématique du plan Cloudflare seul
+
+Le catalogue complet affiché compte 55 modèles au total, toutes tâches confondues. Sept identifiants sont déjà configurés dans notre Worker. Il est donc impossible d'obtenir 60 nouveaux moteurs distincts en restant exclusivement dans ce catalogue, même en comptant les modèles non conversationnels. Pour atteindre 60 ajouts, il faut nécessairement d'autres fournisseurs autorisés ou des modèles auto-hébergés sur une infrastructure distincte.
+
+### Fournisseurs externes : restriction d'éligibilité
+
+OpenRouter indique dans ses conditions officielles que son service est réservé aux personnes âgées d'au moins 18 ans : https://openrouter.ai/terms . Ce fournisseur est donc exclu de notre plan d'intégration pour cet utilisateur ; aucune procédure de contournement ne doit être proposée.
+
+La page gratuite OpenRouter indique par ailleurs que les variantes gratuites sont limitées et que les quotas les plus élevés dépendent d'un achat de crédits : https://openrouter.ai/collections/free-models/ . Cela ne change pas la décision d'exclusion.
+
+### Statut corrigé
+
+- 7 moteurs déjà configurés dans AI Universe.
+- 10 familles/entrées Cloudflare listées ci-dessus comme pistes additionnelles ou outils spécialisés ; certaines variantes Clef/Clairic doivent être comptées séparément seulement si l'identité de modèle est distincte et l'endpoint fonctionne.
+- 0 nouveau moteur activé ou testé pendant cette vérification.
+- 60 nouveaux moteurs ne peuvent pas être fournis par Cloudflare seul.
+- L'intégration doit rester désactivée par défaut tant que le modèle, son tarif, son endpoint et son quota gratuit ne sont pas confirmés.
