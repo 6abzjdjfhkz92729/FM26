@@ -60,6 +60,11 @@ if (!response.ok || !data.ok) {
 }
 
 const stamp = new Date().toISOString();
+const optionalReviews = Array.isArray(data.optional_reviews) ? data.optional_reviews : [];
+const optionalWarnings = Array.isArray(data.optional_warnings) ? data.optional_warnings : [];
+const externalSection = optionalReviews.length
+  ? optionalReviews.map(item => "### " + item.speaker + "\n\n" + item.text).join("\n\n")
+  : "Aucun fournisseur externe supplémentaire n’est activé.";
 const report = [
   "# FM26 — Revue collaborative AI Universe",
   "",
@@ -67,7 +72,7 @@ const report = [
   "- Mission demandée : " + task.replace(/\\s+/g, " "),
   "- Modèles appelés : " + (data.models || []).join(", "),
   "- Fichiers examinés : " + (data.files_reviewed || []).join(", "),
-  "- Statut : " + (data.partial ? "partiel" : "deux modèles ont répondu"),
+  "- Statut : " + (data.partial ? "partiel" : "revue terminée"),
   "",
   "## Proposition de Gemma 4",
   "",
@@ -77,12 +82,18 @@ const report = [
   "",
   data.glm_review || data.warning || "Aucune relecture reçue.",
   "",
+  "## Avis des autres IA activées",
+  "",
+  externalSection,
+  "",
+  optionalWarnings.length ? "## Avertissements fournisseurs\n\n" + optionalWarnings.join("\n") : "",
+  "",
   "## À retenir",
   "",
   data.note || "Les recommandations doivent être vérifiées et testées avant toute modification du jeu.",
   "",
   "Ce rapport est une aide à la revue. Il ne prouve pas que les tests du jeu ont été exécutés."
-].join("\n");
+].filter(Boolean).join("\n");
 
 fs.mkdirSync("ai-universe-reports", { recursive: true });
 fs.writeFileSync(path.join("ai-universe-reports", "last-review.md"), report, "utf8");
