@@ -110,11 +110,11 @@ const sections = [];
 let lastError = "";
 for (let i = 0; i < batches.length; i++) {
   if (i > 0) await sleep(REQUEST_DELAY_MS);
-  const task = (
-    baseTask.slice(0, 420) + userSection +
-    "\n\nLOT " + (i + 1) + "/" + batches.length +
-    ". Analyse précisément ces extraits. Ne prétends pas connaître les parties non présentes dans ce lot. Note les fonctions, dépendances et questions à recouper avec les autres lots."
-  ).slice(0, 690);
+  const task = [
+    baseTask.slice(0, 260),
+    userMessage ? "REMARQUES DU MANAGER : " + userMessage.slice(0, 220) : "Aucune remarque supplémentaire du manager.",
+    "LOT " + (i + 1) + "/" + batches.length + ". Analyse ces extraits précisément. Ne conclus pas sur les parties absentes. Note les fonctions et dépendances à recouper."
+  ].join("\n\n").slice(0, 690);
   try {
     const response = await fetch(endpoint, {
       method: "POST",
