@@ -26,31 +26,37 @@ Dans GitHub : Settings → Pages → Build and deployment → Source : GitHub Ac
 La version actuelle ne dépend d'aucune API externe, donc elle fonctionne en statique. Les conversations de joueurs sont des simulations locales ; aucune clé d'API n'est stockée côté navigateur.
 
 
-## AI Universe — conversations entre modèles
+## AI Universe — collaboration entre modèles
 
-La passerelle est préparée dans `ai-universe-worker/`. Tant que son URL n'est pas renseignée dans `fm26-ai-config.js`, les discussions restent en **simulation locale** : aucune API externe n'est appelée.
+Le Worker Cloudflare `ai-universe-worker/src/index.js` sert de passerelle entre FM26 et les modèles IA. Les conversations utilisent d’abord Gemma 4 puis GLM-4.7-Flash via Cloudflare Workers AI. Gemini, Mistral et ChatGPT peuvent ensuite donner un avis supplémentaire lorsqu’ils sont configurés et autorisés.
 
-Quand elle sera activée, chaque message libre suivra ce parcours :
-1. Groq (`openai/gpt-oss-20b`) répond en tenant le rôle du contact sélectionné dans FM26.
-2. OpenRouter (`openrouter/free`) relit la première réponse et apporte un avis complémentaire.
-3. Les deux interventions apparaissent séparément dans la conversation.
+Le Worker expose :
+- `/health` : état du service et liste des fournisseurs activés ;
+- `/chat` : conversations dans FM26 ;
+- `/dev-review` : revue collaborative du code, utilisée par GitHub Actions.
 
-### Activation nécessaire (à réaliser par un adulte responsable)
+### Sécurité des clés
 
-Le site GitHub Pages est statique : les clés API doivent rester sur un serveur, jamais dans le navigateur ou dans ce dépôt public.
+Le site GitHub Pages est public. **Ne place jamais de clé API dans un fichier JavaScript du site ou dans le dépôt GitHub.** Les clés doivent être ajoutées uniquement dans les secrets du Worker Cloudflare, sous les noms :
+- `GEMINI_API_KEY`
+- `MISTRAL_API_KEY`
+- `OPENAI_API_KEY`
 
-1. Un adulte responsable crée et gère le Worker Cloudflare sur l'offre gratuite. Le dépôt contient déjà `.github/workflows/ai-universe-worker.yml` pour le déploiement depuis GitHub Actions.
-2. Dans les secrets Actions du dépôt, ajouter `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le token doit uniquement autoriser le déploiement des Workers.
-3. Après le premier déploiement, ajouter dans les secrets du Worker Cloudflare : `GROQ_API_KEY` et `OPENROUTER_API_KEY`. Ne jamais les publier ni les envoyer dans une conversation.
-4. Copier l'adresse `workers.dev` du Worker et la placer dans `fm26-ai-config.js`, avec le chemin final `/chat`.
-5. Vérifier que la page de statut FM26 indique « Groq + OpenRouter connectés ».
+Les interrupteurs suivants sont des variables du Worker (pas des secrets) :
+- Gemini : `GEMINI_ENABLED=true`. Modèle par défaut : `gemini-3-flash-preview` ; il peut être remplacé par `GEMINI_MODEL`.
+- Mistral : `MISTRAL_ENABLED=true` et `MISTRAL_PAID_APPROVED=true`. Modèle par défaut : `mistral-small-latest`.
+- ChatGPT via API OpenAI : `OPENAI_ENABLED=true` et `OPENAI_PAID_APPROVED=true`. Modèle par défaut : `gpt-4.1-mini`.
 
-### Limites de gratuité
+**Ne mets pas les interrupteurs Mistral/OpenAI à true si tu veux rester à 0 €.** Ils sont bloqués tant que le marqueur d’autorisation de facturation correspondant n’est pas activé. Une clé ChatGPT classique ne suffit pas : l’API OpenAI est distincte de l’abonnement ChatGPT. Le mode gratuit Mistral ne comprend pas l’usage de l’API ; des appels API nécessitent un forfait qui l’inclut ou des crédits. Le niveau gratuit Gemini n’offre que certains modèles et quotas ; les limites peuvent changer. Le niveau gratuit Gemini peut également utiliser les requêtes et réponses pour améliorer les produits Google. Vérifie les conditions et le modèle disponible avant l’activation.
 
-- Groq utilise uniquement le modèle `openai/gpt-oss-20b`. Le compte fournisseur doit rester sur son offre Free ; ne pas passer à une formule payante.
-- OpenRouter utilise uniquement `openrouter/free`, son routeur de modèles gratuits. Aucun modèle payant ni module payant n'est demandé. Si un modèle gratuit ou le quota n'est plus disponible, la demande échoue au lieu de basculer vers un modèle payant.
-- Le Worker est prévu pour l'offre gratuite Cloudflare. Ne pas activer de formule payante.
-- Les quotas des fournisseurs peuvent changer et les réponses peuvent être temporairement indisponibles.
-- Les messages libres et un résumé des données de carrière sont transmis à Groq et OpenRouter pour produire les réponses. Ne pas saisir d'informations personnelles dans ces discussions.
+### Gratuité et limites
 
-La passerelle ne stocke pas les conversations sur son serveur. FM26 conserve les messages dans la sauvegarde locale du navigateur.
+- Le Worker doit rester sur Cloudflare Workers Free. Workers AI dispose d’une allocation gratuite quotidienne ; au-delà, les requêtes échouent sur l’offre Free au lieu de basculer automatiquement vers un service payant.
+- Aucun fournisseur payant n’est appelé sans les variables d’activation explicites décrites ci-dessus.
+- Les limites et modèles gratuits des fournisseurs peuvent changer. Une erreur de quota ne doit jamais provoquer de bascule vers un modèle payant.
+- Les messages libres et un résumé de la carrière peuvent être transmis aux fournisseurs activés pour produire leurs réponses. N’écris aucune information personnelle ou confidentielle dans ces conversations.
+- Le Worker ne stocke pas l’historique des conversations. FM26 conserve les échanges dans la sauvegarde locale du navigateur.
+
+### Déploiement
+
+Le workflow `.github/workflows/ai-universe-worker.yml` déploie le Worker lorsque des fichiers de `ai-universe-worker/` changent. Il utilise les secrets GitHub Actions `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le site FM26 reste publié par le workflow GitHub Pages.
