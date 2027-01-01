@@ -2,6 +2,7 @@
 /* Revue de développement Gemma + GLM disponible via le workflow AI Universe. */
 /* Nouvelle passe de revue après extension des réponses des modèles. */
 /* Revue demandée par GPT-6 via le relais de missions GitHub. */
+/* Second tour de revue technique demandé par GPT-6. */
 (function () {
   'use strict';
   if (window.FM26AIConnect) return;
