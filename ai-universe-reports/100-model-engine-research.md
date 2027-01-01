@@ -777,3 +777,41 @@ Cette vague ajoute des modèles multimodaux, compacts et spécialisés dans la c
 ### Vérification d'accès et de coût
 
 Les trois familles ajoutées sont documentées par leurs fiches de modèles, mais aucun service d'inférence gratuit permanent n'a été vérifié pour elles. LFM3 peut être exécuté localement sur du matériel compatible, mais cela ne rend pas le calcul cloud gratuit. Molmo2 et Velvet2 exigent également une infrastructure d'inférence. Avalon-M1-Mini est un modèle de recherche qui nécessite son environnement de coordination et une infrastructure adaptée. Aucune clé, aucun compte payant et aucun moyen de paiement ne sont ajoutés au Worker.
+
+
+## Nouvelle vague de recherche — 3 familles distinctes (1er janvier 2027)
+
+Cette vague ajoute trois familles qui n'apparaissaient pas dans le registre maître précédent. Les tailles, variantes et modalités d'une même famille sont regroupées ; elles ne sont pas comptées comme plusieurs moteurs.
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Molmo 2 | Allen Institute for AI (Ai2) | Compréhension d'images, de vidéos et d'images multiples ; pointage/localisation et suivi d'objets dans les vidéos | Variantes 4B, 8B et 7B-O regroupées en une famille ; Apache 2.0 annoncé, mais jeux de données tiers soumis à conditions d'usage propres ; non testé dans AI Universe |
+| LFM3 | Liquid AI | Modèles compacts pour agents locaux, appels d'outils, sorties structurées ; déclinaisons texte, vision et audio | Famille de checkpoints autour de 1,7B–2B ; licence LFM Open License v1.0, à lire avant usage ; la fiche précise que le petit modèle texte n'est pas recommandé pour le codage agentique complexe ; non testé |
+| Velvet2 | Almawave Labs | Raisonnement multilingue, français et autres langues européennes, compréhension de documents, génération structurée et usage d'outils ; variantes multimodales et vocales | Famille comprenant plusieurs tailles et modalités ; Velvet2-12B-A2.7B sous Apache 2.0 ; résultats de benchmarks publiés par l'équipe, non reproduits par AI Universe ; non testé |
+
+### Sources primaires consultées
+
+- Molmo 2 — annonce Ai2 : https://allenai.org/blog/molmo2
+- Molmo2-8B — fiche officielle : https://huggingface.co/allenai/Molmo2-8B
+- LFM3-1.7B — fiche officielle : https://huggingface.co/LiquidAI/LFM3-1.7B
+- Collection LFM3 — checkpoints texte, vision et audio : https://huggingface.co/collections/LiquidAI/lfm3
+- Velvet2-12B-A2.7B — fiche officielle : https://huggingface.co/AlmawaveLabs/Velvet2-12B-A2.7B
+
+### Déduplication et précisions
+
+- Molmo2 est regroupé en une seule famille ; ses variantes 4B, 8B et O ne sont pas comptées séparément.
+- LFM3 est distinct de LFM2.5 déjà répertorié : il s'agit d'une nouvelle génération et d'une nouvelle famille, pas d'une variante LFM2.5.
+- Velvet2 n'était pas présent dans le registre maître précédent ; les variantes texte, vision et speech restent regroupées.
+- Molmo3 n'est pas ajouté séparément dans cette vague : il reste à vérifier s'il doit être considéré comme une famille indépendante ou comme une nouvelle génération de la lignée Molmo.
+- Les modèles cités sont des poids téléchargeables ; cela ne signifie pas qu'un endpoint hébergé gratuit existe. Les trois familles ne sont ni connectées ni testées dans le Worker.
+
+### Compteur documentaire corrigé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 53 familles/candidats supplémentaires consignés (50 précédents + 3 nouveaux).
+- 5 outils spécialisés non conversationnels consignés à part.
+- Total documentaire : 65 entrées (7 + 53 + 5).
+- 0 moteur de cette vague activé ou testé depuis le Worker.
+- Il reste 35 entrées documentaires pour atteindre 100.
+
+Ce total de 65 est un inventaire de familles et d'outils, pas 65 moteurs gratuits, hébergés ou opérationnels. Les variantes d'une même famille ne sont pas comptées séparément et aucune intégration ne doit déclencher de facturation.
