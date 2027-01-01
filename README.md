@@ -43,7 +43,7 @@ Le site GitHub Pages est public. **Ne place jamais de clé API dans un fichier J
 - `OPENAI_API_KEY`
 
 Les interrupteurs suivants sont des variables du Worker (pas des secrets) :
-- Gemini : `GEMINI_ENABLED=true`. Modèle par défaut : `gemini-3-flash-preview` ; il peut être remplacé par `GEMINI_MODEL`.
+- Gemini : `GEMINI_ENABLED=true`. Modèle par défaut : `gemini-3.8-flash` ; il peut être remplacé par `GEMINI_MODEL`.
 - Mistral : `MISTRAL_ENABLED=true` et `MISTRAL_PAID_APPROVED=true`. Modèle par défaut : `mistral-small-latest`.
 - ChatGPT via API OpenAI : `OPENAI_ENABLED=true` et `OPENAI_PAID_APPROVED=true`. Modèle par défaut : `gpt-4.1-mini`.
 
