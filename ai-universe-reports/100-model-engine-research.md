@@ -779,39 +779,32 @@ Cette vague ajoute des modèles multimodaux, compacts et spécialisés dans la c
 Les trois familles ajoutées sont documentées par leurs fiches de modèles, mais aucun service d'inférence gratuit permanent n'a été vérifié pour elles. LFM3 peut être exécuté localement sur du matériel compatible, mais cela ne rend pas le calcul cloud gratuit. Molmo2 et Velvet2 exigent également une infrastructure d'inférence. Avalon-M1-Mini est un modèle de recherche qui nécessite son environnement de coordination et une infrastructure adaptée. Aucune clé, aucun compte payant et aucun moyen de paiement ne sont ajoutés au Worker.
 
 
-## Nouvelle vague de recherche — 3 familles distinctes (1er janvier 2027)
 
-Cette vague ajoute trois familles qui n'apparaissaient pas dans le registre maître précédent. Les tailles, variantes et modalités d'une même famille sont regroupées ; elles ne sont pas comptées comme plusieurs moteurs.
+## Nouvelle vague de recherche — A.X LLM Series (1er janvier 2027)
 
 | Famille | Organisation | Capacités documentées | Limites et statut |
 |---|---|---|---|
-| Molmo 2 | Allen Institute for AI (Ai2) | Compréhension d'images, de vidéos et d'images multiples ; pointage/localisation et suivi d'objets dans les vidéos | Variantes 4B, 8B et 7B-O regroupées en une famille ; Apache 2.0 annoncé, mais jeux de données tiers soumis à conditions d'usage propres ; non testé dans AI Universe |
-| LFM3 | Liquid AI | Modèles compacts pour agents locaux, appels d'outils, sorties structurées ; déclinaisons texte, vision et audio | Famille de checkpoints autour de 1,7B–2B ; licence LFM Open License v1.0, à lire avant usage ; la fiche précise que le petit modèle texte n'est pas recommandé pour le codage agentique complexe ; non testé |
-| Velvet2 | Almawave Labs | Raisonnement multilingue, français et autres langues européennes, compréhension de documents, génération structurée et usage d'outils ; variantes multimodales et vocales | Famille comprenant plusieurs tailles et modalités ; Velvet2-12B-A2.7B sous Apache 2.0 ; résultats de benchmarks publiés par l'équipe, non reproduits par AI Universe ; non testé |
+| A.X LLM Series (A.X K1 / A.X K2) | SK Telecom | Modèles orientés coréen avec raisonnement, code et longs contextes ; A.X K1 est un MoE de 519B paramètres (33B actifs) et A.X K2 un MoE de 688B (33B actifs), avec une branche multimodale et des modèles audio associés | Comptée comme une seule famille/ligne de modèles ; les modèles et licences varient selon le checkpoint ; poids publics annoncés, mais aucune inférence hébergée gratuite permanente vérifiée ; non connectée et non testée dans AI Universe |
 
-### Sources primaires consultées
+### Source primaire
 
-- Molmo 2 — annonce Ai2 : https://allenai.org/blog/molmo2
-- Molmo2-8B — fiche officielle : https://huggingface.co/allenai/Molmo2-8B
-- LFM3-1.7B — fiche officielle : https://huggingface.co/LiquidAI/LFM3-1.7B
-- Collection LFM3 — checkpoints texte, vision et audio : https://huggingface.co/collections/LiquidAI/lfm3
-- Velvet2-12B-A2.7B — fiche officielle : https://huggingface.co/AlmawaveLabs/Velvet2-12B-A2.7B
+- Page officielle SK Telecom — A.X LLM Series : https://sktelecom.github.io/en/project/axllm/ (liste A.X K2, A.X K1, A.X 4.0, A.X 3.1 et leurs licences).
 
-### Déduplication et précisions
+### Déduplication et pistes non comptées
 
-- Molmo2 est regroupé en une seule famille ; ses variantes 4B, 8B et O ne sont pas comptées séparément.
-- LFM3 est distinct de LFM2.5 déjà répertorié : il s'agit d'une nouvelle génération et d'une nouvelle famille, pas d'une variante LFM2.5.
-- Velvet2 n'était pas présent dans le registre maître précédent ; les variantes texte, vision et speech restent regroupées.
-- Molmo3 n'est pas ajouté séparément dans cette vague : il reste à vérifier s'il doit être considéré comme une famille indépendante ou comme une nouvelle génération de la lignée Molmo.
-- Les modèles cités sont des poids téléchargeables ; cela ne signifie pas qu'un endpoint hébergé gratuit existe. Les trois familles ne sont ni connectées ni testées dans le Worker.
+- Naive-N0.5-Flash n'est pas ajouté comme famille indépendante : sa fiche indique qu'il est construit sur MiMo-V2.5, lignée MiMo déjà présente dans le catalogue. Il reste une piste de fine-tuning/architecture orientée code et recherche IA, pas un moteur de base supplémentaire.
+- Jais 3 n'est pas compté comme nouvelle famille indépendante dans ce décompte : la publication IFM le rattache à la plateforme K2 Horizon déjà recensée ; ses modèles arabophones sont conservés comme déclinaison spécialisée.
+- Agent-Venus est un fine-tune de Qwen4 ; il n'est pas ajouté comme famille de base distincte.
+- Qwen3.6 est une évolution de la famille Qwen déjà inscrite ; Mistral Large 4 appartient à la famille Mistral déjà inscrite. Ni l'un ni l'autre ne gonfle le compteur.
+- Les variantes A.X K1, A.X K2, A.X 4.0 et A.X 3.1 sont regroupées dans une seule ligne de famille pour éviter le comptage artificiel de versions.
 
-### Compteur documentaire corrigé après cette vague
+### Compteur consolidé corrigé
 
 - 7 moteurs configurés dans le Worker.
-- 53 familles/candidats supplémentaires consignés (50 précédents + 3 nouveaux).
-- 5 outils spécialisés non conversationnels consignés à part.
-- Total documentaire : 65 entrées (7 + 53 + 5).
-- 0 moteur de cette vague activé ou testé depuis le Worker.
-- Il reste 35 entrées documentaires pour atteindre 100.
+- 60 familles/candidats supplémentaires consignés (59 précédents + A.X).
+- 6 modèles/outils spécialisés consignés séparément.
+- Total documentaire : 73 entrées (7 + 60 + 6).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 27 entrées documentaires pour atteindre 100.
 
-Ce total de 65 est un inventaire de familles et d'outils, pas 65 moteurs gratuits, hébergés ou opérationnels. Les variantes d'une même famille ne sont pas comptées séparément et aucune intégration ne doit déclencher de facturation.
+Important : ce chiffre est un inventaire de familles et d'outils distincts, pas 73 moteurs actifs, gratuits en hébergement ou testés. Les poids ouverts peuvent nécessiter du matériel puissant pour une exécution locale ; aucune activation payante ni facturation n'est autorisée.
