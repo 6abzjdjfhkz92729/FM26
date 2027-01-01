@@ -373,7 +373,7 @@
     right += '</div><div style="display:flex;gap:8px;margin-top:10px"><input id="fm26-free-message" placeholder="Ou écris ton propre message…" style="flex:1;min-width:0;background:#0c0c1b;color:#fff;border:1px solid #ffffff25;border-radius:8px;padding:10px"><button class="chip" onclick="FM26UX.sendFree()">Envoyer</button></div><small class="mu">Écris librement : le contact interprète ton message selon son rôle et les données de ta carrière.</small></div>';
     return '<div class="page-intro"><div><p class="eyebrow">VIE DU CLUB</p><h1>Discussions</h1><p>Parle à la direction, au staff et aux leaders du vestiaire.</p></div></div><div class="fm26-chat-layout">' + left + right + '</div>';
   }
-  function openTalk(key) { seedConversations(); if (S.chatThreads[key]) S.activeTalk=key; try{sv()}catch(e){}; render(); }
+  function openTalk(key) { seedConversations(); if (S.chatThreads[key]) { S.activeTalk=key; S.view='talk'; } try{sv()}catch(e){}; render(); }
   function reply(key, index) {
     const choices = chatChoices(key);
     const choice = choices[index];
