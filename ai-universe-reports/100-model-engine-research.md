@@ -520,3 +520,30 @@ Ces candidats enrichissent le catalogue de recherche, mais ne permettent pas d'a
 Les modèles déjà documentés dans les sections précédentes — notamment Qwen3-Coder-Next, Mellum 2.1, Beam, Amazon Ergo, Command A+, Nemotron, LAR, AesCode, Sage-A1.5 et MiMo — ne sont pas ajoutés une deuxième fois dans cette vague. Les différentes tailles d'Ornith et de Nex-N2.5 restent des variantes de famille, pas des fournisseurs indépendants. Les noms de rôles du registre de 193 profils ne sont pas des moteurs supplémentaires.
 
 Le rapport complet conserve toutes les sections et sources précédentes. Aucun modèle n'est déclaré opérationnel sans test réel depuis le Worker, et aucune intégration ne doit déclencher de facturation ou contourner une condition d'âge.
+
+
+## Nouvelle vague — modèles généralistes et agents polyvalents (1er janvier 2027)
+
+Cette vague élargit volontairement la sélection au-delà du football. Le projet a besoin de moteurs capables de programmer, raisonner, faire de la recherche, utiliser des outils, analyser des images et mener des tâches complexes dans plusieurs domaines.
+
+| Famille | Organisation | Capacités documentées | Limites pratiques | Statut |
+|---|---|---|---|---|
+| Muse Glimmer | Meta | Agent polyvalent multimodal : raisonnement multi-étapes, appels d'outils, récupération après erreur, analyse d'images et tâches de code | Modèle local d'environ 30B ; quantification et mémoire matérielle à prévoir ; les variantes 1.0/1.5 restent une même famille | Candidat généraliste prioritaire, non testé |
+| K2-Horizon | Institute of Foundation Models | Raisonnement, mathématiques, recherche approfondie, ingénierie logicielle, manipulation de fichiers et appels d'outils | Six tailles de 0,9B à 375B ; les tailles sont des variantes d'une famille ; disponibilité d'API chez des partenaires ne signifie pas gratuité | Candidat polyvalent prioritaire, non testé |
+| LFM2.5 | Liquid AI | Agents locaux rapides, raisonnement, programmation, outils et tâches multi-étapes | Famille de tailles et spécialisations ; l'API Liquid Console est payante après crédit de démarrage, donc ne pas la connecter pour notre objectif à 0 € | Candidat local léger, non testé |
+
+### Sources et vérifications
+
+- Meta présente Muse Glimmer 1.5 comme un modèle ouvert multimodal de 30B avec entrée texte/image/vidéo, contexte d'un million de tokens, appels d'outils parallèles et versions quantifiées. La fiche du modèle 1.0 détaille aussi les tâches agentiques, le code, la recherche d'erreurs et les besoins matériels. Les versions 1.0 et 1.5 sont regroupées dans une seule famille afin de ne pas gonfler le compteur. Sources : https://dev.meta.ai/docs/muse-glimmer ; https://huggingface.co/meta-models/Muse-Glimmer-30B ; https://ai.meta.com/research/publications/muse-glimmer-30b-an-on-device-agentic-model/
+- K2-Horizon est une famille de six modèles sous Apache 2.0, de 0,9B à 375B, publiée avec poids, données et code d'entraînement. La fiche du modèle 375B annonce un contexte de 512K et des tâches agentiques ; les scores restent ceux publiés par le laboratoire. Les six tailles comptent comme une famille, pas six fournisseurs. Sources : https://ifm.ai/k2/press-release/ ; https://huggingface.co/IFM/K2-Horizon-375B-A23B ; https://huggingface.co/IFM/K2-Horizon-32B
+- Liquid AI décrit LFM2.5-24B-A2B comme un modèle de raisonnement et d'agents, avec 24B paramètres totaux et environ 2B actifs, optimisé pour l'exécution locale et les appels d'outils. La société propose aussi une API facturée ; le crédit d'essai ne doit pas être considéré comme un service gratuit permanent. Sources : https://www.liquid.ai/blog/lfm2-5-24b-a2b ; https://huggingface.co/LiquidAI/LFM2.5-24B-A2B
+
+### Décompte de cette vague
+
+- 3 nouvelles familles généralistes documentées.
+- 3 familles utiles hors du football : programmation, recherche, raisonnement, multimodal et agents.
+- 0 moteur activé dans le Worker ; 0 nouvel appel API gratuit vérifié.
+
+### Règles de sélection conservées
+
+AI Universe ne sera pas limité au football : le football est le domaine du jeu, mais les moteurs recherchés doivent être performants de manière générale. Priorité aux modèles de qualité en raisonnement, code, recherche et usage d'outils. Les modèles ouverts à télécharger ne sont pas automatiquement gratuits à exécuter : matériel, hébergement et consommation doivent rester à 0 € pour toute intégration. Les crédits d'essai temporaires ne sont pas comptés comme gratuité durable. Aucun fournisseur réservé aux adultes ne doit être utilisé ni faire l'objet d'un contournement d'âge.
