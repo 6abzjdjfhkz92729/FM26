@@ -105,7 +105,7 @@ async function postProviderJson(url, headers, body, provider) {
 async function askGemini(env, messages, maxTokens) {
   const model = safeModelName(env.GEMINI_MODEL, "gemini-3-flash-preview");
   const systemText = messages.filter(item => item && item.role === "system")
-    .map(item => cleanText(item.content, 5000)).join("\\n");
+    .map(item => cleanText(item.content, 5000)).join("\n");
   const contents = messages.filter(item => item && item.role !== "system")
     .map(item => ({
       role: item.role === "assistant" ? "model" : "user",
@@ -128,7 +128,7 @@ async function askGemini(env, messages, maxTokens) {
   const parts = data && data.candidates && data.candidates[0] &&
     data.candidates[0].content && data.candidates[0].content.parts;
   const answer = Array.isArray(parts)
-    ? parts.map(part => part && part.text ? part.text : "").join("\\n").trim()
+    ? parts.map(part => part && part.text ? part.text : "").join("\n").trim()
     : "";
   if (!answer) throw new Error("GEMINI_EMPTY_RESPONSE");
   return answer.slice(0, 6500);
@@ -268,7 +268,7 @@ export default {
         "N'invente pas de tests exécutés, de fonctions absentes ou de résultats. Si une information manque, dis-le.",
         "Réponds en français, en Markdown concis. Ne fournis pas de secret et ne demande jamais de clé API.",
         "\\nCODE SOURCE :\\n" + sourceBundle
-      ].join("\\n");
+      ].join("\n");
 
       let proposal;
       try {
@@ -290,7 +290,7 @@ export default {
         "Conteste les affirmations fragiles, repère les erreurs techniques et les risques de régression. Garde les idées utiles.",
         "Termine par une synthèse révisée avec : Priorités, Points à vérifier, Tests recommandés. Au maximum 5 changements. Ne prétends pas avoir exécuté le code ou les tests.",
         "Réponds en français, en Markdown concis."
-      ].join("\\n");
+      ].join("\n");
 
       try {
         const critique = await askModel(env, MODEL_TWO, [{ role: "user", content: reviewPrompt }], 800);
@@ -305,7 +305,7 @@ export default {
             "Critique GLM :",
             critique,
             "Fais une troisième lecture indépendante. Repère les erreurs éventuelles dans les deux avis, puis donne au maximum deux recommandations vérifiables. Réponds en français et ne prétends pas avoir exécuté le code."
-          ].join("\\n") }
+          ].join("\n") }
         ], 650);
         const successfulReviews = optionalReviews.filter(item => item.text);
         const optionalWarnings = optionalReviews.filter(item => item.warning).map(item => item.warning);
@@ -425,7 +425,7 @@ export default {
           "Avis complémentaire de GLM :",
           secondAnswer,
           "Lis les réponses précédentes et apporte un avis utile sans répéter inutilement ce qui a déjà été dit."
-        ].join("\\n") }
+        ].join("\n") }
       ], 400);
       const optionalMessages = optionalResults.filter(item => item.text);
       const optionalWarnings = optionalResults.filter(item => item.warning).map(item => item.warning);
