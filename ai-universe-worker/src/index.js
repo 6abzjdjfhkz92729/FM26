@@ -10,13 +10,13 @@ const CORE_AGENT_IDS = {
 };
 
 // Additional Cloudflare-hosted models. They require no separate provider API key.
-// Keep them disabled until the account's billing mode and remaining free quota are confirmed.
+// Optional model seats are attempted only when enabled in Worker configuration; failures are reported without paid fallback.
 const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "raisonnement, compréhension et revue de code", agentIds: ["transfers","players","player_ai"] },
   { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "raisonnement et analyse technique", agentIds: ["press","inbox","supporters"] },
   { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "suivi d'instructions et tâches agentiques", agentIds: ["saves","performance","accessibility"] },
   { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "analyse générale et revue de code", agentIds: ["qa","security","automated_tests"] },
-  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement", agentIds: ["interface", "game_design", "directeur_produit"] }
+  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement", agentIds: ["interface", "directeur_produit"] }
 ];
 
 const AI_UNIVERSE_AGENTS = [
@@ -39,8 +39,7 @@ const AI_UNIVERSE_AGENTS = [
   { id: "security", name: "Expert sécurité", mission: "validation des entrées, secrets et surface d'attaque" },
   { id: "automated_tests", name: "Expert tests automatisés", mission: "tests unitaires, intégration et vérifications reproductibles" },
   { id: "interface", name: "Designer interface FM", mission: "interface, navigation et cohérence visuelle FM" },
-  { id: "game_design", name: "Directeur game design", mission: "équilibre, immersion et plaisir de jeu" },
-  { id: "directeur_produit", name: "Président du conseil", mission: "priorisation, vision globale et arbitrage des propositions" }
+  { id: "directeur_produit", name: "Président du conseil et directeur game design", mission: "équilibre, immersion, priorisation, vision globale et arbitrage des propositions" }
 ];
 
 function agentBrief(agentIds) {
@@ -373,7 +372,8 @@ export default {
         proposal,
         "Conteste les affirmations fragiles, repère les erreurs techniques et les risques de régression. Garde les idées utiles.",
         "Termine par une synthèse révisée avec : Priorités, Points à vérifier, Tests recommandés. Au maximum 5 changements. Ne prétends pas avoir exécuté le code ou les tests.",
-        "Réponds en français, en Markdown concis."
+        "Spécialistes dont tu portes les sièges :\\n" + agentBrief(CORE_AGENT_IDS.glm),
+        "Réponds en français, en Markdown concis. Sépare les avis sous un sous-titre portant le nom de chaque spécialiste."
       ].join("\n");
 
       try {
