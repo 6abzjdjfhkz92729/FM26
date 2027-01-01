@@ -986,3 +986,53 @@ Ce total désigne des familles et modèles spécialisés documentés, pas 82 mot
 - Il reste 17 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et modèles spécialisés documentés, pas 83 moteurs actifs ou hébergés gratuitement. Aucune intégration payante ni facturation n'est autorisée.
+
+
+
+## Nouvelle vague de recherche — Xing4.1, LLaDA3.0, DR Tulu 2 et FAR-1 (1er janvier 2027)
+
+Cette vague ajoute une famille généraliste orientée programmation/agents et trois moteurs spécialisés distincts. Les générations, variantes et modèles dérivés sont regroupés afin d'éviter les doublons.
+
+### Nouvelle famille candidate
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Xing4.1 | China Telecom AI / XingChen-AGI | Xing4.1-Flash : modèle MoE de 285B paramètres au total et 17B actifs, contexte natif annoncé de 1M ; ciblage explicite du coding agentique, des tâches longues, de l'analyse de données, du développement frontend, de la recherche et de l'utilisation d'outils ; compatibilité déclarée avec SGLang et vLLM | Nouvelle lignée non présente dans les entrées précédentes. Les scores du model card mêlent évaluations internes et résultats externes identifiés par l'auteur ; ne pas les considérer comme des tests indépendants d'AI Universe. Poids BF16 nécessitant environ huit GPU 80GB selon la documentation ; aucune inférence hébergée gratuite permanente confirmée ; non intégré ni testé dans le Worker |
+
+### Modèles spécialisés ajoutés
+
+| Modèle / famille spécialisée | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| LLaDA3.0 | Ant Group / inclusionAI | Série multimodale reposant sur la diffusion par blocs et la vérification autorégressive ; LLaDA3.0-Air-Preview combine vision-langage, raisonnement, programmation et appels d'outils ; LLaDA3.0-Live ajoute conversation vocale full-duplex et délégation asynchrone | Compté une seule fois pour la série Air/Live. Air-Preview est construit sur Ling-3.2-Air : il s'agit d'une adaptation spécialisée avec une architecture de décodage distincte, pas d'une nouvelle famille de base indépendante. Poids MIT annoncés pour Air-Preview ; checkpoints Live sous Apache-2.0 selon son dépôt. Le model card Air indique qu'aucun endpoint Inference Providers n'est déployé ; exécution locale exigeante ; non intégré |
+| DR Tulu 2 | Ai2 | Agent de recherche approfondie 4B, entraîné par RL sur environnements de recherche simulés ; recherche multi-étapes, lecture de documents et synthèse ; 128K de contexte et jusqu'à 150 appels d'outils par trajectoire dans la documentation | Modèle spécialisé dérivé de Qwen3.5-4B, et non nouvelle famille généraliste. Apache 2.0 avec directives d'utilisation responsable Ai2. Il exige des outils de recherche et de terminal web ; son model card le déconseille pour le coding ouvert ou les usages agentiques sans rapport avec la recherche. Non intégré |
+| FAR-1 | Amazon FAR | Modèle omni-modal natif pour la robotique et l'IA physique ; texte, images/vidéos, cartes de profondeur, masques de segmentation, poses de caméra et actions robot ; compréhension spatiale, géométrie, perception et génération visuelle pour world models | Modèle spécialisé de fondation robotique, 62B paramètres selon le rapport technique. Les résultats publiés sont ceux de l'équipe Amazon et ne constituent pas une validation indépendante. Ressources et conditions d'exécution à vérifier avant toute intégration ; aucune API gratuite permanente confirmée ; non intégré |
+
+### Sources primaires
+
+- Xing4.1-Flash — model card officielle : https://huggingface.co/XingChen-AGI/Xing4.1-Flash
+- LLaDA3.0-Air-Preview — model card officielle : https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview
+- LLaDA3.0-Live — dépôt officiel : https://github.com/inclusionAI/LLaDA3.0-Live
+- DR Tulu 2 — annonce Ai2 : https://allenai.org/blog/dr-tulu2
+- DR-Tulu2-4B — model card : https://huggingface.co/allenai/DR-Tulu2-4B
+- FAR-1 — rapport technique Amazon : https://far.amazon/FAR_1_tech_report.pdf
+
+### Déduplication et vérifications
+
+- Xing4.1-Flash est compté comme une seule nouvelle famille ; les versions Xing4.1 ne sont pas séparées en plusieurs entrées.
+- LLaDA3.0-Air et LLaDA3.0-Live sont regroupés dans une seule entrée spécialisée ; Air est construit sur Ling-3.2-Air, mais l'architecture diffusion par blocs et la série LLaDA apportent une fonction distincte. Ne pas recompter la base Ling.
+- DR Tulu 2 est dérivé de Qwen3.5-4B et reste dans la catégorie spécialisée ; il n'est pas ajouté comme nouvelle famille généraliste.
+- FAR-1 est une fondation multimodale orientée robotique, pas un chatbot généraliste.
+- Qwen4 et Amazon Ergo ont été repérés dans les trackers de sorties mais ne sont pas ajoutés : Qwen4 appartient à la famille Qwen déjà présente, et Amazon Ergo figure déjà dans l'inventaire.
+- Les annonces et résultats publiés par les équipes ne sont pas des tests indépendants réalisés par AI Universe.
+- Aucun de ces modèles n'est connecté ou testé dans le Worker. Aucune dépense ni activation de service payant n'est autorisée.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 67 familles/candidats supplémentaires consignés (66 précédents + Xing4.1).
+- 13 modèles/outils spécialisés consignés séparément (10 précédents + LLaDA3.0 + DR Tulu 2 + FAR-1).
+- Total documentaire : 87 entrées (7 + 67 + 13).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 13 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et modèles spécialisés documentés, pas 87 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
