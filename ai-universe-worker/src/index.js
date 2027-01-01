@@ -5,6 +5,38 @@ const recentRequests = new Map();
 const MODEL_ONE = "@cf/google/gemma-4-26b-a4b-it";
 const MODEL_TWO = "@cf/zai-org/glm-4.7-flash";
 
+// Additional Cloudflare-hosted models. They require no separate provider API key.
+// Keep them disabled until the account's billing mode and remaining free quota are confirmed.
+const EXTRA_CLOUDFLARE_MODELS = [
+  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B" },
+  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B" }
+];
+
+function extraCloudflareModelsEnabled(env) {
+  return env.EXTRA_CLOUDFLARE_MODELS_ENABLED === "true";
+}
+
+async function askExtraCloudflareModels(env, messages, maxTokens = 400) {
+  if (!extraCloudflareModelsEnabled(env)) {
+    return { results: [], warnings: [] };
+  }
+  const settled = await Promise.all(EXTRA_CLOUDFLARE_MODELS.map(async model => {
+    try {
+      const answer = await askModel(env, model.id, messages, maxTokens);
+      return { speaker: model.speaker, text: answer };
+    } catch (_) {
+      return {
+        speaker: model.speaker,
+        warning: model.speaker + " n'a pas répondu. Le modèle ou le quota Cloudflare est momentanément indisponible."
+      };
+    }
+  }));
+  return {
+    results: settled.filter(item => item.text),
+    warnings: settled.filter(item => item.warning).map(item => item.warning)
+  };
+}
+
 function response(data, status, origin, allowedOrigin) {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -227,6 +259,12 @@ export default {
         },
         external_models: enabledProviderNames(external),
         models: [MODEL_ONE, MODEL_TWO],
+        extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
+          id: model.id,
+          speaker: model.speaker,
+          enabled: extraCloudflareModelsEnabled(env)
+        })),
+        extra_cloudflare_models_enabled: extraCloudflareModelsEnabled(env),
         mode: "paid-providers-disabled-unless-explicitly-approved"
       }, 200, origin, allowedOrigin);
     }
@@ -309,15 +347,29 @@ export default {
         ], 650);
         const successfulReviews = optionalReviews.filter(item => item.text);
         const optionalWarnings = optionalReviews.filter(item => item.warning).map(item => item.warning);
+        const extraReviews = await askExtraCloudflareModels(env, [
+          { role: "system", content: "Tu es un troisième relecteur indépendant du projet FM26. Vérifie les faits et privilégie les recommandations testables." },
+          { role: "user", content: [
+            "Mission : " + task,
+            "Code source :",
+            sourceBundle,
+            "Proposition Gemma :",
+            proposal,
+            "Critique GLM :",
+            critique,
+            "Donne une lecture indépendante, signale les erreurs éventuelles et propose au maximum deux améliorations vérifiables. Réponds en français."
+          ].join("\n") }
+        ], 500);
         const externalNames = successfulReviews.map(item => item.speaker);
+        const extraNames = extraReviews.results.map(item => item.speaker);
         return response({
           ok: true,
           mode: "development-collaboration",
-          models: [MODEL_ONE, MODEL_TWO].concat(externalNames),
+          models: [MODEL_ONE, MODEL_TWO].concat(externalNames, extraNames),
           gemma_proposal: proposal,
           glm_review: critique,
-          optional_reviews: successfulReviews,
-          optional_warnings: optionalWarnings,
+          optional_reviews: successfulReviews.concat(extraReviews.results),
+          optional_warnings: optionalWarnings.concat(extraReviews.warnings),
           files_reviewed: files.map(file => file.name),
           note: "Gemma et GLM ont répondu via Workers AI. Les fournisseurs externes activés ont été sollicités en complément. Les tests de code restent à exécuter séparément."
         }, 200, origin, allowedOrigin);
@@ -429,15 +481,26 @@ export default {
       ], 400);
       const optionalMessages = optionalResults.filter(item => item.text);
       const optionalWarnings = optionalResults.filter(item => item.warning).map(item => item.warning);
+      const extraResults = await askExtraCloudflareModels(env, [
+        { role: "system", content: "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français, vérifie les faits et évite les répétitions." },
+        { role: "user", content: [
+          reviewerPrompt,
+          "Avis complémentaire de GLM :",
+          secondAnswer,
+          "Apporte un avis indépendant et concret au manager."
+        ].join("\n") }
+      ], 400);
+      const allOptionalMessages = optionalMessages.concat(extraResults.results);
+      const allWarnings = optionalWarnings.concat(extraResults.warnings);
       return response({
         ok: true,
         mode: "collaboration",
-        models: [MODEL_ONE, MODEL_TWO].concat(optionalMessages.map(item => item.speaker)),
+        models: [MODEL_ONE, MODEL_TWO].concat(allOptionalMessages.map(item => item.speaker)),
         messages: [
           { speaker: "Google Gemma 4", text: firstAnswer },
           { speaker: "Z.ai GLM-4.7-Flash", text: secondAnswer }
-        ].concat(optionalMessages),
-        warning: optionalWarnings.length ? optionalWarnings.join(" ") : undefined
+        ].concat(allOptionalMessages),
+        warning: allWarnings.length ? allWarnings.join(" ") : undefined
       }, 200, origin, allowedOrigin);
     } catch (error) {
       return response({
