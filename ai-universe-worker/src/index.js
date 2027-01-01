@@ -8,8 +8,11 @@ const MODEL_TWO = "@cf/zai-org/glm-4.7-flash";
 // Additional Cloudflare-hosted models. They require no separate provider API key.
 // Keep them disabled until the account's billing mode and remaining free quota are confirmed.
 const EXTRA_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B" },
-  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B" }
+  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "raisonnement, compréhension et revue de code" },
+  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "raisonnement et analyse technique" },
+  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "suivi d'instructions et tâches agentiques" },
+  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "analyse générale et revue de code" },
+  { id: "@cf/mistral/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement" }
 ];
 
 function extraCloudflareModelsEnabled(env) {
