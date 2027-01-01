@@ -7,41 +7,53 @@ const origin = "https://6abzjdjfhkz92729.github.io";
 function read(name) {
   return fs.readFileSync(name, "utf8");
 }
+
 function around(source, marker, before, after) {
   const index = source.indexOf(marker);
   if (index < 0) return "[Section non trouvée : " + marker + "]";
   return source.slice(Math.max(0, index - before), Math.min(source.length, index + after));
 }
 
+const indexHtml = read("index.html");
 const experience = read("fm26-experience.js");
 const proCareer = read("fm26-pro-career.js");
-const aiConnect = read("fm26-ai-connect.js");
 
 const files = [
   {
-    name: "fm26-experience.js — conversations",
+    name: "index.html — rendu, messagerie et saison",
     content: [
-      around(experience, "function substitute", 350, 2200),
-      around(experience, "function subFromForm", 120, 650)
+      around(indexHtml, "function render()", 180, 1050),
+      around(indexHtml, "function ans(", 100, 430),
+      around(indexHtml, "function newSeason()", 100, 720),
+      around(indexHtml, "V.inbox=()=>", 100, 900)
     ].join("\n\n---\n\n").slice(0, 4400)
   },
   {
-    name: "fm26-pro-career.js — profils et notes de match",
+    name: "fm26-experience.js — composition et remplacements",
     content: [
-      around(proCareer, "function xiNow", 250, 900),
-      around(proCareer, "function calculatePlayerRatings", 700, 3300)
+      around(experience, "function substitute", 260, 1200),
+      around(experience, "function subFromForm", 100, 430),
+      around(experience, "function lineupIds()", 100, 650),
+      around(experience, "function assign(", 120, 650),
+      around(experience, "function swap(", 80, 380),
+      around(experience, "function formation(", 80, 350)
     ].join("\n\n---\n\n").slice(0, 4400)
   },
   {
-    name: "fm26-ai-connect.js — connexion Workers AI",
-    content: around(aiConnect, "async function checkServer", 500, 4000).slice(0, 4400)
+    name: "fm26-pro-career.js — onze actif et notes individuelles",
+    content: [
+      around(proCareer, "function xiNow()", 120, 520),
+      around(proCareer, "function roleForSlot(", 80, 500),
+      around(proCareer, "function roleGrade(", 100, 650),
+      around(proCareer, "function calculatePlayerRatings()", 180, 2100)
+    ].join("\n\n---\n\n").slice(0, 4400)
   }
 ];
 
 const taskPath = "ai-universe-requests/current-task.md";
 const task = fs.existsSync(taskPath)
   ? read(taskPath).trim().slice(0, 2500)
-  : "Réalise une revue de développement de FM26. Cherche les bugs concrets, les problèmes de fiabilité des conversations entre joueur et manager, la cohérence des données de carrière et les améliorations de gameplay à fort impact. Propose des changements prudents, testables et compatibles avec le moteur existant. Ne réécris pas tout le jeu.";
+  : "Réalise une revue indépendante de FM26. Vérifie les bugs avec le code exact, classe les priorités, propose des corrections minimales et des tests de non-régression. Ne modifie aucun fichier et ne prétends pas avoir exécuté les tests.";
 
 const payload = { task, files };
 
@@ -66,10 +78,10 @@ const externalSection = optionalReviews.length
   ? optionalReviews.map(item => "### " + item.speaker + "\n\n" + item.text).join("\n\n")
   : "Aucun fournisseur externe supplémentaire n’est activé.";
 const report = [
-  "# FM26 — Revue collaborative AI Universe",
+  "# FM26 — Débat IA sur l’audit Gemini",
   "",
   "- Date : " + stamp,
-  "- Mission demandée : " + task.replace(/\s+/g, " "),
+  "- Mission demandée : " + task.replace(/\\s+/g, " "),
   "- Modèles appelés : " + (data.models || []).join(", "),
   "- Fichiers examinés : " + (data.files_reviewed || []).join(", "),
   "- Statut : " + (data.partial ? "partiel" : "revue terminée"),
@@ -78,7 +90,7 @@ const report = [
   "",
   data.gemma_proposal || "Aucune proposition reçue.",
   "",
-  "## Relecture critique de GLM-4.7-Flash",
+  "## Contestation et synthèse de GLM-4.7-Flash",
   "",
   data.glm_review || data.warning || "Aucune relecture reçue.",
   "",
@@ -92,9 +104,9 @@ const report = [
   "",
   data.note || "Les recommandations doivent être vérifiées et testées avant toute modification du jeu.",
   "",
-  "Ce rapport est une aide à la revue. Il ne prouve pas que les tests du jeu ont été exécutés."
+  "Aucun fichier du jeu n’est modifié par cette revue. Elle ne prouve pas que les tests ont été exécutés."
 ].filter(Boolean).join("\n");
 
 fs.mkdirSync("ai-universe-reports", { recursive: true });
 fs.writeFileSync(path.join("ai-universe-reports", "last-review.md"), report, "utf8");
-console.log("Revue terminée. Modèles :", (data.models || []).join(", "));
+console.log("Débat IA terminé. Modèles :", (data.models || []).join(", "));
