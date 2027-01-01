@@ -369,3 +369,40 @@ La documentation officielle indique que la nouvelle allocation gratuite est limi
 ### Comptage global — règles inchangées
 
 Les compteurs « moteur opérationnel », « candidat distinct repéré », « checkpoint local » et « fournisseur/API » restent séparés. Un modèle identique hébergé par deux fournisseurs n'est compté qu'une fois ; les variantes de taille et les checkpoints d'une même famille sont signalés séparément. Les endpoints gratuits temporaires restent des candidats, jamais des moteurs opérationnels avant un test réel.
+
+
+## Nouvelle vague — 4 candidats distincts supplémentaires (1er janvier 2027)
+
+Cette vague ajoute quatre candidats de modèles/familles qui n'étaient pas dans les listes précédentes. Ils restent au stade de candidats : aucun appel API n'a été exécuté et aucun n'est déclaré opérationnel.
+
+### Trois modèles NVIDIA à évaluer
+
+Le catalogue officiel NVIDIA présente les modèles suivants :
+1. `nemotron-3.5-lightning-30b-a3b` — modèle MoE compact orienté tâches agentiques spécialisées.
+2. `deepseek-v4.1-flash` — modèle MoE multimodal, 552B paramètres totaux / 8B actifs selon la fiche NVIDIA.
+3. `nemotron-3-ultra-550b-a55b` — modèle ouvert orienté raisonnement agentique, programmation, planification et tool calling.
+
+Sources officielles : https://build.nvidia.com/explore (catalogue et fiches des modèles) ; https://docs.api.nvidia.com/nim/docs/run-anywhere (accès développeur gratuit pour prototypage et développement).
+
+Réserve : NVIDIA précise que l'accès gratuit NIM est destiné au prototypage, à la recherche et au développement. Le déploiement en production peut nécessiter NVIDIA AI Enterprise, dont la licence est payante. Ces candidats ne sont donc pas validés comme moteurs gratuits permanents pour la production.
+
+### Une famille SEA-LION v5 à évaluer
+
+4. `aisingapore/Qwen-SEA-LION-v5` — famille de modèles Qwen adaptée aux langues et contextes d'Asie du Sud-Est. La documentation répertorie notamment des versions 397B, 27B et 9B. Elles sont regroupées comme une seule famille dans le décompte afin de ne pas gonfler artificiellement le total.
+
+Sources officielles :
+- https://sea-lion.ai/blog/announcing-sea-lion-v5-our-largest-model-frontier-level-performance-and-open/
+- https://sea-lion.ai/models/
+- https://github.com/aisingapore/sealion/blob/main/overview/faq.md
+
+La FAQ officielle indique une API gratuite de preuve de concept limitée à 10 requêtes/minute et non conçue pour la production. La disponibilité des IDs exacts doit être vérifiée pour chaque clé d'évaluation. Les conditions d'âge et d'accès doivent être vérifiées avant toute utilisation ; aucun compte n'est créé ici.
+
+### Décompte de cette vague
+
+- 3 nouveaux modèles NVIDIA repérés, gratuits uniquement pour prototypage sous conditions.
+- 1 nouvelle famille SEA-LION repérée, API gratuite limitée au POC.
+- Total : 4 nouveaux candidats distincts à évaluer.
+- Moteurs nouvellement activés : 0.
+- Aucun de ces candidats n'est encore intégré au Worker.
+
+Ne pas confondre accès d'évaluation temporaire et service gratuit garanti pour une application en production.
