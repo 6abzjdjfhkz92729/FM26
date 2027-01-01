@@ -1120,3 +1120,45 @@ Cette vague ajoute une famille de modèles de langage de petite taille et deux m
 - Il reste 8 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et modèles spécialisés documentés, pas 92 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
+
+
+
+## Nouvelle vague de recherche — Clipstral, Granite Docling V2 et Unlimited-SVG (1er janvier 2027)
+
+Trois modèles spécialisés supplémentaires sont retenus après vérification des annonces et dépôts officiels. Les variantes d'une même famille restent regroupées.
+
+### Modèles spécialisés ajoutés
+
+| Modèle spécialisé | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Mistral Multimodal Embed (Clipstral) | Mistral AI | Encodeur multimodal de 1,24B qui projette images, vidéos et texte multilingue dans un espace commun de 1 024 dimensions ; recherche croisée texte-image/vidéo, classification zéro-shot, déduplication et curation de jeux de données | Modèle d'embeddings, pas un chatbot ni un générateur. Poids et code publiés sous Apache 2.0. Les résultats de benchmarks sont ceux de Mistral et doivent être testés indépendamment. Nécessite du calcul pour indexer et interroger les médias ; non intégré |
+| Granite Docling V2 | IBM Research | Deux modèles vision-langage 500M et 2B qui convertissent une page de document en représentation structurée DocLang en préservant les éléments, positions et ordre de lecture ; extraction de tableaux, formules, code, images, titres et paragraphes | Outil de conversion documentaire, pas un moteur conversationnel. Construit à partir de bases Granite 4.0, déjà comptées ; les deux tailles sont regroupées dans une seule spécialité. Apache 2.0 ; non intégré ni testé |
+| Unlimited-SVG | Baidu | Modèle multimodal image-vers-SVG qui transforme une image en dessin vectoriel structuré et éditable ; architecture MoE avec environ 0,5B paramètres actifs par token ; conçu pour produire de longs SVG | Générateur spécialisé, pas un assistant généraliste. Basé sur DeepSeek-OCR, déjà présent ; ne compte pas comme nouvelle famille de base. Dépôt et fiche de modèle indiquent MIT ; exécution locale exige environnement compatible et GPU. Non intégré ni testé |
+
+### Sources primaires
+
+- Mistral AI — annonce Clipstral : https://mistral.ai/news/mistral-multimodal-embed/
+- Documentation Mistral — Clipstral : https://docs.mistral.ai/models/mistral-multimodal-embed
+- IBM Research — Granite Docling V2 et modèles documentaires : https://research.ibm.com/blog/new-granite-models-help-agents-put-enterprise-documents-to-work
+- Rapport technique Granite Docling V2 : https://arxiv.org/abs/2611.37727
+- Baidu — dépôt officiel Unlimited-SVG : https://github.com/baidu/Unlimited-SVG
+- Baidu — fiche de modèle : https://huggingface.co/baidu/Unlimited-SVG
+
+### Déduplication et vérifications
+
+- Clipstral est une spécialité d'embedding multimodal. Il n'est pas compté comme nouvelle famille conversationnelle.
+- Granite Docling V2 est une spécialité de conversion documentaire au sein de l'écosystème Granite. Ses bases Granite 4.0 et ses variantes 500M/2B ne sont pas recomptées.
+- Unlimited-SVG est une spécialité image-vers-vectoriel reposant sur DeepSeek-OCR. Il ne crée pas une nouvelle famille généraliste.
+- LastKV-H3 a été repéré dans les sources de veille, mais n'est pas ajouté à ce total : les éléments trouvés décrivent surtout une méthode de cache et des démonstrations de génération vidéo ; une validation plus complète de la fiche du modèle et de ses poids est nécessaire avant de le compter.
+- Aucun modèle de cette vague n'est connecté ou testé dans le Worker. Des poids téléchargeables ne signifient pas une inférence gratuite : le calcul GPU et l'hébergement peuvent coûter de l'argent. Aucun service payant ni aucune facturation ne sont autorisés.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 68 familles/candidats supplémentaires consignés.
+- 20 modèles/outils spécialisés consignés séparément (17 précédents + Clipstral + Granite Docling V2 + Unlimited-SVG).
+- Total documentaire : 95 entrées (7 + 68 + 20).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 5 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et modèles spécialisés documentés, pas 95 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
