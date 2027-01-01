@@ -55,8 +55,8 @@ function saveReport(sections, totalBatches, status, extra = "") {
   const report = [
     "# FM26 — Débat complet AI Universe",
     "",
-    "- Conseil AI Universe : 20 sièges de spécialistes répartis sur les modèles disponibles.",
-    "- Les sièges partageant un même modèle ne sont pas 20 fournisseurs indépendants.",
+    "- Conseil AI Universe : 100 sièges de spécialistes répartis en sept cellules de modèles.",
+    "- Les 100 sièges sont des rôles spécialisés portés collectivement par sept moteurs ; ils ne constituent pas 100 fournisseurs ou processus IA indépendants.",
     "- Lots prévus : " + totalBatches,
     "- Lots traités : " + sections.length,
     "- État : " + status,
