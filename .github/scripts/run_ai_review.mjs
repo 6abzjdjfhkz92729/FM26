@@ -38,10 +38,12 @@ const files = [
   }
 ];
 
-const payload = {
-  task: "Réalise une revue de développement de FM26. Cherche les bugs concrets, les problèmes de fiabilité des conversations entre joueur et manager, la cohérence des données de carrière et les améliorations de gameplay à fort impact. Propose des changements prudents, testables et compatibles avec le moteur existant. Ne réécris pas tout le jeu.",
-  files
-};
+const taskPath = "ai-universe-requests/current-task.md";
+const task = fs.existsSync(taskPath)
+  ? read(taskPath).trim().slice(0, 2500)
+  : "Réalise une revue de développement de FM26. Cherche les bugs concrets, les problèmes de fiabilité des conversations entre joueur et manager, la cohérence des données de carrière et les améliorations de gameplay à fort impact. Propose des changements prudents, testables et compatibles avec le moteur existant. Ne réécris pas tout le jeu.";
+
+const payload = { task, files };
 
 const response = await fetch(endpoint, {
   method: "POST",
@@ -62,6 +64,7 @@ const report = [
   "# FM26 — Revue collaborative AI Universe",
   "",
   "- Date : " + stamp,
+  "- Mission demandée : " + task.replace(/\\s+/g, " "),
   "- Modèles appelés : " + (data.models || []).join(", "),
   "- Fichiers examinés : " + (data.files_reviewed || []).join(", "),
   "- Statut : " + (data.partial ? "partiel" : "deux modèles ont répondu"),
