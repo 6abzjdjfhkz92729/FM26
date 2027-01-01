@@ -1,50 +1,59 @@
 # FM26 — Revue collaborative AI Universe
 
-- Date : 2027-01-01T17:43:47.606Z
+- Date : 2027-01-01T17:45:05.518Z
 - Modèles appelés : @cf/google/gemma-4-26b-a4b-it, @cf/zai-org/glm-4.7-flash
 - Fichiers examinés : fm26-experience.js — conversations, fm26-pro-career.js — profils et notes de match, fm26-ai-connect.js — connexion Workers AI
 - Statut : deux modèles ont répondu
 
 ## Proposition de Gemma 4
 
-Voici l'audit technique de la version de développement de **FM26**.
+Voici l'audit technique de la version de développement de FM26.
 
-### Rapport d'Audit de Développement - FM26
-
-**Note de l'auditeur :** Le code présente une architecture hybride intéressante (moteur local + extension IA), mais souffre de fragilités critiques sur la synchronisation des données de match et la gestion des états asynchrones.
-
----
-
-#### 1. Incohérence de la simulation des statistiques (Rating)
-*   **Fichier :** `fm26-pro-career.js`
-*   **Zone :** `calculatePlayerRatings()`
-*   **Problème :** La fonction calcule les statistiques (buts, passes, cartons) en faisant la différence entre les stats actuelles et les stats au début du match (`M.proStartPlayerStats`). Cependant, si le joueur est remplacé ou si le match est interrompu, la logique de calcul des `goals` et `assists` basée sur une soustraction de snapshots est extrêmement sensible aux erreurs de réinitialisation de `M.proStartPlayerStats`. Un risque de "double comptage" ou de "stats fantômes" existe si le snapshot n'est pas parfaitement synchronisé avec l'ID du joueur.
-*   **Proposition :** Implémenter un système d'incrémentation d'événements (Event-driven) plutôt qu'une soustraction de snapshots. Chaque événement de match (but, passe) doit ajouter une unité à un compteur temporaire de match, plutôt que de dépendre de la différence de deux états globaux.
-*   **Risque de régression :** Faible, si le système d'événements est isolé.
-*   **Test manuel :** Simuler un match, marquer un but, remplacer le buteur, puis terminer le match. Vérifier si le buteur reçoit bien +1 et non 0 ou 2.
-
-#### 2. Fuite de mémoire et corruption de l'historique (Conversations)
+### 1. Risque de Corruption de l'Historique de Carrière (Data Integrity)
 *   **Fichier :** `fm26-experience.js`
-*   **Zone :** `reply(key, index)` et `sendFree()`
-*   **Problème :** L'historique des événements de carrière (`S.careerEvents`) est manipulé par `unshift()` suivi d'un `slice(0,40
+*   **Zone/Fonction :** `reply(key, index)` et `sendFree()`
+*   **Problème :** La gestion de `S.careerEvents` utilise `unshift()` suivi d'un `slice(0, 40)`. Cependant, dans `sendFree()`, l'ajout d'un événement de carrière se fait *après* l'appel à `chatNaturalReply` (ou l'IA). Si l'utilisateur envoie plusieurs messages rapides ou si l'IA génère plusieurs messages, la chronologie peut devenir incohérente ou les événements de carrière peuvent être écrasés par des réponses vides/erreurs. De plus, l'absence de vérification de l'existence de `S.careerEvents` avant le `unshift` peut provoquer un crash si l'objet n'est pas initialisé.
+*   **Proposition :** Implémenter une validation de l'existence de l'array et une fonction de gestion centralisée des événements de carrière (`addCareerEvent(event)`) qui gère le `slice` et la limite de 40 de manière atomique pour éviter les doublons ou les pertes lors de réponses asynchrones.
+*   **Risque de régression :** Faible (amélioration de la robustesse).
+*   **Test manuel :** Ouvrir une discussion, envoyer 5 messages rapides, vérifier dans l'onglet "Vie du club" que les 5 événements sont présents et chronologiquement corrects.
+
+### 2. Incohérence de la Simulation des Notes de Match (Gameplay Logic)
+*   **Fichier :** `fm26-pro-career.js`
+*   **Zone/Fonction :** `calculatePlayerRatings()`
+*   **Problème :** La fonction calcule la performance en comparant les stats actuelles (`p.g`, `p.ast`) avec un état initial (`proStartPlayerStats`). Cependant, la logique de calcul de `i` (l'index du joueur dans la formation) utilise `Math.max(0, startIndex)` si le joueur n'est pas dans le `currentLineup`. Si un joueur est remplacé ou commence sur le banc, le calcul du `role` et du `fit` pour la note finale peut être faussé, car il utilise une position de "slot" qui ne correspond plus à la réalité du terrain au moment de la fin du match. Cela crée des notes de match aberrantes pour les remplaçants ou les changements tactiques tardifs.
+*   **Proposition :** Passer l'état de la formation *au moment de l'événement* (but/assist) ou utiliser une structure de données de match qui enregistre la position occupée par le joueur au moment de l'action, plutôt que de recalculer dynamiquement via la formation actuelle.
+*   **Risque de régression :** Modéré (impact sur la précision des statistiques historiques).
+*   **Test manuel :** Simuler un match où un joueur entre en jeu à la 70ème minute, marque un but, et vérifier si sa note finale reflète son impact réel ou s'il est pénalisé par son index de départ.
+
+### 3. Instabilité de la Réponse IA (UX & Reliability)
+*   **Fichier :** `fm26-ai-connect.js`
+*   **Zone/Fonction :** `ux.sendFree` (Override)
+*   **Problème :** L'override de la fonction `
 
 ## Relecture critique de GLM-4.7-Flash
 
-### Audit Technique FM26 - Révision
+Voici le réexamen de la version de développement de FM26 basé sur le code fourni.
 
-**1. Incohérence de calcul des statistiques (Problème critique)**
-*   **Fichier :** `fm26-pro-career.js` (`calculatePlayerRatings`)
-*   **Analyse :** La logique actuelle soustrait les stats de départ (`start.g`, `start.ast`) aux stats actuelles pour obtenir les buts/passes du match. Si `M.proStartPlayerStats` est corrompu ou mal synchronisé (ex: joueur remplacé et ID non mis à jour), le calcul retourne des valeurs aberrantes (soustraction d'un objet null, NaN, ou débordement).
-*   **Risque :** Affichage de stats négatives ou nulles pour des joueurs stables. Manipulation de l'historique de carrière.
-*   **Suggestion :** Remplacer la logique de soustraction par des compteurs d'événements directs (`M.proGoals++`, `M.proAssists++`). Cela garantit que chaque action ajoute physiquement +1 à la donnée, sans dépendre de l'état précédent.
+### 1. Risque de Corruption des Données de Match (Data Integrity)
+*   **Fichier :** `fm26-pro-career.js`
+*   **Zone :** `calculatePlayerRatings()`
+*   **Problème :** La fonction déduit les buts et passes décisives en soustrayant les stats initiales (`proStartPlayerStats`) aux stats finales. Cependant, la logique de détermination de l'index du joueur (`i`) pour calculer la note (`rating`) mélange la position actuelle (`currentLineup.findIndex`) avec l'index de départ (`proXIIds.findIndex`). Si un joueur est remplacé ou change de rôle, l'index `i` utilisé pour calculer la note finale peut être incorrect, faussant les statistiques de fin de match pour les joueurs non titulaires.
+*   **Proposition :** Enregistrer l'identifiant unique du joueur et sa position exacte au moment de l'événement (but/pass) dans `proEvents`, plutôt que de tenter de recalculer la position via la formation actuelle lors de la génération des notes.
+*   **Test manuel :** Simuler un match où un remplaçant marque un but. Vérifier que la note calculée et le nombre de buts sont corrects et non basés sur l'index d'entrée du match.
 
-**2. Risque de corruption des données de match (Race Condition)**
-*   **Fichier :** `fm26-pro-career.js` (Section `updateMatchStats`)
-*   **Analyse :** La variable `M.proLastProcessedH` est utilisée pour détecter le début d'une nouvelle phase (mi-temps ou fin). Si la séquence de traitement des événements est modifiée par le moteur (ex: ajout d'événements bonus), le code risque de ne pas détecter le changement de phase correctement, ce qui empêchera la mise à jour correcte des stats (buts/mi-temps).
-*   **Risque :** Les statistiques de mi-temps (ex: "1-0 à la mi-temps") ne s'affichent pas ou s'affichent à la fin du match.
-*   **Suggestion :** Utiliser un marqueur temporel unique (timestamp du match) ou vérifier la progression des minutes (`M.min`) plutôt qu'une simple comparaison de chaînes de caractères pour déclencher la mise à jour des stats.
+### 2. Incohérence dans la Classification du Match (Gameplay Logic)
+*   **Fichier :** `fm26-pro-career.js`
+*   **Zone :** `calculatePlayerRatings()`
+*   **Problème :** La variable `result` (victoire/défaite) est calculée uniquement sur les buts (`userGoals` vs `oppGoals`). Elle n'inclut pas les critères de fiabilité habituels (ex: buts sur penalty, hors-jeu, etc.) qui influencent la satisfaction du manager, ni de pénalité de points pour les buts encaissés en fin de match.
+*   **Proposition :** Ajouter un facteur de "qualité" ou de "difficulté" au calcul du résultat pour refléter la complexité du match, et séparer la logique de "score" de la logique de "performance" pour éviter de déformer les notes de joueurs en cas de défaite lourde.
+*   **Risque de régression :** Faible (impact sur la météo de la carrière).
 
-**3. Incohérence de l'historique de conversation (Performance/Limite
+### 3. Gestion Asynchrone de l'Historique de Conversation (Reliability)
+*   **Fichier :** `fm26-experience.js`
+*   **Zone :** `reply()` et `sendFree()`
+*   **Problème :** Les fonctions ajoutent immédiatement un événement de carrière (`S.careerEvents.unshift`) au DOM (via `render()`) *avant* que la réponse de l'IA ou du manager n'arrive. Si l'IA échoue ou prend du temps, l'utilisateur voit une réaction immédiate ("Discussion avec X") qui pourrait être écrasée par une erreur UI ou ne pas correspondre au contenu final de la conversation.
+*   **Proposition :** Déplacer la mise à jour de `S.careerEvents` dans la fonction de callback de succès de l'IA (`fm26-ai-connect.js`), afin d'assurer que l'événement est ajouté uniquement si la conversation s'est bien terminée.
+*   **Test manuel :** Envoyer un message et couper la connexion internet pendant la réponse. Vérifier que l
 
 ## À retenir
 
