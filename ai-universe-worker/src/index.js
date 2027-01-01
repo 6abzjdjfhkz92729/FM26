@@ -20,7 +20,7 @@ function response(data, status, origin, allowedOrigin) {
 }
 
 function cleanText(value, maxLength) {
-  return String(value == null ? "" : value).replace(/\\u0000/g, "").slice(0, maxLength);
+  return String(value == null ? "" : value).replace(/\x00/g, "").slice(0, maxLength);
 }
 
 function checkRateLimit(request) {
@@ -47,7 +47,7 @@ function extractText(result) {
     ? choice.message.content
     : result && result.response;
   const text = Array.isArray(content)
-    ? content.map(part => part && part.text ? part.text : "").join("\\n").trim()
+    ? content.map(part => part && part.text ? part.text : "").join("\n").trim()
     : String(content || "").trim();
   if (!text) throw new Error("EMPTY_MODEL_RESPONSE");
   return text.slice(0, 4000);
@@ -168,7 +168,7 @@ export default {
     let firstAnswer;
     try {
       firstAnswer = await askModel(env, MODEL_ONE, [
-        { role: "system", content: characterSystem + "\\nContexte de carrière : " + context }
+        { role: "system", content: characterSystem + "\nContexte de carrière : " + context }
       ].concat(history, [{ role: "user", content: userMessage }]));
     } catch (error) {
       return response({
@@ -188,7 +188,7 @@ export default {
       "- apporte un avis complémentaire concret pour le manager.",
       "Réponds directement au manager, en français, en 2 à 4 phrases.",
       "N'invente aucun chiffre et ne prétends pas être Gemma."
-    ].join("\\n");
+    ].join("\n");
 
     try {
       const secondAnswer = await askModel(env, MODEL_TWO, [
