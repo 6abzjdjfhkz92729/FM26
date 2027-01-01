@@ -689,3 +689,45 @@ Cette vague privilégie des modèles généralistes, de raisonnement et multimod
 - Il reste 38 entrées documentaires à identifier pour atteindre 100, mais ce total ne signifie pas 62 moteurs gratuits, hébergés ou opérationnels.
 
 Ce décompte est un inventaire de recherche, pas une validation d'accès ni de performance. La priorité reste la qualité générale, le raisonnement, le code, la recherche et les capacités multimodales, avec une intégration strictement sans frais ni contournement de conditions d'âge.
+
+
+## Nouvelle vague de recherche — 6 familles distinctes supplémentaires (1er janvier 2027)
+
+Cette vague privilégie des modèles généralistes, de recherche scientifique, de raisonnement et de programmation. Les tailles, quantifications et variantes d'une même famille restent regroupées. Les résultats de benchmarks mentionnés sur les fiches sont ceux publiés par les équipes des modèles et ne sont pas des tests indépendants réalisés par AI Universe.
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Atria Dawn Preview | Shanghai Artificial Intelligence Laboratory | Agent de recherche et d'ingénierie : recherche documentaire, planification d'expériences, utilisation d'outils, exécution de code, analyse de résultats et reprise après erreur | Modèle de prévisualisation construit sur une base GLM-5.2 ; candidat distinct par ses poids et son entraînement orienté recherche, non testé dans AI Universe |
+| Intern-S2 Preview 397B | InternLM / Shanghai AI Lab | Modèle multimodal pour raisonnement scientifique, compréhension visuelle de documents et agents à long horizon | Apache 2.0 ; très volumineux (environ 397B), auto-hébergement difficile ; aucun endpoint gratuit vérifié |
+| K-EXAONE 2.0 | LG AI Research | Modèle généraliste multilingue orienté raisonnement, programmation et tâches longues | 750B paramètres ; Apache 2.0 annoncé par LG ; besoins matériels très élevés, non testé |
+| Motif 3 | Motif Technologies | Raisonnement, code, mathématiques, usage d'outils et résolution de tâches agentiques sur plusieurs étapes | 314B paramètres, 13,2B actifs ; licence MIT ; fiche officielle disponible, aucun hébergement gratuit permanent vérifié |
+| Ripple-65B Preview | Ricursive Intelligence | Modèle généraliste avec spécialisation en programmation agentique, tâches terminal et raisonnement long contexte | 65B dense, contexte annoncé jusqu'à 1M ; Apache 2.0 ; poids ouverts, mais pas de service gratuit permanent vérifié |
+| Ling 3.1 Flash | InclusionAI | Raisonnement hybride, agents généralistes, recherche, productivité, programmation et tâches terminal | 560B paramètres, 25B actifs ; MIT ; nécessite une infrastructure multi-GPU importante ; aucun fournisseur d'inférence gratuit confirmé |
+
+### Sources primaires consultées
+
+- Atria Dawn Preview : https://huggingface.co/internlm/Atria-Dawn-Preview
+- Intern-S2 Preview 397B : https://huggingface.co/internlm/Intern-S2-Preview-397B
+- K-EXAONE 2.0 : https://www.lgresearch.ai/news/view?seq=678
+- Motif 3 : https://huggingface.co/Motif-Technologies/Motif-3
+- Ripple-65B Preview : https://huggingface.co/ricursiveAI/Ripple-65B-Preview
+- Ling 3.1 Flash : https://huggingface.co/inclusionAI/Ling-3.1-flash
+
+### Déduplication
+
+- Muse Spark Open n'est pas ajouté : il appartient à la lignée Meta Muse déjà représentée par Muse Glimmer.
+- Jais 3 n'est pas ajouté au total des familles indépendantes : il est construit sur la famille K2-Horizon déjà inscrite ; il reste une déclinaison arabe spécialisée à conserver en note.
+- Ling 3.2 Flash n'est pas ajouté séparément : il appartient à la même famille Ling que Ling 3.1 Flash.
+- Qwen-AgentWorld est conservé comme piste de modèle de monde/agent spécialisé, mais n'est pas ajouté au compteur généraliste tant que son statut de famille indépendante n'est pas clarifié.
+- Les variantes et checkpoints de chaque famille ne sont pas comptés séparément.
+
+### Décompte après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 56 familles/candidats supplémentaires consignés (50 précédents + 6 nouveaux).
+- 5 outils spécialisés non conversationnels consignés à part.
+- Total documentaire provisoire : 68 entrées (7 + 56 + 5).
+- 0 moteur de cette vague activé ou testé depuis le Worker.
+- Il reste 32 entrées documentaires pour atteindre 100 ; ce chiffre ne signifie pas que 68 moteurs sont gratuits, hébergés ou opérationnels.
+
+Les six modèles ajoutés sont des candidats de recherche, pas des intégrations. Les poids ouverts n'impliquent pas une inférence gratuite : toute activation doit rester à 0 €, sans moyen de paiement, et être validée par un appel réel ainsi qu'un contrôle de quota.
