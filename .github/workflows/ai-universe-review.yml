@@ -1,0 +1,34 @@
+name: FM26 collaborative AI review
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "fm26-experience.js"
+      - "fm26-pro-career.js"
+      - "fm26-ai-connect.js"
+      - ".github/workflows/ai-universe-review.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ask Gemma and GLM to review FM26
+        run: node .github/scripts/run_ai_review.mjs
+      - name: Save collaborative report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ai-universe-reports/last-review.md
+          git commit -m "Save collaborative AI review of FM26" || echo "No report changes to commit"
+          git push
