@@ -4,16 +4,51 @@ const recentRequests = new Map();
 
 const MODEL_ONE = "@cf/google/gemma-4-26b-a4b-it";
 const MODEL_TWO = "@cf/zai-org/glm-4.7-flash";
+const CORE_AGENT_IDS = {
+  gemma: ["architecte", "javascript", "match_engine"],
+  glm: ["tactics", "football_realism", "data_integrity"]
+};
 
 // Additional Cloudflare-hosted models. They require no separate provider API key.
 // Keep them disabled until the account's billing mode and remaining free quota are confirmed.
 const EXTRA_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "raisonnement, compréhension et revue de code" },
-  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "raisonnement et analyse technique" },
-  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "suivi d'instructions et tâches agentiques" },
-  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "analyse générale et revue de code" },
-  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement" }
+  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "raisonnement, compréhension et revue de code", agentIds: ["transfers","players","player_ai"] },
+  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "raisonnement et analyse technique", agentIds: ["press","inbox","supporters"] },
+  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "suivi d'instructions et tâches agentiques", agentIds: ["saves","performance","accessibility"] },
+  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "analyse générale et revue de code", agentIds: ["qa","security","automated_tests"] },
+  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement", agentIds: ["interface", "game_design", "directeur_produit"] }
 ];
+
+const AI_UNIVERSE_AGENTS = [
+  { id: "architecte", name: "Architecte logiciel", mission: "architecture générale, modules et dépendances" },
+  { id: "javascript", name: "Expert JavaScript", mission: "qualité JavaScript, robustesse et erreurs d'exécution" },
+  { id: "match_engine", name: "Expert moteur de match", mission: "événements, règles et déroulement des matchs" },
+  { id: "tactics", name: "Spécialiste tactique", mission: "formations, consignes, rôles et cohérence tactique" },
+  { id: "football_realism", name: "Expert réalisme football", mission: "règles réelles du football et crédibilité des simulations" },
+  { id: "data_integrity", name: "Contrôleur des données", mission: "cohérence des états, statistiques et données partagées" },
+  { id: "transfers", name: "Expert transferts", mission: "offres, négociations, contrats et mercato" },
+  { id: "players", name: "Gestionnaire des joueurs", mission: "effectifs, progression, moral et relations joueurs" },
+  { id: "player_ai", name: "Expert IA des joueurs", mission: "conversations, personnalités et réactions des joueurs" },
+  { id: "press", name: "Spécialiste conférences de presse", mission: "questions, réponses, conséquences médiatiques" },
+  { id: "inbox", name: "Expert boîte de réception", mission: "messages, notifications, rapports et priorités" },
+  { id: "supporters", name: "Expert supporters", mission: "réactions des fans, confiance et ambiance du club" },
+  { id: "saves", name: "Spécialiste sauvegardes", mission: "sauvegarde, chargement et continuité des carrières" },
+  { id: "performance", name: "Expert performances", mission: "rapidité, mémoire et coût des calculs" },
+  { id: "accessibility", name: "Expert mobile et accessibilité", mission: "ergonomie mobile, lisibilité et interactions accessibles" },
+  { id: "qa", name: "Testeur de bugs", mission: "scénarios de panne, régressions et cas limites" },
+  { id: "security", name: "Expert sécurité", mission: "validation des entrées, secrets et surface d'attaque" },
+  { id: "automated_tests", name: "Expert tests automatisés", mission: "tests unitaires, intégration et vérifications reproductibles" },
+  { id: "interface", name: "Designer interface FM", mission: "interface, navigation et cohérence visuelle FM" },
+  { id: "game_design", name: "Directeur game design", mission: "équilibre, immersion et plaisir de jeu" },
+  { id: "directeur_produit", name: "Président du conseil", mission: "priorisation, vision globale et arbitrage des propositions" }
+];
+
+function agentBrief(agentIds) {
+  return (agentIds || []).map(id => {
+    const agent = AI_UNIVERSE_AGENTS.find(item => item.id === id);
+    return agent ? "- " + agent.name + " : " + agent.mission : "";
+  }).filter(Boolean).join("\\n");
+}
 
 function extraCloudflareModelsEnabled(env) {
   return env.EXTRA_CLOUDFLARE_MODELS_ENABLED === "true";
@@ -25,8 +60,12 @@ async function askExtraCloudflareModels(env, messages, maxTokens = 400) {
   }
   const settled = await Promise.all(EXTRA_CLOUDFLARE_MODELS.map(async model => {
     try {
-      const answer = await askModel(env, model.id, messages, maxTokens);
-      return { speaker: model.speaker, text: answer };
+      const assignedMessages = [
+        { role: "system", content: "Tu es une petite cellule d'experts d'AI Universe. Fais parler séparément chaque spécialiste ci-dessous, avec un avis concret et non répétitif. N'invente ni test ni fait.\n" + agentBrief(model.agentIds) },
+        ...messages
+      ];
+      const answer = await askModel(env, model.id, assignedMessages, maxTokens);
+      return { speaker: model.speaker, agentIds: model.agentIds, text: answer };
     } catch (_) {
       return {
         speaker: model.speaker,
@@ -268,6 +307,9 @@ export default {
           enabled: extraCloudflareModelsEnabled(env)
         })),
         extra_cloudflare_models_enabled: extraCloudflareModelsEnabled(env),
+        ai_universe_agent_seats: AI_UNIVERSE_AGENTS.length,
+        ai_universe_agents: AI_UNIVERSE_AGENTS,
+        configured_cloudflare_backends: 2 + EXTRA_CLOUDFLARE_MODELS.length,
         mode: "paid-providers-disabled-unless-explicitly-approved"
       }, 200, origin, allowedOrigin);
     }
@@ -307,7 +349,8 @@ export default {
         "Analyse uniquement le code fourni. Cherche les bugs probables, les incohérences de simulation football, les problèmes UX et les améliorations à fort impact.",
         "Priorise au maximum 3 points. Pour chaque point : fichier, zone ou fonction concernée, problème, proposition précise, risque de régression et test manuel à faire. Reste concis pour que toute l'analyse soit conservée.",
         "N'invente pas de tests exécutés, de fonctions absentes ou de résultats. Si une information manque, dis-le.",
-        "Réponds en français, en Markdown concis. Ne fournis pas de secret et ne demande jamais de clé API.",
+        "Spécialistes dont tu portes les sièges :\\n" + agentBrief(CORE_AGENT_IDS.gemma),
+        "Réponds en français, en Markdown concis. Sépare les avis sous un sous-titre portant le nom de chaque spécialiste. Ne fournis pas de secret et ne demande jamais de clé API.",
         "\\nCODE SOURCE :\\n" + sourceBundle
       ].join("\n");
 
@@ -369,6 +412,12 @@ export default {
           ok: true,
           mode: "development-collaboration",
           models: [MODEL_ONE, MODEL_TWO].concat(externalNames, extraNames),
+          agent_seats: AI_UNIVERSE_AGENTS.length,
+          agent_contributions: [
+            { speaker: "Google Gemma 4", agentIds: CORE_AGENT_IDS.gemma, text: proposal },
+            { speaker: "Z.ai GLM-4.7-Flash", agentIds: CORE_AGENT_IDS.glm, text: critique }
+          ].concat(extraReviews.results),
+          agent_warnings: extraReviews.warnings,
           gemma_proposal: proposal,
           glm_review: critique,
           optional_reviews: successfulReviews.concat(extraReviews.results),
