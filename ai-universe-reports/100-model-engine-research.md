@@ -316,3 +316,56 @@ Ces modèles sont bien des checkpoints distincts, mais ils appartiennent à la f
 - 3 modèles complémentaires documentés comme références, mais non retenus comme moteurs gratuits immédiatement utilisables.
 - Aucun de ces nouveaux checkpoints n'est déployé ni testé depuis le Worker.
 - Les variantes d'une même famille restent séparées dans le registre des checkpoints, mais regroupées dans le décompte des familles indépendantes.
+
+
+## Nouvelle vague — endpoints gratuits NVIDIA et Z.AI (1er janvier 2027)
+
+### NVIDIA NIM : catalogue officiel des endpoints gratuits
+
+Le catalogue officiel NVIDIA affiche 28 modèles marqués « Free Endpoint » parmi 91 entrées au moment de la vérification. Il faut filtrer les modèles de langage utilisables en chat : le nombre 28 inclut aussi des outils spécialisés (classification, protéine, tabulaire, etc.), qui ne sont pas des moteurs conversationnels généralistes.
+
+Candidats textuels / agentiques affichés comme Free Endpoint :
+- `minimax-m3.1-flash` — code, workflows agentiques et computer-use.
+- `nemotron-3.5-super-vl-120b-a12b` — raisonnement, code, outils et multimodal.
+- `glm-5-3-flash` — modèle multimodal avec raisonnement et tool calling.
+- `step-5-preview` — modèle de raisonnement et tool calling.
+- `nemotron-3.5-bolt-e4b` — modèle compact, chat agentique et tool calling.
+- `inkling-2-mini` et `inkling-2-small` — modèles multimodaux généralistes.
+- `kimi-k3.1-pro` — affiché « Free Endpoint » et décrit comme orienté agentic coding, mais la page indique aussi « Downloadable » ; vérifier le statut exact de l'endpoint avant toute intégration.
+
+Autres entrées « Free Endpoint » visibles dans le catalogue, mais non retenues comme moteurs conversationnels : Nemotron 3.5 Decision 8B, Perplexity Decider v1.3, Fastino GLiNER2 PII, Kumo Tabular et Kumo Relational. Ce sont des modèles de décision, d'extraction ou de prédiction spécialisés.
+
+Source officielle : https://build.nvidia.com/models
+
+Réserve importante : « Free Endpoint » signifie endpoint marqué gratuit dans le catalogue au moment de la consultation, pas garantie d'un quota illimité ni d'une disponibilité permanente. Les conditions d'âge, de compte et de données doivent être vérifiées avant tout usage. Aucun compte n'a été créé et aucun endpoint n'a été appelé.
+
+### Z.AI : deux candidats gratuits additionnels
+
+La grille tarifaire officielle de Z.AI indique :
+- `GLM-4.5-Flash` : entrée et sortie affichées gratuites.
+- `GLM-4.6V-Flash` : modèle vision affiché gratuit.
+- `GLM-4.7-Flash` : affiché gratuit, mais même famille / même modèle déjà présent dans notre configuration Cloudflare ; ne pas le compter comme un nouveau modèle indépendant.
+
+Source officielle : https://docs.z.ai/guides/overview/pricing
+
+Réserve : l'API Z.AI est un fournisseur séparé de Cloudflare, mais un même modèle hébergé par deux fournisseurs reste un seul modèle IA dans notre décompte. Les quotas, les conditions d'âge et les conditions de données doivent être confirmés avant intégration.
+
+### Groq : ne pas compter les modèles payants comme gratuits
+
+La page officielle Groq liste actuellement GPT-OSS 120B, GPT-OSS 20B et Qwen3.8-27B avec des prix par million de tokens. Ils ne constituent donc pas de nouveaux moteurs gratuits permanents sur Groq au tarif affiché. Les modèles Whisper sont des modèles audio spécialisés, pas des moteurs de chat/code. Source : https://console.groq.com/docs/models
+
+### Alibaba Cloud Model Studio : exclusion pour l'objectif permanent zéro euro
+
+La documentation officielle indique que la nouvelle allocation gratuite est limitée à la région Chine (Beijing), soumise à une vérification d'identité, valable 90 jours, puis l'utilisation passe en facturation à l'usage sauf configuration de blocage. Cette offre n'est pas adaptée à notre critère « gratuit durable et sans risque de frais » et n'est pas comptée. Source : https://help.aliyun.com/en/model-studio/new-free-quota
+
+### Bilan de cette vague
+
+- 7 à 8 candidats textuels/agentiques NVIDIA à évaluer, sans les confondre avec les 28 endpoints de toutes catégories.
+- 2 candidats Z.AI supplémentaires (GLM-4.5-Flash et GLM-4.6V-Flash), GLM-4.7-Flash dédupliqué car déjà représenté dans le parc existant.
+- Groq : aucun nouveau candidat gratuit confirmé dans la liste de modèles de production tarifés.
+- Alibaba : exclu du décompte gratuit durable.
+- Aucun nouveau moteur connecté ou testé dans AI Universe.
+
+### Comptage global — règles inchangées
+
+Les compteurs « moteur opérationnel », « candidat distinct repéré », « checkpoint local » et « fournisseur/API » restent séparés. Un modèle identique hébergé par deux fournisseurs n'est compté qu'une fois ; les variantes de taille et les checkpoints d'une même famille sont signalés séparément. Les endpoints gratuits temporaires restent des candidats, jamais des moteurs opérationnels avant un test réel.
