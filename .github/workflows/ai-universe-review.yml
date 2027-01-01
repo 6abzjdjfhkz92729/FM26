@@ -11,6 +11,10 @@ on:
       - "ai-universe-requests/**"
       - ".github/workflows/ai-universe-review.yml"
 
+concurrency:
+  group: fm26-ai-universe-review
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
