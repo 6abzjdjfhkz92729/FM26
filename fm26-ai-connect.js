@@ -1,4 +1,4 @@
-/* FM26 — passerelle AI Universe : Gemma propose, GLM analyse. */
+/* FM26 — AI Universe : Gemma + GLM et modèles externes activés sur le Worker. */
 /* Revue de développement Gemma + GLM disponible via le workflow AI Universe. */
 /* Nouvelle passe de revue après extension des réponses des modèles. */
 /* Revue demandée par GPT-6 via le relais de missions GitHub. */
@@ -24,13 +24,16 @@
     const labels = {
       local: 'Simulation locale · API à brancher',
       checking: 'Vérification AI Universe…',
-      ready: 'Gemma 4 + GLM-4.7-Flash connectés',
+      ready: 'AI Universe connecté',
       missing: 'Service IA en cours d’activation',
       offline: 'Serveur IA indisponible'
     };
-    badge.textContent = labels[connectionState] || labels.offline;
+    const activeNames = Array.isArray(window.FM26AIProviderNames) ? window.FM26AIProviderNames : [];
+    badge.textContent = connectionState === 'ready'
+      ? 'AI Universe connecté · ' + activeNames.length + ' IA'
+      : (labels[connectionState] || labels.offline);
     badge.title = connectionState === 'ready'
-      ? 'Les messages libres sont envoyés à Gemma 4 puis relus par GLM-4.7-Flash.'
+      ? 'Modèles actifs : ' + activeNames.join(', ')
       : 'Les conversations locales restent disponibles.';
   }
 
@@ -39,9 +42,12 @@
     if (!panel) return;
     const note = panel.querySelector('.fm26-choice-list + div + small.mu');
     if (note) {
+      const names = Array.isArray(window.FM26AIProviderNames) && window.FM26AIProviderNames.length
+        ? window.FM26AIProviderNames.join(', ')
+        : 'les modèles disponibles sur Cloudflare';
       note.textContent = endpoint
-        ? 'AI Universe : ton message et un résumé de la carrière sont envoyés à deux modèles Cloudflare Workers AI. N’écris aucune information personnelle.'
-        : 'Mode local : les réponses sont simulées dans le navigateur. Aucune IA externe n’est encore contactée.';
+        ? 'AI Universe : ton message et un résumé de carrière peuvent être transmis aux IA activées (' + names + '). N’écris aucune information personnelle.'
+        : 'Mode local : les réponses sont simulées dans le navigateur. Aucune IA externe n’est contactée.';
     }
     showState();
   }
@@ -100,6 +106,11 @@
       const healthUrl = endpoint.replace(/\/chat\/?$/, '/health');
       const response = await fetch(healthUrl, { method: 'GET', cache: 'no-store' });
       const data = await response.json();
+      const activeNames = ['Google Gemma 4', 'Z.ai GLM-4.7-Flash'];
+      if (data && data.providers && data.providers.gemini) activeNames.push('Google Gemini');
+      if (data && data.providers && data.providers.mistral) activeNames.push('Mistral');
+      if (data && data.providers && data.providers.openai) activeNames.push('ChatGPT via OpenAI API');
+      window.FM26AIProviderNames = activeNames;
       connectionState = data && data.ready ? 'ready' : 'missing';
     } catch (_) {
       connectionState = 'offline';
@@ -127,7 +138,7 @@
       thread.messages.push({ from: 'me', text: message });
       const waiting = {
         from: 'them',
-        text: 'AI Universe : Gemma prépare une première réponse ; GLM-4.7-Flash va ensuite la relire.'
+        text: 'AI Universe : Gemma prépare une réponse, GLM la relit, puis les autres IA activées apportent leur avis.'
       };
       thread.messages.push(waiting);
       thread.messages = thread.messages.slice(-30);
