@@ -1162,3 +1162,57 @@ Trois modèles spécialisés supplémentaires sont retenus après vérification 
 - Il reste 5 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et modèles spécialisés documentés, pas 95 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
+
+
+
+## Nouvelle vague de recherche — FLUNG 8B, EKA-1, Chronos-3, MedGemma 2 et Sarvam-Prism (1er janvier 2027)
+
+Cette vague complète le seuil documentaire de 100 entrées. Elle ajoute deux familles candidates généralistes et trois outils spécialisés. Les tailles, checkpoints et variantes d'une même famille restent regroupés.
+
+### Nouvelles familles candidates
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| FLUNG 8B | Black Forest Labs | Modèle de langage 7,9B (9B avec embeddings), entraîné depuis zéro avec une méthode de flow matching ; génération parallèle de blocs de tokens ; post-entraînement conversationnel ; capacités évaluées en mathématiques, code et suivi d'instructions | Première famille de langage de Black Forest Labs, distincte de ses modèles d'image FLUX. Licence CC BY-NC 4.0 : recherche non commerciale uniquement, explicitement non destinée à la production commerciale. Donc à exclure d'une version commerciale du jeu. Non intégré ni testé |
+| EKA-1 | Soket AI / Project EKA, soutenu par IndiaAI Mission | Modèle hybride de 26,3B paramètres, 3,6B actifs, spécialisé en mathématiques, code et raisonnement ; architecture RASLNet combinant Mamba-2, MoE latent et Multi-Latent Attention ; contexte 64K ; tokenizer multilingue orienté langues indiennes | Famille distincte. Licence Apache 2.0 selon la model card. Le modèle a surtout subi un fine-tuning supervisé, pas de RL ; la fiche signale des limites de suivi d'instructions et recommande de vérifier le code généré. Checkpoint lourd (52,6 GB BF16) ; non intégré ni testé |
+
+### Modèles spécialisés ajoutés
+
+| Modèle spécialisé | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Chronos-3 | Amazon Science | Prévision probabiliste de séries temporelles univariées et multivariées, avec covariables et contexte textuel ; cinq tailles de 25M à 1,5B ; jusqu'à 32K pas de contexte | Modèle de prévision, pas un chatbot. Les cinq tailles sont regroupées ; les résultats de benchmarks mentionnés sont ceux publiés par Amazon. Code et poids publiés dans le dépôt officiel ; non intégré |
+| MedGemma 2 | Google Research | Modèles multimodaux spécialisés pour applications de recherche en santé ; compréhension de textes et images médicales, audio clinique sur E4B, appels d'outils, génération de code et extraction de données structurées ; variantes E4B et 26B MoE regroupées | Spécialiste médical construit sur l'architecture Gemma 4 déjà présente : ne compte pas comme nouvelle famille de base. Conditions HAI-DEF spécifiques, validation clinique et adaptation nécessaires ; ne pas utiliser pour des décisions cliniques. Non intégré ni testé |
+| Sarvam-Prism | Sarvam AI | Modèle de décision qui évalue des options prédéfinies et renvoie des probabilités pour les choix, questions oui/non et scores ; utile pour classer, router et scorer des décisions sans générer de texte ; prend en charge plusieurs langues indiennes et l'anglais | Outil de scoring, pas un chatbot généraliste. Basé sur Sarvam-105B, mais spécialisé par une tête de décision et une méthode d'inférence dédiée ; poids et code sous Apache 2.0. Exige environ 120 GB de mémoire GPU FP8 (classe B200/H200) selon sa fiche ; non intégré |
+
+### Sources primaires
+
+- Black Forest Labs — fiche FLUNG 8B : https://huggingface.co/black-forest-labs/flung-8b
+- Article FLUNG : https://arxiv.org/abs/2612.06003
+- Soket AI — fiche EKA-1 : https://huggingface.co/soketlabs/EKA-1
+- Soket AI — rapport technique : https://soket.ai/reports/eka-1-technical-report.pdf
+- Amazon Science — Chronos-3 : https://www.amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language
+- Dépôt officiel Chronos : https://github.com/amazon-science/chronos-forecasting
+- Google Research — MedGemma 2 : https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/
+- Google — fiche MedGemma 2 : https://huggingface.co/google/medgemma-2-E4B-it
+- Sarvam AI — fiche Sarvam-Prism : https://huggingface.co/sarvamai/prism
+
+### Déduplication et vérifications
+
+- FLUNG 8B est une nouvelle famille de langage entraînée depuis zéro ; son statut non commercial est explicitement signalé. Les embeddings et variantes de quantification ne sont pas recomptés.
+- EKA-1 est une nouvelle famille candidate orientée mathématiques/code/raisonnement. Les conversions GGUF et quantifications ne sont pas comptées séparément.
+- Chronos-3 est une nouvelle spécialité de prévision de séries temporelles ; les cinq tailles ne sont comptées qu'une fois.
+- MedGemma 2 est ajouté uniquement comme spécialité santé. Ses modèles E4B et 26B dérivent de Gemma 4, déjà présente, et ne sont donc pas comptés comme famille généraliste supplémentaire.
+- Sarvam-Prism est ajouté comme outil de décision probabiliste. Il ne génère pas de texte et ne doit pas être présenté comme un assistant conversationnel.
+- Qwen4 a été repéré dans les sources de veille, mais n'est pas ajouté car la famille Qwen est déjà représentée dans l'inventaire ; ses nouvelles versions ne sont pas comptées comme familles indépendantes.
+- Aucun modèle de cette vague n'est connecté ou testé dans le Worker. Les poids ouverts ne rendent pas l'inférence gratuite : le matériel et l'hébergement peuvent coûter de l'argent. FLUNG ne peut pas être utilisé pour une version commerciale sous sa licence actuelle. Aucune activation payante ni facturation ne sont autorisées.
+
+### Compteur consolidé — seuil documentaire atteint
+
+- 7 moteurs configurés dans le Worker.
+- 70 familles/candidats supplémentaires consignés (68 précédents + FLUNG 8B + EKA-1).
+- 23 modèles/outils spécialisés consignés séparément (20 précédents + Chronos-3 + MedGemma 2 + Sarvam-Prism).
+- Total documentaire : 100 entrées (7 + 70 + 23).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Objectif documentaire de 100 atteint ; l'intégration, les tests de qualité, la compatibilité et le coût d'inférence restent à faire.
+
+Ce total désigne 100 familles et modèles spécialisés documentés, pas 100 moteurs actifs, indépendants ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
