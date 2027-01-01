@@ -8,6 +8,7 @@ on:
       - "fm26-experience.js"
       - "fm26-pro-career.js"
       - "fm26-ai-connect.js"
+      - "ai-universe-requests/**"
       - ".github/workflows/ai-universe-review.yml"
 
 permissions:
