@@ -1,5 +1,6 @@
 /* FM26 — passerelle AI Universe : Gemma propose, GLM analyse. */
 /* Revue de développement Gemma + GLM disponible via le workflow AI Universe. */
+/* Nouvelle passe de revue après extension des réponses des modèles. */
 (function () {
   'use strict';
   if (window.FM26AIConnect) return;
