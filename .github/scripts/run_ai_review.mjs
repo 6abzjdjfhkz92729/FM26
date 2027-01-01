@@ -21,15 +21,15 @@ const files = [
   {
     name: "fm26-experience.js — conversations",
     content: [
-      around(experience, "function openTalk", 900, 1400),
-      around(experience, "function sendFree", 900, 2300)
+      around(experience, "function substitute", 350, 2200),
+      around(experience, "function subFromForm", 120, 650)
     ].join("\n\n---\n\n").slice(0, 4400)
   },
   {
     name: "fm26-pro-career.js — profils et notes de match",
     content: [
-      around(proCareer, "function playerAdvancedPanel", 500, 2100),
-      around(proCareer, "function calculatePlayerRatings", 500, 2100)
+      around(proCareer, "function xiNow", 250, 900),
+      around(proCareer, "function calculatePlayerRatings", 700, 3300)
     ].join("\n\n---\n\n").slice(0, 4400)
   },
   {
