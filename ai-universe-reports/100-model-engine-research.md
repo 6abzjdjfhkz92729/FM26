@@ -207,3 +207,57 @@ La page gratuite OpenRouter indique par ailleurs que les variantes gratuites son
 - 0 nouveau moteur activé ou testé pendant cette vérification.
 - 60 nouveaux moteurs ne peuvent pas être fournis par Cloudflare seul.
 - L'intégration doit rester désactivée par défaut tant que le modèle, son tarif, son endpoint et son quota gratuit ne sont pas confirmés.
+
+
+## Nouvelle recherche — modèles de programmation à poids ouverts (1er janvier 2027)
+
+Cette recherche distingue explicitement le téléchargement de poids (qui peut être gratuit) de l'hébergement et de l'inférence (qui nécessitent du matériel ou un service de calcul). Aucun des modèles ci-dessous n'est déclaré connecté à AI Universe.
+
+### Candidats supplémentaires vérifiés sur leurs fiches de modèle
+
+| Modèle / checkpoint | Famille | Usage | Licence affichée / réserve | Déploiement |
+|---|---|---|---|---|
+| Qwen3-Coder-Next | Qwen | Agents de programmation, modifications multi-étapes | Apache 2.0 | Auto-hébergement requis ; non testé |
+| Devstral Small 2 24B Instruct 2512 | Devstral | Exploration de codebases, édition multi-fichiers, agents SWE | Apache 2.0 | Auto-hébergement requis ; fiche indique aucun fournisseur d'inférence déployé |
+| CodeGemma 2B | CodeGemma | Complétion de code légère | Licence Gemma, conditions à accepter | Auto-hébergement ou fournisseur autorisé ; non testé |
+| CodeGemma 7B | CodeGemma | Génération et complétion de code | Licence Gemma, conditions à accepter | Auto-hébergement ou fournisseur autorisé ; non testé |
+| CodeGemma 7B IT | CodeGemma | Chat de programmation et suivi d'instructions | Licence Gemma, conditions à accepter | Auto-hébergement ou fournisseur autorisé ; non testé |
+| StarCoder2 3B | StarCoder2 | Complétion de code | BigCode OpenRAIL-M v1 ; obligations à lire | Auto-hébergement ; non testé |
+| StarCoder2 7B | StarCoder2 | Complétion de code | BigCode OpenRAIL-M v1 ; obligations à lire | Auto-hébergement ; non testé |
+| StarCoder2 15B | StarCoder2 | Complétion de code | BigCode OpenRAIL-M v1 ; obligations à lire | Auto-hébergement ; non testé |
+| Granite 4.2 3B | Granite | Raisonnement, génération de code et outils | Apache 2.0 | Auto-hébergement ; non testé |
+| DeepSeek-Coder-V2-Lite Base 16B | DeepSeek Coder | Modèle de base code | Licence DeepSeek dédiée ; examiner le texte complet | Auto-hébergement ; non testé |
+| DeepSeek-Coder-V2-Lite Instruct 16B | DeepSeek Coder | Assistant de programmation | Licence DeepSeek dédiée ; examiner le texte complet | Auto-hébergement ; non testé |
+
+Sources des fiches officielles :
+- Qwen3-Coder-Next : https://huggingface.co/Qwen/Qwen3-Coder-Next
+- Devstral Small 2 : https://huggingface.co/mistralai/Devstral-Small-2-24B-Instruct-2512
+- CodeGemma 2B : https://huggingface.co/google/codegemma-2b
+- CodeGemma 7B : https://huggingface.co/google/codegemma-7b
+- StarCoder2 3B : https://huggingface.co/bigcode/starcoder2-3b
+- StarCoder2 organization / variantes : https://huggingface.co/bigcode
+- Granite 4.2 3B : https://huggingface.co/ibm-granite/granite-4.2-3b
+- DeepSeek-Coder-V2 : https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Instruct
+
+### Ce que ces résultats signifient
+
+- Ces fiches prouvent l'existence des checkpoints et documentent leur licence et leur usage prévu.
+- Elles ne fournissent pas automatiquement un endpoint API gratuit.
+- Hugging Face Inference Providers ne donne aucun crédit mensuel aux comptes Free ; l'inférence hébergée nécessite des crédits achetés ou un abonnement éligible. Source officielle : https://huggingface.co/docs/inference-providers/pricing
+- Le rapport technique Qwen3-Coder-Next décrit un modèle de 80B paramètres au total avec 3B actifs par étape, spécifiquement conçu pour les agents de programmation. Source : https://model-cards.github.io/cards/qwen/qwen3-coder-next-tech-report.pdf
+- Devstral Small 2 est présenté par sa fiche comme un modèle agentique d'ingénierie logicielle, mais sa fiche indique qu'il n'est pas déployé sur les Inference Providers au moment de la vérification.
+- StarCoder2 3B est principalement un modèle de complétion de code pré-entraîné, pas un assistant conversationnel d'instructions prêt à remplacer un agent généraliste.
+- Les variantes d'une même famille sont des checkpoints différents mais ne doivent pas être présentées comme des familles indépendantes. Le tableau de bord devra compter séparément « checkpoints » et « familles ».
+
+### Décompte prudent après cette recherche
+
+- 7 moteurs déjà configurés dans le Worker.
+- 14 candidats Cloudflare listés dans la section précédente, toujours non testés.
+- 11 checkpoints de programmation supplémentaires repérés dans cette section, destinés à l'auto-hébergement ; ils ne sont ni hébergés ni actifs.
+- 0 nouvel appel réussi depuis le Worker.
+- Les checkpoints locaux ne sont pas inclus dans le total des moteurs actifs.
+- Les candidats sont à dédupliquer au niveau de l'identifiant exact du modèle, et non au simple nom de famille.
+
+### Conséquence technique
+
+Il ne faut pas injecter ces modèles dans `EXTRA_CLOUDFLARE_MODELS` : leurs identifiants Hugging Face ne sont pas des identifiants Cloudflare Workers AI. Une intégration correcte nécessiterait un serveur d'inférence séparé compatible avec une API documentée, puis un connecteur protégé côté Worker. Sans machine/serveur disponible et sans endpoint gratuit autorisé, ils restent au stade de candidats documentés.
