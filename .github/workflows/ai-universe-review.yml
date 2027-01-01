@@ -5,12 +5,8 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "fm26-experience.js"
-      - "fm26-pro-career.js"
-      - "fm26-ai-connect.js"
-      - "ai-universe-requests/**"
-      - ".github/workflows/ai-universe-review.yml"
-      - ".github/scripts/run_ai_review.mjs"
+      - "ai-universe-requests/current-task.md"
+      - "ai-universe-requests/user-message.md"
 
 concurrency:
   group: fm26-ai-universe-review
@@ -22,6 +18,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Ask Gemma and GLM to review FM26
+      - name: Ask Gemma and GLM to review all active code in batches
         run: node .github/scripts/run_ai_review.mjs
       - name: Save collaborative report
         run: |
@@ -41,7 +38,7 @@ jobs:
             git reset --hard origin/main
             cp /tmp/fm26-ai-review.md ai-universe-reports/last-review.md
             git add ai-universe-reports/last-review.md
-            git commit -m "Save collaborative AI review of FM26" || echo "No report changes to commit"
+            git commit -m "Save full collaborative AI review of FM26" || echo "No report changes to commit"
             if git push; then
               exit 0
             fi
