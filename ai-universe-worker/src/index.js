@@ -50,16 +50,16 @@ function extractText(result) {
     ? content.map(part => part && part.text ? part.text : "").join("\n").trim()
     : String(content || "").trim();
   if (!text) throw new Error("EMPTY_MODEL_RESPONSE");
-  return text.slice(0, 4000);
+  return text.slice(0, 6500);
 }
 
-async function askModel(env, model, messages) {
+async function askModel(env, model, messages, maxTokens = 500) {
   if (!env.AI || typeof env.AI.run !== "function") {
     throw new Error("AI_BINDING_MISSING");
   }
   const options = {
     messages,
-    max_tokens: 500,
+    max_tokens: maxTokens,
     temperature: 0.65
   };
   options.chat_template_kwargs = { enable_thinking: false };
@@ -141,7 +141,7 @@ export default {
         "Tu es Gemma 4, développeur senior chargé d'auditer le jeu de management de football FM26.",
         "Mission : " + task,
         "Analyse uniquement le code fourni. Cherche les bugs probables, les incohérences de simulation football, les problèmes UX et les améliorations à fort impact.",
-        "Priorise au maximum 5 points. Pour chaque point : fichier, zone ou fonction concernée, problème, proposition précise, risque de régression et test manuel à faire.",
+        "Priorise au maximum 3 points. Pour chaque point : fichier, zone ou fonction concernée, problème, proposition précise, risque de régression et test manuel à faire. Reste concis pour que toute l'analyse soit conservée.",
         "N'invente pas de tests exécutés, de fonctions absentes ou de résultats. Si une information manque, dis-le.",
         "Réponds en français, en Markdown concis. Ne fournis pas de secret et ne demande jamais de clé API.",
         "\\nCODE SOURCE :\\n" + sourceBundle
@@ -152,7 +152,7 @@ export default {
         proposal = await askModel(env, MODEL_ONE, [
           { role: "system", content: "Tu analyses du code de jeu. Sois précis, prudent et orienté tests." },
           { role: "user", content: devPrompt }
-        ]);
+        ], 800);
       } catch (error) {
         return response({ ok: false, stage: "gemma", error: friendlyError(error) }, 503, origin, allowedOrigin);
       }
@@ -170,7 +170,7 @@ export default {
       ].join("\\n");
 
       try {
-        const critique = await askModel(env, MODEL_TWO, [{ role: "user", content: reviewPrompt }]);
+        const critique = await askModel(env, MODEL_TWO, [{ role: "user", content: reviewPrompt }], 800);
         return response({
           ok: true,
           mode: "development-collaboration",
