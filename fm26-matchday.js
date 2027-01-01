@@ -250,7 +250,10 @@
     if (M) {
       M.matchXI = Array.isArray(S.lineup) && S.lineup.length === 11 ? S.lineup.map(id => playerById(id)).filter(Boolean) : baseXI();
       M.matchXI = M.matchXI.slice(0, 11);
+      // Une seule composition active : le moteur et l'interface lisent les mêmes joueurs.
+      M.lu = M.matchXI.slice();
       M.subsUsed = 0;
+      M.sb = 0;
       M.halftimeShown = false;
       M.halftimeTalked = false;
       M.matchSpeed = speedValue;
@@ -470,7 +473,11 @@
       const outgoing = lineup[selectedSubSlot];
       if (!outgoing) return;
       M.matchXI[selectedSubSlot] = incoming;
-      M.subsUsed = (M.subsUsed || 0) + 1;
+      if (!Array.isArray(M.lu) || M.lu.length !== 11) M.lu = M.matchXI.slice();
+      else M.lu[selectedSubSlot] = incoming;
+      const usedSubs = Math.max(Number(M.subsUsed) || 0, Number(M.sb) || 0) + 1;
+      M.subsUsed = usedSubs;
+      M.sb = usedSubs;
       selectedSubSlot = null;
       modalMode = '';
       M.ev.unshift({m:M.min,k:'⇄',t:incoming.name + ' remplace ' + outgoing.name + '.'});
