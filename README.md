@@ -23,7 +23,7 @@ Prototype de simulation de management football en une seule page, conçu pour Gi
 
 Dans GitHub : Settings → Pages → Build and deployment → Source : GitHub Actions. Le workflow `.github/workflows/pages.yml` publie le site à chaque mise à jour de `main`.
 
-La version actuelle ne dépend d'aucune API externe, donc elle fonctionne en statique. Les conversations de joueurs sont des simulations locales ; aucune clé d'API n'est stockée côté navigateur.
+Le site principal fonctionne sur GitHub Pages. Les conversations peuvent rester en simulation locale ou utiliser le Worker AI Universe décrit ci-dessous ; les clés API ne sont jamais placées dans le navigateur.
 
 
 ## AI Universe — collaboration entre modèles
