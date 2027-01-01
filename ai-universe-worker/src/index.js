@@ -46,7 +46,7 @@ function agentBrief(agentIds) {
   return (agentIds || []).map(id => {
     const agent = AI_UNIVERSE_AGENTS.find(item => item.id === id);
     return agent ? "- " + agent.name + " : " + agent.mission : "";
-  }).filter(Boolean).join("\\n");
+  }).filter(Boolean).join("\n");
 }
 
 function extraCloudflareModelsEnabled(env) {
@@ -68,6 +68,7 @@ async function askExtraCloudflareModels(env, messages, maxTokens = 400) {
     } catch (_) {
       return {
         speaker: model.speaker,
+        agentIds: model.agentIds,
         warning: model.speaker + " n'a pas répondu. Le modèle ou le quota Cloudflare est momentanément indisponible."
       };
     }
@@ -348,7 +349,7 @@ export default {
         "Analyse uniquement le code fourni. Cherche les bugs probables, les incohérences de simulation football, les problèmes UX et les améliorations à fort impact.",
         "Priorise au maximum 3 points. Pour chaque point : fichier, zone ou fonction concernée, problème, proposition précise, risque de régression et test manuel à faire. Reste concis pour que toute l'analyse soit conservée.",
         "N'invente pas de tests exécutés, de fonctions absentes ou de résultats. Si une information manque, dis-le.",
-        "Spécialistes dont tu portes les sièges :\\n" + agentBrief(CORE_AGENT_IDS.gemma),
+        "Spécialistes dont tu portes les sièges :\n" + agentBrief(CORE_AGENT_IDS.gemma),
         "Réponds en français, en Markdown concis. Sépare les avis sous un sous-titre portant le nom de chaque spécialiste. Ne fournis pas de secret et ne demande jamais de clé API.",
         "\\nCODE SOURCE :\\n" + sourceBundle
       ].join("\n");
@@ -372,7 +373,7 @@ export default {
         proposal,
         "Conteste les affirmations fragiles, repère les erreurs techniques et les risques de régression. Garde les idées utiles.",
         "Termine par une synthèse révisée avec : Priorités, Points à vérifier, Tests recommandés. Au maximum 5 changements. Ne prétends pas avoir exécuté le code ou les tests.",
-        "Spécialistes dont tu portes les sièges :\\n" + agentBrief(CORE_AGENT_IDS.glm),
+        "Spécialistes dont tu portes les sièges :\n" + agentBrief(CORE_AGENT_IDS.glm),
         "Réponds en français, en Markdown concis. Sépare les avis sous un sous-titre portant le nom de chaque spécialiste."
       ].join("\n");
 
