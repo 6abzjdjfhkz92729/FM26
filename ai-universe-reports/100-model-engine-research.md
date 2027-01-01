@@ -203,7 +203,7 @@ La page gratuite OpenRouter indique par ailleurs que les variantes gratuites son
 ### Statut corrigé
 
 - 7 moteurs déjà configurés dans AI Universe.
-- 10 familles/entrées Cloudflare listées ci-dessus comme pistes additionnelles ou outils spécialisés ; certaines variantes Clef/Clairic doivent être comptées séparément seulement si l'identité de modèle est distincte et l'endpoint fonctionne.
+- 14 identifiants Cloudflare candidats listés ci-dessus comme pistes additionnelles ou outils spécialisés ; ils ne sont pas tous des agents conversationnels, et chacun doit être validé par son endpoint avant d'être intégré.
 - 0 nouveau moteur activé ou testé pendant cette vérification.
 - 60 nouveaux moteurs ne peuvent pas être fournis par Cloudflare seul.
 - L'intégration doit rester désactivée par défaut tant que le modèle, son tarif, son endpoint et son quota gratuit ne sont pas confirmés.
