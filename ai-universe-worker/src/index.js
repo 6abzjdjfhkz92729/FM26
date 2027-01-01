@@ -67,6 +67,124 @@ async function askModel(env, model, messages, maxTokens = 500) {
   return extractText(result);
 }
 
+function providerState(env) {
+  return {
+    gemini: env.GEMINI_ENABLED === "true" && Boolean(env.GEMINI_API_KEY),
+    mistral: env.MISTRAL_ENABLED === "true" &&
+      env.MISTRAL_PAID_APPROVED === "true" && Boolean(env.MISTRAL_API_KEY),
+    openai: env.OPENAI_ENABLED === "true" &&
+      env.OPENAI_PAID_APPROVED === "true" && Boolean(env.OPENAI_API_KEY)
+  };
+}
+
+function enabledProviderNames(states) {
+  const names = [];
+  if (states.gemini) names.push("Google Gemini");
+  if (states.mistral) names.push("Mistral");
+  if (states.openai) names.push("ChatGPT via OpenAI API");
+  return names;
+}
+
+function safeModelName(value, fallback) {
+  const candidate = String(value || "").trim();
+  return /^[a-zA-Z0-9._-]+$/.test(candidate) ? candidate : fallback;
+}
+
+async function postProviderJson(url, headers, body, provider) {
+  const result = await fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30000)
+  });
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok) throw new Error(provider + "_HTTP_" + result.status);
+  return data;
+}
+
+async function askGemini(env, messages, maxTokens) {
+  const model = safeModelName(env.GEMINI_MODEL, "gemini-3-flash-preview");
+  const systemText = messages.filter(item => item && item.role === "system")
+    .map(item => cleanText(item.content, 5000)).join("\\n");
+  const contents = messages.filter(item => item && item.role !== "system")
+    .map(item => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: cleanText(item.content, 5000) }]
+    })).filter(item => item.parts[0].text);
+  if (!contents.length) contents.push({ role: "user", parts: [{ text: "Analyse la demande pour FM26." }] });
+
+  const body = {
+    contents,
+    generationConfig: { maxOutputTokens: maxTokens, temperature: 0.65 }
+  };
+  if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
+
+  const data = await postProviderJson(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+    { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+    body,
+    "GEMINI"
+  );
+  const parts = data && data.candidates && data.candidates[0] &&
+    data.candidates[0].content && data.candidates[0].content.parts;
+  const answer = Array.isArray(parts)
+    ? parts.map(part => part && part.text ? part.text : "").join("\\n").trim()
+    : "";
+  if (!answer) throw new Error("GEMINI_EMPTY_RESPONSE");
+  return answer.slice(0, 6500);
+}
+
+async function askChatProvider(env, provider, messages, maxTokens) {
+  const isMistral = provider === "mistral";
+  const model = isMistral
+    ? safeModelName(env.MISTRAL_MODEL, "mistral-small-latest")
+    : safeModelName(env.OPENAI_MODEL, "gpt-4.1-mini");
+  const url = isMistral
+    ? "https://api.mistral.ai/v1/chat/completions"
+    : "https://api.openai.com/v1/chat/completions";
+  const key = isMistral ? env.MISTRAL_API_KEY : env.OPENAI_API_KEY;
+  const body = { model, messages: messages.map(item => ({
+    role: item.role === "assistant" ? "assistant" : item.role === "system" ? "system" : "user",
+    content: cleanText(item.content, 5000)
+  })) };
+  if (isMistral) {
+    body.max_tokens = maxTokens;
+    body.temperature = 0.65;
+  } else {
+    body.max_completion_tokens = maxTokens;
+  }
+  const data = await postProviderJson(
+    url,
+    { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    body,
+    isMistral ? "MISTRAL" : "OPENAI"
+  );
+  return extractText(data);
+}
+
+async function askOptionalProviders(env, messages, maxTokens = 400) {
+  const states = providerState(env);
+  const providers = [
+    { id: "gemini", speaker: "Google Gemini" },
+    { id: "mistral", speaker: "Mistral" },
+    { id: "openai", speaker: "ChatGPT via OpenAI API" }
+  ].filter(provider => states[provider.id]);
+
+  return Promise.all(providers.map(async provider => {
+    try {
+      const answer = provider.id === "gemini"
+        ? await askGemini(env, messages, maxTokens)
+        : await askChatProvider(env, provider.id, messages, maxTokens);
+      return { speaker: provider.speaker, text: answer };
+    } catch (_) {
+      return {
+        speaker: provider.speaker,
+        warning: provider.speaker + " n'a pas répondu. Vérifie sa clé, son quota et son modèle."
+      };
+    }
+  }));
+}
+
 function friendlyError(error) {
   const message = String(error && error.message || "");
   if (message.includes("AI_BINDING_MISSING")) {
@@ -97,14 +215,19 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
       const ready = Boolean(env.AI && typeof env.AI.run === "function");
+      const external = providerState(env);
       return response({
         ok: true,
         ready,
         providers: {
-          cloudflare_workers_ai: ready
+          cloudflare_workers_ai: ready,
+          gemini: external.gemini,
+          mistral: external.mistral,
+          openai: external.openai
         },
+        external_models: enabledProviderNames(external),
         models: [MODEL_ONE, MODEL_TWO],
-        mode: "cloudflare-free-only; no paid fallback"
+        mode: "paid-providers-disabled-unless-explicitly-approved"
       }, 200, origin, allowedOrigin);
     }
 
@@ -171,14 +294,32 @@ export default {
 
       try {
         const critique = await askModel(env, MODEL_TWO, [{ role: "user", content: reviewPrompt }], 800);
+        const optionalReviews = await askOptionalProviders(env, [
+          { role: "system", content: "Tu es un relecteur indépendant du projet de jeu FM26. Tu dois vérifier les faits et proposer des tests concrets." },
+          { role: "user", content: [
+            "Mission : " + task,
+            "Code source :",
+            sourceBundle,
+            "Proposition Gemma :",
+            proposal,
+            "Critique GLM :",
+            critique,
+            "Fais une troisième lecture indépendante. Repère les erreurs éventuelles dans les deux avis, puis donne au maximum deux recommandations vérifiables. Réponds en français et ne prétends pas avoir exécuté le code."
+          ].join("\\n") }
+        ], 650);
+        const successfulReviews = optionalReviews.filter(item => item.text);
+        const optionalWarnings = optionalReviews.filter(item => item.warning).map(item => item.warning);
+        const externalNames = successfulReviews.map(item => item.speaker);
         return response({
           ok: true,
           mode: "development-collaboration",
-          models: [MODEL_ONE, MODEL_TWO],
+          models: [MODEL_ONE, MODEL_TWO].concat(externalNames),
           gemma_proposal: proposal,
           glm_review: critique,
+          optional_reviews: successfulReviews,
+          optional_warnings: optionalWarnings,
           files_reviewed: files.map(file => file.name),
-          note: "Deux réponses réelles des modèles Workers AI. Les tests de code restent à exécuter séparément."
+          note: "Gemma et GLM ont répondu via Workers AI. Les fournisseurs externes activés ont été sollicités en complément. Les tests de code restent à exécuter séparément."
         }, 200, origin, allowedOrigin);
       } catch (error) {
         return response({
@@ -277,13 +418,26 @@ export default {
       const secondAnswer = await askModel(env, MODEL_TWO, [
         { role: "user", content: reviewerPrompt }
       ]);
+      const optionalResults = await askOptionalProviders(env, [
+        { role: "system", content: "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français et reste cohérent avec les faits fournis." },
+        { role: "user", content: [
+          reviewerPrompt,
+          "Avis complémentaire de GLM :",
+          secondAnswer,
+          "Lis les réponses précédentes et apporte un avis utile sans répéter inutilement ce qui a déjà été dit."
+        ].join("\\n") }
+      ], 400);
+      const optionalMessages = optionalResults.filter(item => item.text);
+      const optionalWarnings = optionalResults.filter(item => item.warning).map(item => item.warning);
       return response({
         ok: true,
         mode: "collaboration",
+        models: [MODEL_ONE, MODEL_TWO].concat(optionalMessages.map(item => item.speaker)),
         messages: [
           { speaker: "Google Gemma 4", text: firstAnswer },
           { speaker: "Z.ai GLM-4.7-Flash", text: secondAnswer }
-        ]
+        ].concat(optionalMessages),
+        warning: optionalWarnings.length ? optionalWarnings.join(" ") : undefined
       }, 200, origin, allowedOrigin);
     } catch (error) {
       return response({
