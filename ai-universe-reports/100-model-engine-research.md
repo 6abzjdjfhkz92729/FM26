@@ -261,3 +261,58 @@ Sources des fiches officielles :
 ### Conséquence technique
 
 Il ne faut pas injecter ces modèles dans `EXTRA_CLOUDFLARE_MODELS` : leurs identifiants Hugging Face ne sont pas des identifiants Cloudflare Workers AI. Une intégration correcte nécessiterait un serveur d'inférence séparé compatible avec une API documentée, puis un connecteur protégé côté Worker. Sans machine/serveur disponible et sans endpoint gratuit autorisé, ils restent au stade de candidats documentés.
+
+
+## Nouvelle recherche — agents de programmation Ai2 et variantes Qwen (1er janvier 2027)
+
+### Famille Ai2 SERA : cinq checkpoints d'agents de code
+
+Les fiches officielles Ai2 documentent cinq checkpoints spécialisés, conçus pour résoudre des tâches d'ingénierie logicielle dans des dépôts existants :
+
+| Checkpoint | Base | Score SWE-bench Verified publié par Ai2 | Licence / contraintes |
+|---|---|---:|---|
+| `allenai/SERA-8B` | Qwen 3-8B | 31,7 % | Apache 2.0 ; environ 8B |
+| `allenai/SERA-8B-GA` | Qwen 3-8B | 31,7 % | Apache 2.0 ; environ 8B |
+| `allenai/SERA-14B` | Qwen 3-14B | 41,7 % | Apache 2.0 ; environ 14B |
+| `allenai/SERA-32B-GA` | Qwen 3-32B | 46,6 % | Apache 2.0 ; environ 32B |
+| `allenai/SERA-32B` | Qwen 3-32B | 49,5 % à 32K ; 54 % à 64K dans la documentation Ai2 | Apache 2.0 ; environ 32B |
+
+Sources officielles :
+- Documentation Ai2 SERA et tableau des variantes : https://docs.allenai.org/models/sera
+- Fiche SERA-14B et résultats détaillés : https://huggingface.co/allenai/SERA-14B
+- Collection officielle Open Coding Agents : https://huggingface.co/collections/allenai/open-coding-agents
+- Présentation Ai2 : https://allenai.org/blog/open-coding-agents
+
+Réserve : ces variantes sont cinq checkpoints spécialisés d'une seule famille de modèles, pas cinq fournisseurs indépendants. Les fiches de modèles indiquent qu'ils ne sont pas déployés automatiquement par un fournisseur d'inférence gratuit. La documentation Ai2 recommande une infrastructure GPU pour les servir ; les ressources de calcul ne sont donc pas gratuites par défaut.
+
+### Autres variantes Qwen3-Coder
+
+Le dépôt officiel Qwen documente notamment :
+- `Qwen3-Coder-30B-A3B-Instruct`
+- `Qwen3-Coder-480B-A35B-Instruct`
+- `Qwen3-Coder-Next-Base`
+
+Source : https://github.com/QwenLM/Qwen3-Coder
+
+Ces modèles sont bien des checkpoints distincts, mais ils appartiennent à la famille Qwen3-Coder. Les versions FP8/GGUF d'un même checkpoint sont des formats de quantification ou de stockage, et ne seront pas comptées comme de nouveaux moteurs indépendants.
+
+### Modèles documentés mais non retenus comme moteurs gratuits
+
+- Amazon Ergo : modèle ouvert en poids orienté ingénierie logicielle et agents. Les poids sont téléchargeables, mais la version compacte publiée est d'environ 626 Go et l'inférence Bedrock est payante. Il ne peut donc pas être considéré comme un moteur gratuit prêt à intégrer. Sources : https://aws.amazon.com/products/ergo/ et https://huggingface.co/Amazon-FMR/Ergo
+- Command A+ de Cohere : modèle ouvert en poids pour agents, raisonnement et tâches multimodales, mais la configuration complète est très lourde (plusieurs GPU haut de gamme). Pas de service d'inférence gratuit vérifié. Source : https://huggingface.co/CohereLabs/command-a-plus-05-2026-bf16
+- Kolibri 1.1 : modèle de raisonnement avec tool calling, surtout allemand/anglais ; ce n'est pas un spécialiste de code confirmé et le checkpoint MoE de 75B requiert une mémoire importante. Source : https://huggingface.co/ArchiveStudio/Kolibri-1.1
+
+### Vérification de l'éligibilité des fournisseurs
+
+- Google Gemini API : une synthèse de la documentation et des conditions d'accès indique un âge minimal de 18 ans pour le compte développeur. À exclure de toute configuration de compte ou d'API proposée à cet utilisateur mineur ; ne pas chercher à contourner cette restriction.
+- OpenRouter : les conditions officielles précédemment examinées fixent également une limite de 18 ans ; à exclure.
+- Hugging Face Inference Providers : aucun crédit d'inférence mensuel pour les comptes gratuits selon leur tarification officielle ; télécharger un modèle ne rend pas son exécution hébergée gratuite.
+- Cloudflare Workers AI : rester strictement sur les modèles explicitement accessibles au plan Workers Free. Les modèles qui exigent Workers Paid ou des crédits prépayés sont exclus. Le catalogue et les conditions peuvent évoluer ; vérifier chaque ID avant activation.
+
+### Bilan prudent de cette vague
+
+- 5 checkpoints SERA documentés.
+- 3 checkpoints Qwen3-Coder supplémentaires documentés.
+- 3 modèles complémentaires documentés comme références, mais non retenus comme moteurs gratuits immédiatement utilisables.
+- Aucun de ces nouveaux checkpoints n'est déployé ni testé depuis le Worker.
+- Les variantes d'une même famille restent séparées dans le registre des checkpoints, mais regroupées dans le décompte des familles indépendantes.
