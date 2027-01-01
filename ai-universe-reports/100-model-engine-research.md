@@ -1,169 +1,104 @@
-# AI Universe — recherche de 100 moteurs IA réellement distincts
+# AI Universe — recherche de 100 moteurs IA distincts
 
-Date de vérification : 1 janvier 2027
+Dernière vérification documentaire : 1er janvier 2027.
 
-## Objectif demandé
+## Objectif
+Identifier 93 moteurs IA supplémentaires, distincts des 7 déjà configurés, en privilégiant la programmation. Cible souhaitée : au moins 50 modèles adaptés au code.
 
-Atteindre 100 moteurs IA différents (modèles distincts), et non 100 profils d'agents partageant quelques modèles. Priorité à des modèles réellement utilisables pour le développement logiciel. Aucun modèle payant, aucune bascule vers une API payante et aucune dépense autorisée.
+Règles de comptage :
+- Un modèle sous-jacent ne compte qu'une fois, même s'il est proposé par plusieurs hébergeurs.
+- Un profil d'agent, un prompt spécialisé ou un alias n'est pas un moteur supplémentaire.
+- Un modèle n'est « actif » qu'après un appel réel réussi depuis le Worker.
+- Un modèle n'est « gratuit vérifié » que si son usage est couvert par une allocation gratuite sans paiement obligatoire ni bascule payante.
 
-## État réel du projet
+## État connu d'AI Universe
+7 identifiants sont configurés dans le Worker :
+- `@cf/google/gemma-4-26b-a4b-it`
+- `@cf/zai-org/glm-4.7-flash`
+- `@cf/qwen/qwen3.8-27b`
+- `@cf/openai/gpt-oss-20b`
+- `@cf/ibm-granite/granite-4.0-h-micro`
+- `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+- `@cf/mistralai/mistral-small-3.1-24b-instruct`
 
-Le Worker FM26 possède actuellement 7 modèles Cloudflare configurés :
-- @cf/google/gemma-4-26b-a4b-it
-- @cf/zai-org/glm-4.7-flash
-- @cf/qwen/qwen3.8-27b
-- @cf/openai/gpt-oss-20b
-- @cf/ibm-granite/granite-4.0-h-micro
-- @cf/meta/llama-3.3-70b-instruct-fp8-fast
-- @cf/mistralai/mistral-small-3.1-24b-instruct
+Les 193 profils du registre sont des rôles spécialisés répartis entre ces moteurs ; ils ne constituent pas 193 moteurs indépendants.
 
-Les 193 profils du registre sont des rôles spécialisés, pas 193 moteurs. Les 7 modèles configurés sont les seuls moteurs Cloudflare explicitement configurés dans le Worker à la date de cette recherche. Les connexions API externes ne sont pas activées dans le Worker.
+## Résultat principal : Cloudflare Workers AI
 
-## Résultats de la recherche
+Le catalogue officiel Workers AI consulté affiche 55 modèles toutes tâches confondues. Il regroupe génération de texte, embeddings, classification, audio, image et autres tâches. Le chiffre 55 ne signifie donc pas 55 assistants conversationnels ou modèles de programmation.
 
-### Cloudflare Workers AI
-- Le catalogue officiel affiche 78 modèles au total, toutes tâches confondues.
-- Le catalogue mélange génération de texte, embeddings, image, audio, classification et autres tâches : 78 ne signifie donc pas 78 moteurs conversationnels.
-- Le quota gratuit Workers AI est de 10 000 Neurons par jour. Au-delà, les opérations échouent sur le plan gratuit.
-- La documentation précise que certains modèles du catalogue nécessitent une méthode de paiement : ils doivent être exclus de notre configuration gratuite.
-
-Sources officielles :
-- https://developers.cloudflare.com/workers-ai/models/
-- https://developers.cloudflare.com/workers-ai/platform/pricing/
-
-### OpenRouter
-- Le catalogue officiel du routeur gratuit indiquait 25 modèles disponibles au moment de la vérification.
-- Ce total mélange plusieurs types de modèles et de tâches ; il ne représente pas 25 moteurs de chat/codage utilisables de façon interchangeable.
-- Les variantes gratuites sont limitées à 20 requêtes par minute et 50 requêtes par jour sans achat de crédits.
-- Le routeur openrouter/free choisit lui-même un modèle gratuit compatible ; il ne garantit pas de choisir un modèle précis à chaque appel.
-- Les modèles gratuits peuvent disparaître ou changer. Il faut relire le catalogue avant chaque activation.
-- Il faut une clé API côté serveur. Aucune clé ne doit être publiée dans le dépôt GitHub ni envoyée dans une conversation.
+Le plan Workers Free comprend une allocation commune de 10 000 Neurons par jour. Elle est partagée entre les modèles et les appels du compte ; au-delà, les requêtes échouent sur le plan gratuit. Certains modèles exigent une méthode de paiement et doivent être exclus de notre configuration à 0 €.
 
 Sources officielles :
-- https://openrouter.ai/openrouter/free/
-- https://openrouter.ai/collections/free-models/
-- https://openrouter.ai/docs/guides/routing/model-variants/free
-- https://openrouter.ai/pricing/
-
-### Hugging Face Inference Providers
-- Les comptes gratuits ne disposent pas de crédits mensuels d'inférence ; il ne faut donc pas le compter comme une source API gratuite permanente.
-
-Source officielle :
-- https://huggingface.co/docs/inference-providers/main/pricing
-
-## Conclusion vérifiée
-
-Il n'est pas honnête d'annoncer 100 moteurs gratuits opérationnels aujourd'hui. Les catalogues accessibles recensent beaucoup de modèles, mais une partie n'est pas conversationnelle, une partie est payante, et les offres gratuites ont des quotas stricts. La recherche effectuée ne permet pas de confirmer 100 modèles de chat/codage distincts, utilisables par API sans paiement.
-
-## Plan d'activation sans risque financier
-
-1. Construire un registre de modèles distincts, avec fournisseur, identifiant exact, type de tâche, spécialité (notamment codage), statut gratuit vérifié, quota et date de vérification.
-2. Exclure automatiquement tout modèle qui nécessite une carte, un crédit, un abonnement ou une facturation.
-3. N'activer un modèle qu'après un test réel concluant et une vérification que son coût est nul.
-4. Mettre en place des plafonds de requêtes et arrêter les appels avant tout dépassement de quota.
-5. Garder séparés les compteurs : modèles répertoriés, modèles gratuits vérifiés, modèles connectés et modèles ayant répondu lors du dernier test.
-6. Ne déclarer l'objectif « 100 moteurs actifs » atteint que lorsque 100 identifiants de modèles distincts ont chacun réussi un appel réel, sans frais.
-
-## Statut
-- 7 moteurs Cloudflare configurés dans le Worker.
-- 193 profils spécialisés conservés, mais ils ne sont pas des moteurs.
-- 100 moteurs distincts : objectif non atteint.
-- Aucun nouveau fournisseur externe déclaré actif.
-- Aucun service payant activé.
-
-
----
-
-# Mise à jour de recherche — 1er janvier 2027
-
-Cette mise à jour corrige des informations de la première version à partir des documentations officielles ouvertes aujourd'hui.
-
-## Fournisseurs et modèles à considérer
-
-### 1. Google Gemini API — candidat gratuit confirmé
-La page officielle distingue clairement Free et Paid. Le Free tier donne des tokens d'entrée et de sortie gratuits pour certains modèles, mais pas tous. Modèles texte à évaluer en priorité :
-- `gemini-3.8-flash` : la page officielle le présente comme modèle pour l'ingénierie logicielle et les agents autonomes ; Free tier indiqué.
-- `gemini-3.1-flash-lite` : Free tier indiqué.
-- `gemini-2.5-flash-lite` : Free tier indiqué.
-- `gemma-4` : Free tier indiqué, modèle open.
-Les quotas RPM/TPM/RPD sont à vérifier dans AI Studio pour le projet ; ils ne sont pas garantis comme des limites fixes universelles. La documentation précise aussi que le contenu du Free tier peut être utilisé pour améliorer les produits Google. Ne pas y envoyer de secrets, de données personnelles ou de code privé sensible.
-
-Statut : **candidat gratuit**, non connecté à AI Universe, non testé depuis notre Worker.
-
-Sources :
-- https://aistudio.google.com/docs/pricing
-- https://ai.google.dev/gemini-api/docs/rate-limits
-- https://ai.google.dev/gemini-api/docs/terms
-
-### 2. GroqCloud — candidat gratuit, modèles à dédupliquer
-La documentation Groq affiche notamment les identifiants :
-- `openai/gpt-oss-120b`
-- `openai/gpt-oss-20b`
-- `openai/gpt-oss-safeguard-20b`
-- `qwen/qwen3.8-27b`
-Mais plusieurs correspondent à des familles déjà configurées via Cloudflare : les compter une deuxième fois comme moteurs distincts serait trompeur. Les limites exactes dépendent du compte et du modèle ; la page indique que le tableau visible par défaut est celui du Developer plan, et que les limites précises se consultent dans le compte.
-
-Statut : **candidat à vérifier pour le plan Free** ; aucun nouveau moteur ajouté au Worker.
-
-Sources :
-- https://console.groq.com/docs/models
-- https://console.groq.com/docs/rate-limits
-- https://console.groq.com/docs/billing-faqs
-
-### 3. OpenRouter — catalogue gratuit dynamique
-Les variantes dont l'identifiant finit par `:free` ont un prix modèle de 0 $, et la documentation confirme 20 requêtes/minute et 50 requêtes/jour sans achat de crédits. Le catalogue change et peut inclure plusieurs hébergeurs du même modèle : les identifiants doivent être dédupliqués par modèle de base et fournisseur. Ne jamais acheter de crédits pour augmenter le quota.
-
-Statut : **candidat gratuit confirmé sous quota**, catalogue à inventorier et à dédupliquer au moment de l'intégration.
-
-Sources :
-- https://openrouter.ai/collections/free-models/
-- https://openrouter.ai/docs/api_reference/limits
-
-### 4. NVIDIA NIM — candidat d'essai gratuit, quotas à confirmer
-Le catalogue officiel annonce des endpoints serverless gratuits pour le développement et montre plusieurs modèles, dont des modèles orientés raisonnement et programmation. La page consultée ne fournit pas un quota gratuit permanent uniforme pour tous les endpoints. Il faut donc vérifier les conditions propres à chaque endpoint avant tout usage.
-
-Statut : **candidat à vérifier**, pas compté dans les moteurs gratuits garantis.
-
-Source :
-- https://build.nvidia.com/explore/discover?id=NVIDIANIMAPIs
-
-## Fournisseurs exclus du décompte gratuit permanent
-
-- **Mistral API** : la documentation actuelle dit explicitement que le mode Free n'inclut pas l'utilisation API ; les requêtes API échouent sans activation d'un mode payant ou crédits prépayés. Exclu.
-  Source : https://docs.mistral.ai/admin/billing-usage/usage-limits/
-- **SambaNova Cloud** : la documentation actuelle exige un moyen de paiement lié et des crédits achetés pour utiliser SambaCloud. Exclu.
-  Source : https://docs.sambanova.ai/docs/en/models/rate-limits
-- **Cerebras** : ne pas compter un crédit d'essai temporaire conditionné à un moyen de paiement comme moteur gratuit permanent.
-- **Hugging Face Inference Providers** : aucun crédit mensuel d'inférence gratuit permanent pour les comptes gratuits selon la tarification publiée. Exclu du décompte garanti.
-  Source : https://huggingface.co/docs/inference-providers/main/pricing
-
-## Cloudflare : inventaire mieux défini
-
-La page officielle Workers AI affiche **55 modèles au catalogue** au moment de la consultation, toutes tâches confondues. Cela inclut notamment embeddings, classification, audio, image et texte : ce chiffre ne signifie pas 55 modèles de chat. La page de prix liste les modèles et leurs coûts en Neurons ; l'allocation Free est de 10 000 Neurons/jour, et certains modèles sont explicitement réservés à un plan payant ou à des crédits prépayés.
-
-Modèles à ne pas activer sur le compte Free : les identifiants signalés par la documentation comme nécessitant une méthode de paiement, notamment plusieurs modèles DeepSeek V4 et GLM-5.x récents. Vérifier systématiquement la fiche de chaque modèle avant ajout.
-
-Sources :
 - https://developers.cloudflare.com/workers-ai/models/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
 - https://developers.cloudflare.com/workers-ai/platform/limits/
 
-## Décompte prudent après recherche
+## Nouveaux modèles Cloudflare à examiner
 
-| Catégorie | Nombre / statut |
-|---|---:|
-| Moteurs Cloudflare déjà configurés dans le Worker | 7 |
-| Nouveaux modèles Google gratuits candidats (à tester) | 4 |
-| Catalogue OpenRouter gratuit | dynamique, non dédupliqué |
-| Groq | plusieurs identifiants, mais chevauchements avec Cloudflare ; plan Free à confirmer |
-| NVIDIA NIM | endpoints gratuits de développement annoncés, quotas à confirmer |
-| Fournisseurs écartés car API non gratuite ou paiement nécessaire | Mistral API, SambaNova Cloud, Cerebras en essai payant/conditionné, Hugging Face Inference |
+Ces modèles sont distincts des sept identifiants actuellement configurés. Leur présence au catalogue ne prouve pas qu'ils sont gratuits pour notre compte : le coût par modèle et les conditions du compte doivent être contrôlés avant tout appel. Aucun n'est déclaré actif.
 
-**Important :** les 4 candidats Google ne sont pas connectés. Les modèles hébergés par plusieurs fournisseurs ne seront comptés qu'une seule fois si c'est le même modèle sous-jacent. Les moteurs de transcription, embeddings, image ou classification ne seront pas comptés dans l'objectif des 100 moteurs conversationnels/codage, sauf si l'objectif est élargi explicitement aux moteurs spécialisés non-chat.
+| Modèle | Identifiant exact | Intérêt | Statut |
+|---|---|---|---|
+| Qwen2.5-Coder 32B | `@cf/qwen/qwen2.5-coder-32b-instruct` | Modèle spécialisé en programmation | Candidat prioritaire ; tarif unitaire affiché, quota Free à vérifier |
+| GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Raisonnement, tâches agentiques et développement | Candidat ; quota Free à vérifier |
+| Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Texte, vision et function calling | Candidat ; quota Free à vérifier |
+| Llama 3.2 Vision 11B | `@cf/meta/llama-3.2-11b-vision-instruct` | Analyse d'images et d'interfaces | Candidat ; quota Free à vérifier |
+| Llama 3.1 8B | `@cf/meta/llama-3.1-8b-instruct-fp8` | Assistant texte généraliste | Candidat ; quota Free à vérifier |
+| Mistral 7B Instruct | `@cf/mistral/mistral-7b-instruct-v0.2-lora` | Assistant texte léger | Candidat ; quota Free à vérifier |
+| Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Multilingue, spécialisé langues d'Asie du Sud-Est | Candidat ; quota Free à vérifier |
+| Llama Guard 3 8B | `@cf/meta/llama-guard-3-8b` | Classification de sécurité des prompts et réponses | Moteur spécialisé, pas un assistant de code |
+| Clairic | Identifiant à confirmer dans le catalogue | Extraction, calcul, estimation et prévision structurés | Aperçu ; disponibilité et quota à vérifier |
+| Clairic Flash | Identifiant à confirmer dans le catalogue | Décisions et sorties structurées rapides | Aperçu ; disponibilité et quota à vérifier |
+| Clef / Clef 2 / Clef Flash / Clef Omni | Identifiants à confirmer dans le catalogue | Modèles de décision multimodaux | Moteurs spécialisés ; ne pas les compter comme assistants de code |
+| PhoneLLM Mini Alpha 2 | Identifiant à confirmer dans le catalogue | Tâches d'agents vocaux | Spécialisé audio/voix |
+| EuroLLM 9B Instruct | Identifiant à confirmer ; accès sur formulaire | Texte multilingue européen | Accès soumis à demande ; ne pas compter avant validation |
+| Apertus 1.5 8B | Identifiant à confirmer ; accès sur formulaire | Texte multilingue et ouvert | Accès soumis à demande ; ne pas compter avant validation |
 
-## Prochaine phase de recherche
-1. Extraire les identifiants exacts du catalogue gratuit OpenRouter et comparer les noms de modèles sous-jacents.
-2. Examiner chaque modèle de texte Cloudflare et sa fiche de facturation pour isoler ceux utilisables dans Workers Free.
-3. Vérifier les endpoints gratuits NVIDIA et les modèles Groq réellement accessibles au plan Free.
-4. Constituer un registre avec les statuts : `catalogue`, `gratuit documenté`, `clé nécessaire`, `appel réussi`, `actif dans AI Universe`.
-5. N'ajouter aucun fournisseur ni aucune clé sans validation explicite du propriétaire du compte ; aucune clé ne doit être mise dans le dépôt GitHub public.
+Fiches officielles détaillées :
+- Qwen2.5-Coder : https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
+- GPT-OSS 120B : https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
+- Llama 4 Scout : https://developers.cloudflare.com/workers-ai/models/llama-4-scout-17b-16e-instruct/
+- Mistral 7B : https://developers.cloudflare.com/workers-ai/models/mistral-7b-instruct-v0.2-lora/
+- Gemma SEA-LION : https://developers.cloudflare.com/workers-ai/models/gemma-sea-lion-v4-27b-it/
+
+## Modèles à exclure du plan gratuit
+
+La page de prix Cloudflare indique explicitement que plusieurs modèles nécessitent une méthode de paiement ou un plan payant, notamment :
+- `@cf/moonshotai/kimi-k2.6`
+- `@cf/moonshotai/kimi-k2.7-code`
+- `@cf/zai-org/glm-5.2`
+- `@cf/zai-org/glm-5.3`
+- `@cf/zai-org/glm-5.3-flash`
+- `@cf/deepseek-ai/deepseek-v4-flash-0731`
+- `@cf/deepseek-ai/deepseek-v4.1-flash-1017`
+- `@cf/deepseek-ai/deepseek-v4-pro-0813`
+- `@cf/thinkingmachines/inkling-2-small`
+
+Ils ne doivent pas être activés dans AI Universe tant que la règle du projet reste « 0 € et aucun moyen de paiement ».
+
+## Vérification des fournisseurs externes
+
+Certains services API étudiés dans les recherches précédentes imposent contractuellement un âge minimum de 18 ans. Ils ne seront donc pas proposés pour l'accès ou l'intégration dans ce projet. Une offre affichée à 0 $ ne suffit pas à rendre un service utilisable si ses conditions d'éligibilité ne sont pas remplies.
+
+Les fournisseurs dont les conditions d'âge ou d'usage ne sont pas clairement établies restent en attente et ne sont ni comptés ni intégrés. Aucun contournement de limite d'âge, de vérification ou de paiement n'est envisagé.
+
+## Conclusion honnête
+
+- Moteurs configurés : 7.
+- Profils spécialisés : 193, mais ils ne sont pas des moteurs supplémentaires.
+- Catalogue Cloudflare officiel : 55 modèles toutes tâches confondues.
+- Candidats supplémentaires repérés dans le catalogue Cloudflare : plusieurs, dont Qwen2.5-Coder 32B et GPT-OSS 120B.
+- Nouveaux modèles testés depuis le Worker dans cette recherche : 0.
+- Objectif de 100 moteurs actifs gratuits : non atteint et non démontré.
+
+Avec le catalogue Cloudflare seul, atteindre 100 moteurs distincts actifs est impossible : son catalogue actuel compte 55 modèles au total, toutes tâches confondues. Les quotas gratuits sont en outre partagés. Il faut donc distinguer un objectif de 100 modèles répertoriés d'un objectif de 100 modèles réellement actifs.
+
+## Étapes suivantes
+1. Examiner chaque candidat Cloudflare dans le tableau de bord du compte existant, sans activer de facturation.
+2. Tester un seul modèle à la fois, avec une requête courte et un contrôle du compteur de Neurons.
+3. Ajouter uniquement les modèles dont le test fonctionne et dont le coût reste couvert par l'allocation gratuite.
+4. Mettre à jour le registre avec quatre états séparés : `catalogue`, `gratuit vérifié`, `appel réussi`, `actif dans AI Universe`.
+5. Continuer la recherche de modèles ouverts pouvant être exécutés localement, si le matériel disponible le permet, sans prétendre qu'ils sont hébergés ou actifs dans le Worker.
+
+Aucune clé API, aucun secret et aucun moyen de paiement ne doivent être ajoutés au dépôt GitHub.
