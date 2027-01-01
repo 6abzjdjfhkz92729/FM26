@@ -1,10 +1,10 @@
-Mission prioritaire : audit technique de FM26 par les sept moteurs Cloudflare Workers AI, avec le conseil AI Universe désormais structuré en 100 sièges de spécialistes.
+Mission prioritaire : audit technique de FM26 par les sept moteurs Cloudflare Workers AI, avec le conseil AI Universe désormais structuré en 193 profils d'agents spécialisés.
 
 Composition du conseil :
-- 100 rôles spécialisés définis dans ai-universe-worker/src/index.js.
-- 60 des 80 nouveaux rôles sont explicitement classés programmation ; avec les rôles techniques initiaux, le conseil dépasse donc largement le minimum demandé de 50 spécialistes code.
-- Répartition des 100 sièges sur les sept moteurs : Gemma 14, GLM 14, Qwen 14, GPT-OSS 14, Granite 14, Llama 15, Mistral 15.
-- Les sièges d'une même cellule sont des perspectives de spécialité pilotées par un seul moteur ; ne jamais les présenter comme 100 fournisseurs ou 100 processus indépendants.
+- 193 profils d'agents spécialisés définis dans ai-universe-worker/src/index.js : les 100 profils précédents sont conservés et 93 agents supplémentaires sont ajoutés.
+- Parmi les 93 nouveaux agents, 65 sont spécialisés en programmation, donc le minimum demandé de 50 est dépassé.
+- Les 193 agents sont répartis entre les sept moteurs Cloudflare configurés ; les nouveaux profils sont distribués en 7 cellules de 13 à 14 agents.
+- Les profils ont chacun un nom, une mission et une spécialité distincts, mais ne sont pas 193 modèles indépendants : ils sont orchestrés par sept moteurs. Ne jamais les présenter comme 193 fournisseurs ou 193 processus indépendants.
 - Les sept moteurs sont configurés, mais chaque réponse doit être confirmée par le résultat réel de l'appel. Indiquer clairement les moteurs qui répondent, échouent ou ne sont pas sollicités.
 - Aucun fournisseur payant ni bascule payante. Respecter les quotas gratuits et arrêter proprement en cas de quota atteint.
 
