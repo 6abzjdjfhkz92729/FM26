@@ -808,3 +808,39 @@ Les trois familles ajoutées sont documentées par leurs fiches de modèles, mai
 - Il reste 27 entrées documentaires pour atteindre 100.
 
 Important : ce chiffre est un inventaire de familles et d'outils distincts, pas 73 moteurs actifs, gratuits en hébergement ou testés. Les poids ouverts peuvent nécessiter du matériel puissant pour une exécution locale ; aucune activation payante ni facturation n'est autorisée.
+
+
+## Nouvelle vague de recherche — séries Ring et Ming d'Ant Group (1er janvier 2027)
+
+L'inventaire contenait déjà Ling 3.1 Flash, mais pas les deux autres séries que l'organisation Ant Group distingue explicitement dans sa gamme : Ring pour le raisonnement et Ming pour le multimodal. Elles sont donc ajoutées séparément, sans recompter leurs versions successives.
+
+| Famille / série | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Ring (raisonnement) | InclusionAI / Ant Group | Raisonnement approfondi, mathématiques, programmation, appels d'outils et tâches agentiques longues ; Ring-2.6-1T est la version phare documentée | Série distincte de Ling selon la classification officielle d'Ant Group ; Ring-2.6-1T est un modèle d'environ 1T paramètres sous MIT ; très lourd à exécuter, aucun endpoint gratuit permanent vérifié ; non connecté ni testé |
+| Ming (multimodal) | InclusionAI / Ant Group | Compréhension et génération multimodales : texte, image, vidéo et audio ; Ming-flash-omni-2.0 prend en charge les entrées multimodales et produit texte, image et audio | Série distincte de Ling et Ring selon Ant Group ; Ming-flash-omni-2.0 est un MoE de 100B paramètres dont environ 6B actifs, sous MIT ; nécessite une infrastructure GPU importante ; non connecté ni testé |
+
+### Sources primaires
+
+- Présentation officielle Ant Group de sa gamme Ling / Ring / Ming : https://www.antgroup.com/en/technology/new-tech-Technology-Antfocuses-Tabcomnent-detail/20241028001
+- Ring-2.6-1T — fiche officielle : https://huggingface.co/inclusionAI/Ring-2.6-1T
+- Rapport technique Ling et Ring 2.6 : https://arxiv.org/abs/2606.15079
+- Ming-flash-omni-2.0 — fiche officielle : https://huggingface.co/inclusionAI/Ming-flash-omni-2.0
+- Code et documentation officielle Ming : https://github.com/inclusionAI/Ming
+
+### Déduplication et exclusions
+
+- Ling 3.1 Flash était déjà recensé : il n'est pas ajouté une deuxième fois.
+- Ring et Ming sont comptés comme deux séries distinctes, car Ant Group les définit officiellement comme deux branches spécialisées différentes de sa gamme : raisonnement (Ring) et multimodal (Ming). Leurs versions 2.0, 2.5, 2.6 et variantes ne sont pas comptées séparément.
+- Ring-2.5-1T n'est pas compté en plus de Ring-2.6-1T : il s'agit d'une version antérieure de la même série.
+- Rakuten AI 3.0 a été examiné mais n'est pas retenu pour l'inventaire utilisable : sa propre fiche indique que le modèle n'est pas destiné aux utilisateurs de l'Union européenne ou de l'Espace économique européen. En outre, il est issu d'un checkpoint DeepSeek-V3-0324 ; il ne sera donc pas utilisé pour gonfler le nombre de familles indépendantes.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 62 familles/candidats supplémentaires consignés (60 précédents + Ring + Ming).
+- 6 modèles/outils spécialisés consignés séparément.
+- Total documentaire : 75 entrées (7 + 62 + 6).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 25 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et outils répertoriés, pas 75 moteurs opérationnels. Les modèles Ring et Ming sont des poids téléchargeables, pas des services cloud gratuits confirmés. Aucune intégration payante ni facturation n'est autorisée.
