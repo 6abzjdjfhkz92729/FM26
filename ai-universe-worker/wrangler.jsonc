@@ -8,6 +8,7 @@
     "binding": "AI"
   },
   "vars": {
-    "ALLOWED_ORIGIN": "https://6abzjdjfhkz92729.github.io"
+    "ALLOWED_ORIGIN": "https://6abzjdjfhkz92729.github.io",
+    "EXTRA_CLOUDFLARE_MODELS_ENABLED": "true"
   }
 }
