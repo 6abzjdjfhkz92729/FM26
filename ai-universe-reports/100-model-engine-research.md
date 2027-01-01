@@ -909,3 +909,49 @@ Cette recherche a révélé deux modèles utiles pour élargir AI Universe au-de
 - Il reste 22 entrées documentaires pour atteindre 100.
 
 Ce total est un inventaire de familles et de modèles spécialisés, pas 78 moteurs opérationnels. Les variantes d'une même famille ne sont pas recomptées. Aucun service payant ni aucune facturation n'est autorisé.
+
+
+## Nouvelle vague de recherche — River, MiniCPM-o, HyperCLOVA X et SeedWorld (1er janvier 2027)
+
+Cette vague ajoute trois familles de modèles et un modèle spécialisé. Les variantes d'une même série sont regroupées.
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| River | River AI | Pré-entraînement généraliste à très grande échelle, avec résultats publiés en code, mathématiques, sciences et contexte long ; River-1-Base possède 2,66T paramètres et 1M de contexte | Modèle de base non post-entraîné pour le dialogue ; licence River Open Model License avec obligation de conserver « River » dans le nom des dérivés distribués ; poids très lourds ; aucun endpoint gratuit permanent confirmé ; non testé |
+| MiniCPM-o | OpenBMB | Agent multimodal temps réel full-duplex : comprend vidéo, image, audio et texte, parle tout en raisonnant et peut appeler des outils | Série distincte des familles MiniCPM-V et MiniCPM textuelles ; MiniCPM-o 5.5 est 35B-A3B ; code et poids annoncés Apache 2.0 ; déploiement local exigeant malgré les versions quantifiées ; API officielle distincte, tarification à vérifier ; non intégré |
+| HyperCLOVA X | NAVER Cloud | Famille coréenne avec modèles omni, raisonnement multimodal et outils ; SEED 8B Omni traite texte, image et audio, SEED 32B Think vise le raisonnement multimodal et l'usage d'outils | Famille regroupée malgré les checkpoints et générations ; certains checkpoints SEED publiés en open weights, mais la disponibilité et les licences diffèrent ; aucun endpoint gratuit permanent vérifié ; non connecté |
+
+### Modèle spécialisé
+
+| Modèle | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| SeedWorld 1.0 Preview | ByteDance Seed | Modèle du monde interactif : simulation cohérente de scènes, espace, mouvements, événements, points de vue, sons et interactions ; applications de création 3D/4D et recherche robotique | Modèle spécialisé de simulation du monde, pas un LLM conversationnel ; accès preview limité à des partenaires entreprise invités et liste d'attente ; non accessible comme moteur gratuit ouvert ; non intégré |
+
+### Sources primaires
+
+- River-1-Base — annonce et détails techniques : https://river.ai/river-1-base
+- MiniCPM-o 5.5 — page officielle : https://openbmb.cn/en/model/minicpm-o-5-5
+- MiniCPM-o 5.5 — documentation de déploiement : https://openbmb.cn/docs/en/models/minicpm-o/minicpm-o-5.5
+- NAVER — annonce HyperCLOVA X SEED Omni et Think : https://www.navercorp.com/en/media/pressReleasesDetail?seq=34256
+- NAVER — catalogue HyperCLOVA X : https://www.navercorp.com/en/tech/hyperclovax
+- ByteDance Seed — annonce SeedWorld (29 décembre 2026) : https://seed.bytedance.com/en/blog/world-model-seedworld-launch
+
+### Déduplication et vérifications
+
+- River-1-Base est une nouvelle lignée et n'apparaissait pas dans le registre ; River-0 et River-1 restent une seule famille.
+- MiniCPM-o est ajouté comme une famille de modèles multimodaux distincte ; les générations 4.5 et 5.5 ne sont pas comptées séparément.
+- HyperCLOVA X SEED Omni et SEED Think sont regroupés sous une seule famille NAVER ; ce n'est pas deux entrées.
+- SeedWorld est un modèle du monde distinct de PAN 2, mais tous deux restent dans la catégorie spécialisée. SeedWorld 1.0 Preview n'est pas un modèle à poids ouverts librement accessibles : l'annonce indique un accès réservé aux partenaires entreprise invités.
+- Ling-3.3-Flash n'est pas ajouté : il appartient à la famille Ling déjà recensée.
+- Les annonces et benchmarks des fournisseurs ne sont pas des tests indépendants réalisés par AI Universe.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 66 familles/candidats supplémentaires consignés (63 précédents + River + MiniCPM-o + HyperCLOVA X).
+- 9 modèles/outils spécialisés consignés séparément (8 précédents + SeedWorld).
+- Total documentaire : 82 entrées (7 + 66 + 9).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 18 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et modèles spécialisés documentés, pas 82 moteurs actifs ou hébergés gratuitement. Aucune intégration payante, aucun compte adulte et aucun moyen de paiement ne sont ajoutés.
