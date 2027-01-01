@@ -1075,3 +1075,48 @@ Cette recherche ajoute deux familles spécialisées distinctes, utiles pour les 
 - Il reste 11 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et modèles spécialisés documentés, pas 89 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
+
+
+
+## Nouvelle vague de recherche — Olmicro, SPECTER3 et MolmoWeb 2 (1er janvier 2027)
+
+Cette vague ajoute une famille de modèles de langage de petite taille et deux modèles spécialisés complémentaires. Les tailles et checkpoints d'une même série sont regroupés en une seule entrée.
+
+### Nouvelle famille candidate
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Olmicro | Ai2 (Allen Institute for AI) | Suite de cinq modèles de base ouverts de 275M à 2.7B paramètres ; publiée avec checkpoints intermédiaires, code d'entraînement et évaluations pour étudier l'apprentissage des modèles de langage avec des ressources modestes | Nouvelle famille de base, distincte des familles Ai2 déjà listées (Olmo, Molmo, Tulu). Ce sont des modèles de recherche pré-entraînés, pas des assistants conversationnels prêts à l'emploi ; post-entraînement et adaptation nécessaires selon le cas d'usage. Non intégré ni testé dans AI Universe |
+
+### Modèles spécialisés ajoutés
+
+| Modèle spécialisé | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| SPECTER3 | Ai2 / Semantic Scholar | Famille d'embeddings de recherche scientifique et de brevets ; recherche sémantique de passages et de documents, recommandation d'articles, rapprochement de publications et recherche de brevets ; quatre modèles de 270M à 4B, dont une variante late-interaction ; prise en charge de documents longs jusqu'à 32K tokens | Outil de représentation et de recherche vectorielle, pas un LLM conversationnel. Adaptation de modèles d'embedding existants (Harrier, Octen, Perplexity) ; les quatre tailles sont regroupées. Code, données et poids publiés ; non intégré |
+| MolmoWeb 2 | Ai2 | Agents visuels de navigation web capables d'interpréter des captures d'écran, cliquer, saisir du texte, faire défiler des pages et réaliser des tâches de navigation longues ; modèles 2B, 4B et 27B avec poids, données, code d'entraînement et pipeline RL publiés | Modèle spécialisé de computer-use/web-agent, distinct de Molmo 2 et Molmo 3 par son objectif de navigation web et son entraînement RL dédié ; 2B construit sur Qwen3.5-2B, donc ne compte pas comme nouvelle famille de base. Le modèle 2B demande environ 8GB de mémoire GPU selon Ai2 ; non intégré ni testé |
+
+### Sources primaires
+
+- Ai2 — Introducing Olmicro : https://allenai.org/blog/olmicro
+- Ai2 — SPECTER3 : https://allenai.org/blog/specter3
+- Rapport technique SPECTER3 : https://allenai.org/papers/specter3
+- Ai2 — MolmoWeb 2 : https://allenai.org/blog/molmoweb2
+
+### Déduplication et vérifications
+
+- Olmicro est compté comme une nouvelle famille candidate : suite de modèles de base Ai2 indépendante des lignées Olmo, Molmo et Tulu déjà inscrites.
+- SPECTER3 est compté comme un outil spécialisé d'embeddings/recherche, pas comme une famille de chatbots. Ses quatre modèles et ses bases de départ ne sont pas comptés séparément.
+- MolmoWeb 2 est ajouté en spécialité d'agent visuel web ; il ne remplace ni ne double compte Molmo 2/Molmo 3. Ses trois tailles et le checkpoint 2B sont regroupés.
+- Les scores publiés par Ai2 sont des évaluations de l'organisation ; ils ne sont pas des tests indépendants réalisés par AI Universe.
+- Aucun modèle de cette vague n'est connecté ou testé dans le Worker. Les poids ouverts n'impliquent pas une inférence gratuite : le matériel et l'hébergement peuvent avoir un coût. Aucune activation payante ni facturation n'est autorisée.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 68 familles/candidats supplémentaires consignés (67 précédents + Olmicro).
+- 17 modèles/outils spécialisés consignés séparément (15 précédents + SPECTER3 + MolmoWeb 2).
+- Total documentaire : 92 entrées (7 + 68 + 17).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 8 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et modèles spécialisés documentés, pas 92 moteurs actifs ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
