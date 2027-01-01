@@ -4,6 +4,7 @@ on:
     branches: ["main"]
     paths:
       - ".github/workflows/test-ai-universe.yml"
+      - "ai-universe-worker/src/index.js"
 jobs:
   test:
     runs-on: ubuntu-latest
