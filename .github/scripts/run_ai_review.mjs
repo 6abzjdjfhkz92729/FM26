@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 const endpoint = "https://fm26-ai-universe.credonpourleboulot.workers.dev/dev-review";
 const origin = "https://6abzjdjfhkz92729.github.io";
@@ -16,7 +17,6 @@ function readOptional(name, fallback = "") {
 }
 
 function trackedSourceFiles() {
-  const { execFileSync } = awaitImportChildProcess();
   const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
     .split("\0").filter(Boolean);
   const allowed = /\.(?:js|mjs|cjs|html|css|json|jsonc|ya?ml|py|md)$/i;
@@ -29,12 +29,6 @@ function trackedSourceFiles() {
     !name.startsWith("ai-universe-requests/")
   ).sort();
 }
-
-function awaitImportChildProcess() {
-  return requireChildProcess;
-}
-
-import { execFileSync as requireChildProcess } from "node:child_process";
 
 function redactSecrets(source) {
   return source
@@ -83,9 +77,7 @@ function saveReport(sections, totalBatches, status, extra = "") {
       "---",
       ""
     ]),
-    extra ? "## Information
-
-" + extra : ""
+    extra ? "## Information\n\n" + extra : ""
   ].filter(Boolean).join("\n");
   fs.writeFileSync("ai-universe-reports/last-review.md", report, "utf8");
 }
@@ -123,12 +115,11 @@ for (let i = 0; i < batches.length; i++) {
     "\n\nLOT " + (i + 1) + "/" + batches.length +
     ". Analyse précisément ces extraits. Ne prétends pas connaître les parties non présentes dans ce lot. Note les fonctions, dépendances et questions à recouper avec les autres lots."
   ).slice(0, 690);
-  const payload = { task, files: batches[i] };
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Origin": origin },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ task, files: batches[i] }),
       signal: AbortSignal.timeout(180000)
     });
     const data = await response.json().catch(() => ({}));
