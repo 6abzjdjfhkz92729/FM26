@@ -484,3 +484,39 @@ Cette vague s'appuie sur les fiches officielles des équipes ou des dépôts de 
 - 0 moteur activé dans le Worker ; 0 nouvel appel API gratuit vérifié.
 
 Ces candidats enrichissent le catalogue de recherche, mais ne permettent pas d'augmenter le compteur des moteurs opérationnels. Les exigences de matériel, de licence, de disponibilité et d'âge du fournisseur doivent être vérifiées séparément avant toute intégration.
+
+
+## Nouvelle vague — six familles supplémentaires vérifiées (1er janvier 2027)
+
+**Important :** cette section est ajoutée à la suite du rapport existant. Elle ne remplace ni les listes antérieures, ni les sept moteurs déjà configurés. Les familles et checkpoints sont dédupliqués autant que possible ; les poids ouverts ne signifient pas que l'inférence hébergée est gratuite.
+
+| Famille / modèle | Organisation | Usage principal | Licence / contraintes | Statut AI Universe |
+|---|---|---|---|---|
+| IQuest-Q1 | IQuest | Codage agentique, raisonnement, usage d'outils en plusieurs étapes | Licence spécifique IQuest-Q1 ; MoE 320B total / 15B actifs ; serveur multi-GPU requis | Nouveau candidat, non testé |
+| North Mini Code | Cohere Labs | Génération de code, ingénierie logicielle agentique et tâches terminal | Apache 2.0 ; MoE 30B-A3B ; poids ouverts | Nouveau candidat code prioritaire, non testé |
+| Ornith 1.0 | Ornith AI | Agents de programmation et amélioration itérative des solutions | MIT ; famille comprenant 9B dense, 31B dense, 35B MoE et 397B MoE ; variantes regroupées en une famille | Nouveau candidat code, non testé |
+| Recursive Flint 1.1 | Recursive | Comprendre des bases de code, corriger des bugs, développer des fonctions et écrire des tests | Poids ouverts ; MoE 39,8B total / environ 2,5B actifs ; serveur local requis | Nouveau candidat code, non testé |
+| Nex-N2.5 | Nex AGI | Agents multimodaux, navigation web, utilisation d'ordinateur et exécution/vérification de programmes | Famille mini/Pro/Max ; Pro sous licence Apache 2.0 ; checkpoints très volumineux | Nouveau candidat agentique, non testé |
+| Tencent Hy4 Preview | Tencent Hunyuan | Productivité, programmation, recherche scientifique, raisonnement et workflows avec outils | Apache 2.0 ; MoE 770B total / 49B actifs ; infrastructure serveur importante | Nouveau candidat généraliste/code, non testé |
+
+### Vérifications techniques
+
+- **IQuest-Q1** : sa fiche officielle décrit un modèle textuel sans entrée native image/audio/vidéo et précise que l'intégration des appels d'outils demande un parseur et un environnement compatibles. Le modèle reste en développement ; ses sorties et modifications doivent être vérifiées. Source : https://huggingface.co/IQuestLab/IQuest-Q1
+- **North Mini Code** : la fiche Cohere Labs confirme 30B paramètres au total, 3B actifs, 256K de contexte et une optimisation pour les tâches de terminal et d'ingénierie logicielle agentique. Source : https://huggingface.co/CohereLabs/North-Mini-Code-1.0
+- **Ornith 1.0** : la fiche officielle présente quatre tailles et la licence MIT. Les résultats de benchmark sont ceux rapportés par l'équipe Ornith et ne constituent pas des tests indépendants réalisés ici. Source : https://huggingface.co/ornith-ai/Ornith-1.0-397B
+- **Recursive Flint 1.1** : le dépôt du checkpoint décrit l'usage de plusieurs tours d'outils pour explorer, réparer et tester du code. Les chiffres de benchmark présents dans le dépôt sont des résultats publiés par le projet. Source : https://huggingface.co/Xylolabs/flint-v1.1-GGUF
+- **Nex-N2.5** : la fiche officielle décrit les tailles mini, Pro et Max et les tâches de navigation, computer-use et exécution de programmes. Les variantes sont regroupées sous une seule famille. Source : https://huggingface.co/nex-agi/Nex-N2.5-mini ; fiche Pro : https://huggingface.co/nex-agi/Nex-N2.5-Pro
+- **Tencent Hy4 Preview** : sa fiche officielle indique 770B paramètres totaux, 49B actifs, un contexte d'un million de tokens et une licence Apache 2.0. Ce n'est pas un modèle léger à héberger gratuitement sur un petit Worker. Source : https://huggingface.co/tencent/Hy4-preview
+
+### Décompte de cette vague
+
+- 6 familles nouvelles documentées.
+- 4 familles directement utiles au développement logiciel ou à l'ingénierie de code : IQuest-Q1, North Mini Code, Ornith 1.0 et Recursive Flint 1.1.
+- 2 familles généralistes/agentiques avec usages de code : Nex-N2.5 et Tencent Hy4.
+- 0 moteur activé dans le Worker ; 0 appel API gratuit vérifié.
+
+### Contrôle anti-doublons et conservation du registre
+
+Les modèles déjà documentés dans les sections précédentes — notamment Qwen3-Coder-Next, Mellum 2.1, Beam, Amazon Ergo, Command A+, Nemotron, LAR, AesCode, Sage-A1.5 et MiMo — ne sont pas ajoutés une deuxième fois dans cette vague. Les différentes tailles d'Ornith et de Nex-N2.5 restent des variantes de famille, pas des fournisseurs indépendants. Les noms de rôles du registre de 193 profils ne sont pas des moteurs supplémentaires.
+
+Le rapport complet conserve toutes les sections et sources précédentes. Aucun modèle n'est déclaré opérationnel sans test réel depuis le Worker, et aucune intégration ne doit déclencher de facturation ou contourner une condition d'âge.
