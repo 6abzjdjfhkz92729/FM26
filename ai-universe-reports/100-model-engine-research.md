@@ -731,3 +731,49 @@ Cette vague privilégie des modèles généralistes, de recherche scientifique, 
 - Il reste 32 entrées documentaires pour atteindre 100 ; ce chiffre ne signifie pas que 68 moteurs sont gratuits, hébergés ou opérationnels.
 
 Les six modèles ajoutés sont des candidats de recherche, pas des intégrations. Les poids ouverts n'impliquent pas une inférence gratuite : toute activation doit rester à 0 €, sans moyen de paiement, et être validée par un appel réel ainsi qu'un contrôle de quota.
+
+
+## Nouvelle vague de recherche — 3 familles et 1 modèle spécialisé (1er janvier 2027)
+
+Cette vague ajoute des modèles multimodaux, compacts et spécialisés dans la coordination d'agents. Les tailles et checkpoints d'une même famille restent regroupés. Les poids disponibles ne signifient pas que le modèle est hébergé gratuitement ni qu'il a été testé dans AI Universe.
+
+### Trois nouvelles familles candidates
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Molmo 2 | Allen Institute for AI (Ai2) | Compréhension d'images et de vidéos, localisation d'éléments visuels, comptage et suivi d'objets ; famille de modèles vision-langage | Apache 2.0 sur la fiche Molmo2-4B ; modèle visuel spécialisé, basé sur Qwen3-4B-Instruct ; non testé |
+| LFM3 | Liquid AI | Modèles compacts pour agents locaux, appels d'outils, sorties structurées et adaptation à des domaines spécifiques | LFM3-1.7B : licence LFM Open License v1.0, contexte 256K ; la fiche précise qu'il n'est pas recommandé pour le codage agentique complexe ou le raisonnement multi-étapes ; non testé |
+| Velvet2 | Almawave Labs | Famille multilingue et multimodale ; compréhension du langage, génération structurée, raisonnement et analyse d'images/documents | Velvet2-3B-Vision : Apache 2.0, contexte 32K, support de plusieurs langues dont le français ; famille et tailles regroupées ; non testé |
+
+### Un modèle spécialisé supplémentaire
+
+| Modèle | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Avalon-M1-Mini | General Reasoning | Modèle d'organisation multi-agents : un agent coordinateur répartit le travail entre des agents spécialistes partageant messages, archive et espace de travail | Fine-tune de NVIDIA Nemotron 3 Super 120B-A12B ; recherche/expérimentation uniquement, pas recommandé pour la production ; compté comme modèle spécialisé distinct, pas comme nouvelle famille de base |
+
+### Sources primaires consultées
+
+- Molmo2-4B : https://huggingface.co/allenai/Molmo2-4B
+- LFM3-1.7B : https://huggingface.co/LiquidAI/LFM3-1.7B
+- Velvet2-3B-Vision : https://huggingface.co/AlmawaveLabs/Velvet2-3B-Vision
+- Avalon-M1-Mini : https://huggingface.co/GeneralReasoning/Avalon-M1-Mini
+
+### Déduplication et pistes non ajoutées
+
+- Muse Spark Open n'est pas ajouté : la recherche l'identifie comme appartenant à la lignée Meta Muse déjà représentée dans le registre ; il est conservé comme variante/évolution à comparer, sans gonfler le nombre de familles.
+- INTELLECT-4 est un post-entraînement de DeepSeek-V4-Flash-Base. Il est ajouté comme dérivé notable dans les notes de recherche, mais pas comme nouvelle famille indépendante afin de ne pas recompter la base DeepSeek V4 déjà recensée.
+- Les différentes tailles et variantes de Molmo2, LFM3 et Velvet2 ne sont pas comptées séparément.
+- Avalon-M1-Mini est séparé dans la catégorie des modèles spécialisés, car il repose sur Nemotron 3 Super et vise la coordination collective d'agents plutôt qu'un modèle généraliste de base.
+
+### Décompte après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 59 familles/candidats supplémentaires consignés (56 précédents + 3 nouvelles familles).
+- 6 modèles/outils spécialisés consignés à part (5 précédents + Avalon-M1-Mini).
+- Total documentaire provisoire : 72 entrées (7 + 59 + 6).
+- 0 moteur de cette vague activé ou testé depuis le Worker.
+- Il reste 28 entrées documentaires pour atteindre 100.
+
+### Vérification d'accès et de coût
+
+Les trois familles ajoutées sont documentées par leurs fiches de modèles, mais aucun service d'inférence gratuit permanent n'a été vérifié pour elles. LFM3 peut être exécuté localement sur du matériel compatible, mais cela ne rend pas le calcul cloud gratuit. Molmo2 et Velvet2 exigent également une infrastructure d'inférence. Avalon-M1-Mini est un modèle de recherche qui nécessite son environnement de coordination et une infrastructure adaptée. Aucune clé, aucun compte payant et aucun moyen de paiement ne sont ajoutés au Worker.
