@@ -409,6 +409,7 @@
       '<div class="fm26-player-insight-card"><span>BUTS · PASSES DÉCISIVES</span><b>' + (Number(player.g)||0) + ' · ' + (Number(player.ast)||Number(player.assists)||0) + '</b><small>' + (Number(player.ap)||0) + ' apparition(s)</small></div>' +
       '<div class="fm26-player-insight-card"><span>RÔLE</span><b class="fm26-role-label">' + escPro(roleText) + '</b><small>' + (currentIndex >= 0 ? 'Dans le onze actuel' : 'Suggestion selon son poste') + '</small></div></div>' +
       '<div class="fm26-player-analysis-columns"><div class="fm26-player-analysis-box"><h4>Équilibre des attributs</h4>' + categories + '</div><div class="fm26-player-analysis-box"><h4>Points forts techniques</h4>' + topSkills + '<p class="fm26-illustrative-note">Les portraits affichés sont illustratifs et ne représentent pas nécessairement le joueur réel.</p></div></div>' +
+      '<div class="fm26-player-chat-cta"><div><b>Entretien individuel avec ' + safeName + '</b><small>Échange libre : le joueur répond selon son rôle, son moral et sa situation dans le club.</small></div><button type="button" onclick="FM26UX.openTalk(\'player-' + Number(player.id) + '\')">Discuter avec le joueur →</button></div>' +
       '</section>';
   }
 
@@ -416,6 +417,7 @@
     '.fm26-player-profile-avatar{width:90px!important;height:90px!important;min-width:90px;flex:0 0 90px;overflow:hidden;border-radius:12px!important;background:#252d40;border:1px solid #ffffff22}',
     '.fm26-player-profile-avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 28%}',
     '.fm26-player-advanced{margin-top:14px;padding:18px;border:1px solid #3a3c49;border-radius:8px;background:linear-gradient(145deg,#20212a,#151722 82%);color:#eef1fc}',
+    '.fm26-player-chat-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding:14px;border:1px solid #665197;border-radius:9px;background:linear-gradient(110deg,#302448,#1b1d2a)}.fm26-player-chat-cta b,.fm26-player-chat-cta small{display:block}.fm26-player-chat-cta b{color:#f3eaff;font-size:13px}.fm26-player-chat-cta small{margin-top:4px;color:#b8b1ca;font-size:11px}.fm26-player-chat-cta button{padding:10px 14px;border:1px solid #c3b0ff;border-radius:7px;background:linear-gradient(135deg,#b39aff,#8b65df);color:#fff;font-weight:800;cursor:pointer}'
     '.fm26-player-advanced-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}',
     '.fm26-visual-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#bca3ff}',
     '.fm26-player-advanced-head h3{font-size:20px;margin:5px 0;color:#fff}',
