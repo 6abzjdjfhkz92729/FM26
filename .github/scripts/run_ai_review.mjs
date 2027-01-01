@@ -3,111 +3,168 @@ import path from "node:path";
 
 const endpoint = "https://fm26-ai-universe.credonpourleboulot.workers.dev/dev-review";
 const origin = "https://6abzjdjfhkz92729.github.io";
+const ROOT = process.cwd();
+const CHUNK_SIZE = 4400;
+const FILES_PER_BATCH = 3;
+const REQUEST_DELAY_MS = 10_500;
 
-function read(name) {
-  return fs.readFileSync(name, "utf8");
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function readOptional(name, fallback = "") {
+  const full = path.join(ROOT, name);
+  return fs.existsSync(full) ? fs.readFileSync(full, "utf8").trim() : fallback;
 }
 
-function around(source, marker, before, after) {
-  const index = source.indexOf(marker);
-  if (index < 0) return "[Section non trouvée : " + marker + "]";
-  return source.slice(Math.max(0, index - before), Math.min(source.length, index + after));
+function trackedSourceFiles() {
+  const { execFileSync } = awaitImportChildProcess();
+  const tracked = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
+    .split("\0").filter(Boolean);
+  const allowed = /\.(?:js|mjs|cjs|html|css|json|jsonc|ya?ml|py|md)$/i;
+  return tracked.filter(name =>
+    allowed.test(name) &&
+    !name.startsWith("backups/") &&
+    !name.startsWith("ai-universe-reports/") &&
+    !name.startsWith("node_modules/") &&
+    !name.startsWith(".git/") &&
+    !name.startsWith("ai-universe-requests/")
+  ).sort();
 }
 
-const experience = read("fm26-experience.js");
-const matchday = read("fm26-matchday.js");
-const phase23 = read("fm26-phase2-3.js");
-const proCareer = read("fm26-pro-career.js");
+function awaitImportChildProcess() {
+  return requireChildProcess;
+}
 
-const files = [
-  {
-    name: "fm26-experience.js + fm26-matchday.js — composition et remplacements",
-    content: [
-      "EXPERIENCE / LINEUP:",
-      around(experience, "function lineupIds()", 100, 780),
-      around(experience, "function swap(", 80, 460),
-      "MATCHDAY / XI AND SUBSTITUTION:",
-      around(matchday, "const currentXI", 80, 260),
-      around(matchday, "const baseXI = xi;", 100, 420),
-      around(matchday, "else if (action === 'sub-player')", 180, 850)
-    ].join("\n\n---\n\n").slice(0, 4400)
-  },
-  {
-    name: "fm26-phase2-3.js — moteur de match et liste M.lu",
-    content: [
-      around(phase23, "function TM(s)", 100, 750),
-      around(phase23, "const who=", 80, 500),
-      around(phase23, "const sm2=startMatch", 100, 520),
-      around(phase23, "window.XE={", 100, 950)
-    ].join("\n\n---\n\n").slice(0, 4400)
-  },
-  {
-    name: "fm26-pro-career.js — onze actif et notes de match",
-    content: [
-      around(proCareer, "function xiNow()", 120, 420),
-      around(proCareer, "M.proXIIds = lineup.map", 100, 350),
-      around(proCareer, "function calculatePlayerRatings()", 180, 1900)
-    ].join("\n\n---\n\n").slice(0, 4400)
+import { execFileSync as requireChildProcess } from "node:child_process";
+
+function redactSecrets(source) {
+  return source
+    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[SECRET REDACTED]")
+    .replace(/((?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*["']?)[^\s"'\x60,;]+/gi, "$1[SECRET REDACTED]")
+    .replace(/\b(?:sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,})\b/g, "[SECRET REDACTED]");
+}
+
+function splitIntoChunks(name, content) {
+  const safe = redactSecrets(content);
+  const chunks = [];
+  for (let offset = 0; offset < safe.length; offset += CHUNK_SIZE) {
+    chunks.push({
+      name: name + " — partie " + (chunks.length + 1),
+      content: safe.slice(offset, offset + CHUNK_SIZE)
+    });
   }
-];
-
-const taskPath = "ai-universe-requests/current-task.md";
-const task = fs.existsSync(taskPath)
-  ? read(taskPath).trim().slice(0, 2500)
-  : "Vérifie la source de vérité de la composition de FM26, les remplacements et leurs effets sur le moteur et les notes. Ne modifie aucun fichier. Réponds en français.";
-
-const payload = { task, files };
-
-const response = await fetch(endpoint, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "Origin": origin
-  },
-  body: JSON.stringify(payload),
-  signal: AbortSignal.timeout(180000)
-});
-const data = await response.json().catch(() => ({}));
-if (!response.ok || !data.ok) {
-  throw new Error("AI Universe review failed (" + response.status + "): " + (data.error || "No details"));
+  if (!chunks.length) chunks.push({ name, content: "[Fichier vide]" });
+  return chunks;
 }
 
-const stamp = new Date().toISOString();
-const optionalReviews = Array.isArray(data.optional_reviews) ? data.optional_reviews : [];
-const optionalWarnings = Array.isArray(data.optional_warnings) ? data.optional_warnings : [];
-const externalSection = optionalReviews.length
-  ? optionalReviews.map(item => "### " + item.speaker + "\n\n" + item.text).join("\n\n")
-  : "Aucun fournisseur externe supplémentaire n’est activé.";
-const report = [
-  "# FM26 — Débat IA sur la synchronisation des remplacements",
-  "",
-  "- Date : " + stamp,
-  "- Mission demandée : " + task.replace(/\\s+/g, " "),
-  "- Modèles appelés : " + (data.models || []).join(", "),
-  "- Fichiers examinés : " + (data.files_reviewed || []).join(", "),
-  "- Statut : " + (data.partial ? "partiel" : "revue terminée"),
-  "",
-  "## Proposition de Gemma 4",
-  "",
-  data.gemma_proposal || "Aucune proposition reçue.",
-  "",
-  "## Contestation et synthèse de GLM-4.7-Flash",
-  "",
-  data.glm_review || data.warning || "Aucune relecture reçue.",
-  "",
-  "## Avis des autres IA activées",
-  "",
-  externalSection,
-  "",
-  optionalWarnings.length ? "## Avertissements fournisseurs\n\n" + optionalWarnings.join("\n") : "",
-  "",
-  "## À retenir",
-  "",
-  data.note || "Les recommandations doivent être vérifiées et testées avant toute modification du jeu.",
-  "",
-  "Aucun fichier du jeu n’est modifié par cette revue. Elle ne prouve pas que les tests ont été exécutés."
-].filter(Boolean).join("\n");
+function saveReport(sections, totalBatches, status, extra = "") {
+  fs.mkdirSync("ai-universe-reports", { recursive: true });
+  const report = [
+    "# FM26 — Débat complet AI Universe",
+    "",
+    "- Code actif transmis par lots à Gemma 4 et GLM-4.7-Flash.",
+    "- Lots prévus : " + totalBatches,
+    "- Lots traités : " + sections.length,
+    "- État : " + status,
+    "- Remarque : chaque IA reçoit les morceaux successivement ; elle ne conserve pas automatiquement tout le dépôt dans une seule fenêtre de contexte.",
+    "",
+    "## Débat par lots",
+    "",
+    ...sections.flatMap((item, index) => [
+      "### Lot " + (index + 1) + " — " + item.files.join(", "),
+      "",
+      "#### Gemma 4",
+      "",
+      item.gemma || "Aucune réponse.",
+      "",
+      "#### GLM-4.7-Flash — critique de Gemma",
+      "",
+      item.glm || item.warning || "Aucune réponse.",
+      "",
+      "---",
+      ""
+    ]),
+    extra ? "## Information
 
-fs.mkdirSync("ai-universe-reports", { recursive: true });
-fs.writeFileSync(path.join("ai-universe-reports", "last-review.md"), report, "utf8");
-console.log("Débat IA terminé. Modèles :", (data.models || []).join(", "));
+" + extra : ""
+  ].filter(Boolean).join("\n");
+  fs.writeFileSync("ai-universe-reports/last-review.md", report, "utf8");
+}
+
+const baseTask = readOptional(
+  "ai-universe-requests/current-task.md",
+  "Audite l'ensemble du code actif de FM26. Repère les bugs, incohérences entre modules, problèmes de simulation, UX et tests manquants."
+);
+const userMessage = readOptional("ai-universe-requests/user-message.md");
+const userSection = userMessage
+  ? "\n\nREMARQUES DU MANAGER À PRENDRE EN COMPTE :\n" + userMessage.slice(0, 420)
+  : "\n\nAucune remarque supplémentaire du manager pour ce tour.";
+
+const fileNames = trackedSourceFiles();
+const chunks = [];
+for (const name of fileNames) {
+  const content = fs.readFileSync(path.join(ROOT, name), "utf8");
+  chunks.push(...splitIntoChunks(name, content));
+}
+const batches = [];
+for (let i = 0; i < chunks.length; i += FILES_PER_BATCH) {
+  batches.push(chunks.slice(i, i + FILES_PER_BATCH));
+}
+
+console.log("Fichiers actifs : " + fileNames.length);
+console.log("Morceaux de code : " + chunks.length);
+console.log("Lots à analyser : " + batches.length);
+
+const sections = [];
+let lastError = "";
+for (let i = 0; i < batches.length; i++) {
+  if (i > 0) await sleep(REQUEST_DELAY_MS);
+  const task = (
+    baseTask.slice(0, 420) + userSection +
+    "\n\nLOT " + (i + 1) + "/" + batches.length +
+    ". Analyse précisément ces extraits. Ne prétends pas connaître les parties non présentes dans ce lot. Note les fonctions, dépendances et questions à recouper avec les autres lots."
+  ).slice(0, 690);
+  const payload = { task, files: batches[i] };
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Origin": origin },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(180000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
+      lastError = "Lot " + (i + 1) + " : HTTP " + response.status + " — " + (data.error || "réponse invalide");
+      console.error(lastError);
+      break;
+    }
+    sections.push({
+      files: batches[i].map(file => file.name),
+      gemma: data.gemma_proposal || "Aucune proposition reçue.",
+      glm: data.glm_review || "",
+      warning: data.warning || ""
+    });
+    saveReport(sections, batches.length, i + 1 === batches.length ? "terminé" : "en cours");
+    console.log("Lot " + (i + 1) + "/" + batches.length + " terminé.");
+  } catch (error) {
+    lastError = "Lot " + (i + 1) + " : " + String(error && error.message || error);
+    console.error(lastError);
+    break;
+  }
+}
+
+if (lastError) {
+  saveReport(
+    sections,
+    batches.length,
+    "partiel — arrêt pour protéger le quota ou après une erreur",
+    lastError + ". Relance l'analyse pour reprendre un nouveau tour complet."
+  );
+} else {
+  saveReport(
+    sections,
+    batches.length,
+    "terminé",
+    "Tous les morceaux des fichiers actifs sélectionnés ont été transmis. Les conclusions doivent être vérifiées et les tests exécutés séparément."
+  );
+}
+console.log("Rapport écrit : ai-universe-reports/last-review.md");
