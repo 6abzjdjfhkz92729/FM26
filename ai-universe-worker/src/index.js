@@ -12,7 +12,7 @@ const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "raisonnement et analyse technique" },
   { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "suivi d'instructions et tâches agentiques" },
   { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "analyse générale et revue de code" },
-  { id: "@cf/mistral/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement" }
+  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "analyse et assistance au développement" }
 ];
 
 function extraCloudflareModelsEnabled(env) {
