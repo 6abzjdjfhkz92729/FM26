@@ -955,3 +955,34 @@ Cette vague ajoute trois familles de modèles et un modèle spécialisé. Les va
 - Il reste 18 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et modèles spécialisés documentés, pas 82 moteurs actifs ou hébergés gratuitement. Aucune intégration payante, aucun compte adulte et aucun moyen de paiement ne sont ajoutés.
+
+
+## Nouvelle vague de recherche — NVIDIA Cosmos 3 (1er janvier 2027)
+
+| Modèle spécialisé | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Cosmos 3 | NVIDIA | Famille de modèles du monde omnimodaux : raisonnement et compréhension sur langage, image, vidéo, audio et actions ; génération d'images et de vidéos, prédiction d'états futurs, simulation d'environnements et génération d'actions pour robotique/agents physiques | Compté comme un seul modèle spécialisé/famille de world models, pas plusieurs entrées pour Super, Nano et leurs variantes ; code, checkpoints, jeux de données synthétiques et benchmark publiés sous OpenMDW-1.1 ; nécessite une infrastructure GPU adaptée ; aucun endpoint cloud gratuit permanent confirmé ; non connecté ni testé dans AI Universe |
+
+### Sources primaires
+
+- Rapport technique NVIDIA, « Cosmos 3: Omnimodal World Models for Physical AI » (22 juin 2026) : https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf
+- Code et checkpoints : https://github.com/nvidia/cosmos
+- Collection officielle de modèles : https://huggingface.co/collections/nvidia/cosmos3
+
+### Déduplication et limites
+
+- Cosmos 3 est distinct de PAN 2 et SeedWorld déjà répertoriés : il s'agit d'une autre famille de modèles du monde, avec un cadre omnimodal incluant explicitement langage, image, vidéo, audio et actions.
+- Cosmos3-Super, Cosmos3-Nano et les variantes de génération/robotique sont regroupés sous une seule entrée.
+- Les classements et benchmarks mentionnés sont ceux du rapport NVIDIA ; ils ne constituent pas une validation indépendante d'AI Universe.
+- Le modèle n'est pas un chatbot généraliste prêt à être branché tel quel dans le Worker Cloudflare.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 66 familles/candidats supplémentaires consignés.
+- 10 modèles/outils spécialisés consignés séparément (9 précédents + Cosmos 3).
+- Total documentaire : 83 entrées (7 + 66 + 10).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 17 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et modèles spécialisés documentés, pas 83 moteurs actifs ou hébergés gratuitement. Aucune intégration payante ni facturation n'est autorisée.
