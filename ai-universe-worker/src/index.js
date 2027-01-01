@@ -19,6 +19,35 @@ const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
 ];
 
+
+const CANDIDATE_CLOUDFLARE_MODELS = [
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
+  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et format d'entrée." },
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Adaptateur vision requis." },
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et langues utiles." },
+  { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Classificateur de sécurité, pas un chatbot." },
+  { id: "@cf/cloudflare/clairic", name: "Clairic", category: "structured-decision", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil spécialisé ; schéma et accès preview à valider." },
+  { id: "@cf/cloudflare/clairic-flash", name: "Clairic Flash", category: "structured-decision", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil spécialisé ; schéma et accès preview à valider." },
+  { id: "@cf/cloudflare/clef", name: "Clef", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
+  { id: "@cf/cloudflare/clef-2", name: "Clef 2", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
+  { id: "@cf/cloudflare/clef-flash", name: "Clef Flash", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
+  { id: "@cf/cloudflare/clef-omni", name: "Clef Omni", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur multimodal spécialisé requis." },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "audio-voice", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Compatibilité audio et tarif à vérifier." },
+  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." }
+];
+
+const CONFIGURED_MODEL_REGISTRY = [
+  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", category: "general", status: "configured-not-recently-tested" },
+  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", category: "general-code", status: "configured-not-recently-tested" },
+  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
+    id: model.id,
+    name: model.speaker,
+    category: "general-code",
+    status: "configured-not-recently-tested"
+  }))
+];
+
 const AI_UNIVERSE_AGENTS = [
   { id: "architecte", name: "Architecte logiciel", mission: "architecture générale, modules et dépendances" },
   { id: "javascript", name: "Expert JavaScript", mission: "qualité JavaScript, robustesse et erreurs d'exécution" },
@@ -474,6 +503,22 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/models") {
+      return response({
+        ok: true,
+        registry_version: 1,
+        counts: {
+          configured: CONFIGURED_MODEL_REGISTRY.length,
+          configured_recently_tested: 0,
+          candidates: CANDIDATE_CLOUDFLARE_MODELS.length,
+          active_verified: 0
+        },
+        configured_models: CONFIGURED_MODEL_REGISTRY,
+        candidates: CANDIDATE_CLOUDFLARE_MODELS,
+        note: "Configured means present in Worker code, not proven healthy. Candidates are not called or activated by this endpoint."
+      }, 200, origin, allowedOrigin);
+    }
+
     if (request.method === "GET" && url.pathname === "/health") {
       const ready = Boolean(env.AI && typeof env.AI.run === "function");
       const external = providerState(env);
