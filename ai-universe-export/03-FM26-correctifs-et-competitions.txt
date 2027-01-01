@@ -1,0 +1,1810 @@
+FM26 — PARTIE 3/5 : ACTIONS, CORRECTIFS, COMPÉTITIONS ET STABILITÉ
+Export des fichiers actuels de la branche main.
+Dépôt source : https://github.com/6abzjdjfhkz92729/FM26
+
+
+
+================================================================================
+FICHIER : fm26-career-actions.js
+================================================================================
+
+/* FM26 Career Actions — match launch recovery, holidays, jobs and retirement. */
+(function () {
+  'use strict';
+  if (window.FM26CareerActions) return;
+
+  let activeTool = '';
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+  const notify = message => {
+    if (typeof toast === 'function') toast(message);
+    else window.alert(message);
+  };
+  const save = () => { try { if (typeof sv === 'function') sv(); } catch (_) {} };
+
+  const style = document.createElement('style');
+  style.id = 'fm26-career-actions-style';
+  style.textContent = [
+    '.fm26-career-shortcut-title{padding:14px 12px 7px;color:#b9a4ef;font-size:11px;font-weight:900;letter-spacing:.13em;border-top:1px solid #414451;margin-top:8px}',
+    '.fm26-career-shortcut{width:100%;min-height:45px;display:flex;align-items:center;gap:11px;padding:7px 12px;background:transparent;border:0;border-top:1px solid #ffffff12;color:#f4f4f6;text-align:left;font-size:14px;font-weight:750;cursor:pointer}',
+    '.fm26-career-shortcut:hover,.fm26-career-shortcut:focus-visible{background:#ffffff12;outline:2px solid #b995ff;outline-offset:-2px}',
+    '.fm26-career-shortcut .mi{width:24px;flex:0 0 24px;text-align:center;font-size:18px}',
+    '.fm26-career-page{width:100%;min-height:100%;box-sizing:border-box;padding:clamp(16px,2vw,30px);color:#f4f4f6;background:radial-gradient(ellipse at 35% 30%,#343438 0%,#19191c 58%,#101014 100%);font-family:Arial,sans-serif;overflow:auto}',
+    '.fm26-career-page h1{font-size:clamp(24px,2.1vw,36px);margin:0 0 8px;font-weight:900}',
+    '.fm26-career-page .lead{color:#bfc2ce;line-height:1.55;margin:0 0 22px;max-width:850px}',
+    '.fm26-career-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:14px;align-items:start}',
+    '.fm26-career-card{min-width:0;padding:clamp(14px,1.5vw,22px);background:linear-gradient(135deg,#292a38,#20212d);border:1px solid #454657;box-shadow:0 10px 26px #0002}',
+    '.fm26-career-card h2{font-size:16px;margin:0 0 13px;color:#c7a5ff}',
+    '.fm26-career-card p{color:#c2c4cf;line-height:1.55}',
+    '.fm26-career-row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #ffffff12}',
+    '.fm26-career-row span{color:#c3c5cf}.fm26-career-row b{text-align:right}',
+    '.fm26-career-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}',
+    '.fm26-career-actions button{min-height:45px;padding:9px 15px;background:#514b65;border:1px solid #777087;color:#fff;font-weight:800;cursor:pointer}',
+    '.fm26-career-actions button.primary{background:#710bd7;border-color:#8c43e0}',
+    '.fm26-career-actions button.danger{background:#702b42;border-color:#a94b68}',
+    '.fm26-career-actions button:hover{filter:brightness(1.15)}',
+    '.fm26-career-select{display:block;width:100%;max-width:260px;margin:12px 0;padding:11px;background:#171923;border:1px solid #65657a;color:#fff}',
+    '.fm26-career-kpi{font-size:28px;font-weight:900;margin:4px 0 10px}',
+    '.fm26-career-note{font-size:12px;color:#9fa4b4;margin-top:13px;line-height:1.5}',
+    '@media(max-width:760px){.fm26-career-grid{grid-template-columns:1fr}.fm26-career-actions button{flex:1 1 100%}}'
+  ].join('\n');
+  document.head.appendChild(style);
+
+  function normalizeMatchOptions() {
+    if (!S) return false;
+    S.tc = S.tc && typeof S.tc === 'object' ? S.tc : {};
+    if (typeof FM === 'object' && FM && !FM[S.tc.f]) S.tc.f = FM['4-3-3'] ? '4-3-3' : Object.keys(FM)[0];
+    if (typeof MEN === 'object' && MEN && !MEN[S.tc.m]) S.tc.m = MEN.Balanced ? 'Balanced' : Object.keys(MEN)[0];
+    if (typeof STY === 'object' && STY && !STY[S.tc.s]) S.tc.s = STY['Control Possession'] ? 'Control Possession' : Object.keys(STY)[0];
+    return !!(typeof MEN === 'object' && MEN && MEN[S.tc.m] && typeof STY === 'object' && STY && STY[S.tc.s]);
+  }
+
+  function currentFixture() {
+    if (typeof nxt === 'function') return nxt();
+    return Array.isArray(S && S.fx) ? S.fx.find(f => !f.played && (f.home === S.club || f.away === S.club)) : null;
+  }
+
+  function launchMatch() {
+    if (!S) return;
+    const fixture = currentFixture();
+    if (!fixture) {
+      notify('Aucun match à lancer dans le calendrier. Vérifie le calendrier ou passe à la saison suivante.');
+      return;
+    }
+    if (!normalizeMatchOptions()) {
+      notify('La tactique de match est incomplète. Ouvre Tactiques, choisis une mentalité et réessaie.');
+      return;
+    }
+    try {
+      if (typeof xi === 'function') {
+        const selected = xi().slice(0, 11);
+        if (selected.length !== 11) {
+          notify('Il faut 11 joueurs disponibles pour lancer le match.');
+          return;
+        }
+        S.lineup = selected.map(player => player.id);
+      }
+      save();
+      if (typeof startMatch !== 'function') throw new Error('Moteur de match indisponible');
+      startMatch();
+      if (S.view !== 'match' || !M || !M.f) throw new Error('Le moteur n’a pas ouvert le match');
+      if (typeof draw === 'function') draw();
+    } catch (error) {
+      try { if (typeof T !== 'undefined') clearInterval(T); } catch (_) {}
+      if (M && !M.done) M = null;
+      S.view = 'pre';
+      console.error('[FM26] Échec du lancement du match :', error);
+      try { render(); } catch (_) {}
+      notify('Le match n’a pas pu démarrer. La composition a été conservée ; vérifie les joueurs disponibles et la tactique.');
+    }
+  }
+
+  function ensureShortcuts() {
+    const pane = $('fm26-manager-sidebar');
+    const links = pane && pane.querySelector('.fm26-manager-links');
+    if (!links || links.querySelector('.fm26-career-shortcuts')) return;
+    const block = document.createElement('div');
+    block.className = 'fm26-career-shortcuts';
+    block.innerHTML =
+      '<div class="fm26-career-shortcut-title">GESTION DE CARRIÈRE</div>' +
+      '<button type="button" class="fm26-career-shortcut" data-career-action="jobs"><span class="mi">▤</span><span>Emplois et offres reçues</span></button>' +
+      '<button type="button" class="fm26-career-shortcut" data-career-action="scouting"><span class="mi">⌕</span><span>Centre de recrutement</span></button>' +
+      '<button type="button" class="fm26-career-shortcut" data-career-action="recommendation"><span class="mi">★</span><span>Joueur recommandé</span></button>' +
+      '<button type="button" class="fm26-career-shortcut" data-career-action="contracts"><span class="mi">▣</span><span>Contrats des joueurs</span></button>' +
+      '<button type="button" class="fm26-career-shortcut" data-career-action="vacation"><span class="mi">◷</span><span>Partir en vacances</span></button>' +
+      '<button type="button" class="fm26-career-shortcut" data-career-action="retire"><span class="mi">⚑</span><span>Prendre sa retraite</span></button>';
+    links.appendChild(block);
+  }
+
+  function careerSummary() {
+    const table = typeof tbl === 'function' ? tbl() : [];
+    const row = Array.isArray(table) ? table.find(item => item.c === S.club || item.club === S.club) : null;
+    const rank = Array.isArray(table) ? table.findIndex(item => item.c === S.club || item.club === S.club) + 1 : 0;
+    const played = (S.fx || []).filter(f => f.played && (f.home === S.club || f.away === S.club));
+    const wins = played.filter(f => {
+      const score = String(f.score || '0-0').split('-').map(Number);
+      return f.home === S.club ? score[0] > score[1] : score[1] > score[0];
+    }).length;
+    const goals = (S.sq || []).reduce((total, player) => total + (Number(player.g) || 0), 0);
+    return {
+      manager: S.mg || 'Manager',
+      club: S.club || 'Club',
+      league: S.lg || '—',
+      season: Number(S.season) || 1,
+      date: S.date || '—',
+      rank: rank || '—',
+      points: row ? (row.pts == null ? '—' : row.pts) : '—',
+      games: played.length,
+      wins,
+      goals,
+      seasonsManaged: (S.history || []).length + 1
+    };
+  }
+
+  function renderTool() {
+    const summary = careerSummary();
+    if (activeTool === 'vacation') {
+      return '<main class="fm26-career-page"><h1>Vacances du manager</h1>' +
+        '<p class="lead">Confie temporairement l’équipe à ton staff. Les matchs de ton club pendant cette période seront simulés, les résultats seront ajoutés à ta carrière et tu retrouveras ensuite ta boîte de réception.</p>' +
+        '<div class="fm26-career-grid"><section class="fm26-career-card"><h2>DURÉE DES VACANCES</h2>' +
+        '<p>Choisis la durée de ton absence. Le jeu simulera les rencontres programmées de ton club pendant cette période.</p>' +
+        '<select class="fm26-career-select" id="fm26-vacation-weeks"><option value="1">1 semaine</option><option value="2" selected>2 semaines</option><option value="3">3 semaines</option><option value="4">4 semaines</option><option value="6">6 semaines</option><option value="8">8 semaines</option></select>' +
+        '<div class="fm26-career-actions"><button type="button" class="primary" data-career-action="take-vacation">PARTIR EN VACANCES</button><button type="button" data-career-action="close-tool">Retour au club</button></div>' +
+        '<p class="fm26-career-note">Les matchs joués pendant ton absence ne pourront pas être rejoués. Les rencontres et leur classement seront enregistrés dans la sauvegarde.</p></section>' +
+        '<aside class="fm26-career-card"><h2>SITUATION ACTUELLE</h2>' +
+        '<div class="fm26-career-row"><span>Club</span><b>' + esc(summary.club) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Championnat</span><b>' + esc(summary.league) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Saison</span><b>' + esc(summary.season) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Date de la partie</span><b>' + esc(summary.date) + '</b></div></aside></div></main>';
+    }
+    if (activeTool === 'recommendation') {
+      const target = (Array.isArray(S.shortlist) ? S.shortlist : []).slice().sort((a,b) => (Number(b.ovr)||0) - (Number(a.ovr)||0))[0] || null;
+      const scout = (Array.isArray(S.staff) ? S.staff : []).find(member => /recruteur/i.test(String(member.role || member.speciality || '')));
+      if (!target) {
+        return '<main class="fm26-career-page"><h1>Joueur recommandé</h1><p class="lead">Aucun rapport de recrutement n’est encore disponible. Lance une mission depuis le Centre de recrutement ; les joueurs observés apparaîtront ici une fois la mission terminée.</p><section class="fm26-career-card" style="max-width:760px"><h2>RAPPORT DE RECRUTEMENT</h2><p>La liste est vide pour le moment. Aucune statistique de joueur n’est inventée.</p><div class="fm26-career-actions"><button class="primary" type="button" data-career-action="scouting">OUVRIR LE CENTRE DE RECRUTEMENT</button><button type="button" data-career-action="close-tool">Retour au club</button></div></section></main>';
+      }
+      const portrait = target.photoUrl || (window.FM26UX && typeof window.FM26UX.portraitSvg === 'function' ? window.FM26UX.portraitSvg(Number(target.id)||0) : '');
+      const stars = value => { const count = Math.max(0,Math.min(5,Math.round((Number(value)||0)/20))); return '★'.repeat(count) + '<span style="color:#858594">' + '★'.repeat(5-count) + '</span>'; };
+      const valueLabel = target.val == null ? 'Non renseignée' : '€' + esc(target.val) + ' M';
+      const wageLabel = target.sal == null ? 'Non renseigné' : '€' + esc(Number(target.sal).toLocaleString('fr-FR')) + ' / semaine';
+      const confidence = target.reportConfidence == null ? 'En cours d’évaluation' : esc(target.reportConfidence) + ' %';
+      return '<main class="fm26-career-page"><h1>Infos · Joueur recommandé</h1><p class="lead">Rapport établi par ' + esc(scout ? scout.name : 'le Centre de recrutement') + ' à partir des observations enregistrées dans ta carrière.</p>' +
+        '<div class="fm26-career-grid"><section class="fm26-career-card"><h2>RECOMMANDATION DU RECRUTEUR</h2><div style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center">' +
+        '<div style="border:2px solid #7e10e7;background:#11121d;text-align:center;padding:8px">' + (portrait ? '<img src="' + esc(portrait) + '" alt="" style="width:100%;height:140px;object-fit:cover">' : '<div style="height:140px;display:grid;place-items:center;font-size:34px">⚽</div>') + '<b style="display:block;background:#7605d7;padding:7px 3px">' + esc(target.name) + '</b><small>' + esc(target.pos || 'Poste non précisé') + '</small></div>' +
+        '<div><h2 style="font-size:22px;color:#fff;margin-bottom:8px">' + esc(target.name) + '</h2><p>' + esc(target.club || 'Club inconnu') + ' · ' + esc(target.age == null ? 'Âge inconnu' : target.age + ' ans') + '</p><div class="fm26-career-row"><span>Capacité actuelle</span><b>' + esc(target.ovr == null ? '—' : target.ovr + '/100') + '</b></div><div class="fm26-career-row"><span>Potentiel estimé</span><b>' + esc(target.pot == null ? '—' : target.pot + '/100') + '</b></div><div class="fm26-career-row"><span>Valeur estimée</span><b>' + valueLabel + '</b></div><div class="fm26-career-row"><span>Salaire actuel estimé</span><b>' + wageLabel + '</b></div><div class="fm26-career-row"><span>Fiabilité du rapport</span><b>' + confidence + '</b></div></div></div>' +
+        '<p class="fm26-career-note">Les notes et estimations proviennent de la cible enregistrée dans ta sauvegarde. Le prix final et l’intérêt du joueur restent à négocier.</p></section>' +
+        '<aside class="fm26-career-card"><h2>AFFECTATION DU RECRUTEUR</h2><div class="fm26-career-kpi">' + esc(scout ? scout.name : 'Équipe recrutement') + '</div><div class="fm26-career-row"><span>Rapports enregistrés</span><b>' + esc((S.shortlist || []).length) + '</b></div><div class="fm26-career-row"><span>Missions en cours</span><b>' + esc((S.scoutMissions || []).filter(m => !m.done).length) + '</b></div><div class="fm26-career-row"><span>Progression du rapport</span><b>' + confidence + '</b></div>' +
+        '<div class="fm26-career-actions"><button class="primary" type="button" data-career-action="scouting">GÉRER LE RECRUTEMENT</button><button type="button" data-career-action="jobs">CONSULTER LES EMPLOIS</button><button type="button" data-career-action="close-tool">Retour au club</button></div></aside></div></main>';
+    }
+    if (activeTool === 'retirement-confirm') {
+      return '<main class="fm26-career-page"><h1>Prendre sa retraite</h1>' +
+        '<p class="lead">Cette décision mettra fin à ta carrière de manager actuelle. Un bilan sera conservé dans tes archives locales avant de revenir à l’écran de création de carrière.</p>' +
+        '<div class="fm26-career-grid"><section class="fm26-career-card"><h2>TON BILAN AVANT DE PARTIR</h2>' +
+        '<div class="fm26-career-kpi">' + esc(summary.seasonsManaged) + ' saison(s)</div>' +
+        '<div class="fm26-career-row"><span>Manager</span><b>' + esc(summary.manager) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Club actuel</span><b>' + esc(summary.club) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Classement actuel</span><b>' + esc(summary.rank) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Points</span><b>' + esc(summary.points) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Matchs joués</span><b>' + esc(summary.games) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Victoires</span><b>' + esc(summary.wins) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Buts inscrits par l’effectif</span><b>' + esc(summary.goals) + '</b></div>' +
+        '<div class="fm26-career-actions"><button class="danger" type="button" data-career-action="confirm-retirement">CONFIRMER MA RETRAITE</button><button type="button" data-career-action="close-tool">Annuler</button></div></section>' +
+        '<aside class="fm26-career-card"><h2>À SAVOIR</h2><p>La retraite clôt cette sauvegarde de carrière. Le bilan sera ajouté aux archives FM26 de ce navigateur.</p><p class="fm26-career-note">La sauvegarde ne sera pas effacée avant que tu choisisses de quitter cet écran.</p></aside></div></main>';
+    }
+    if (activeTool === 'retired') {
+      const record = S.retirementRecord || summary;
+      return '<main class="fm26-career-page"><h1>Carrière terminée</h1>' +
+        '<p class="lead">Tu as quitté ton poste de manager. Le bilan de cette carrière a été conservé dans les archives de ce navigateur.</p>' +
+        '<section class="fm26-career-card" style="max-width:800px"><h2>ARCHIVES DE CARRIÈRE</h2>' +
+        '<div class="fm26-career-kpi">' + esc(record.seasonsManaged) + ' saison(s) dirigée(s)</div>' +
+        '<div class="fm26-career-row"><span>Manager</span><b>' + esc(record.manager) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Dernier club</span><b>' + esc(record.club) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Championnat</span><b>' + esc(record.league) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Victoires</span><b>' + esc(record.wins) + '</b></div>' +
+        '<div class="fm26-career-row"><span>Buts de l’effectif</span><b>' + esc(record.goals) + '</b></div>' +
+        '<div class="fm26-career-actions"><button class="primary" type="button" data-career-action="finish-retirement">TERMINER ET REVENIR À L’ACCUEIL</button></div></section></main>';
+    }
+    return '';
+  }
+
+  function openJobs() { activeTool = ''; S.view = 'jobs'; render(); }
+  function openTool(tool) {
+    if (!S) return;
+    activeTool = tool;
+    S.view = 'mgr';
+    render();
+  }
+
+  function dateISO(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+  }
+
+  function simulateMatchForVacation() {
+    const fixture = currentFixture();
+    if (!fixture || typeof startMatch !== 'function' || typeof endMatch !== 'function') return false;
+    normalizeMatchOptions();
+    startMatch();
+    if (!M || !M.f) return false;
+    const result = typeof simLeagueScore === 'function'
+      ? simLeagueScore(M.f.home, M.f.away)
+      : [Math.floor(Math.random() * 3), Math.floor(Math.random() * 3)];
+    const home = Math.max(0, Math.min(9, Math.round(Number(result && result[0]) || 0)));
+    const away = Math.max(0, Math.min(9, Math.round(Number(result && result[1]) || 0)));
+    M.h = home;
+    M.a = away;
+    M.min = 90;
+    M.p = 0;
+    M.done = false;
+    M.sh = [Math.max(1, home + away), Math.max(1, home + away)];
+    M.ps = 50;
+    M.cm = 'Résultat simulé pendant les vacances.';
+    M.ev = [{m:90,k:'FT',t:'Rencontre simulée pendant les vacances.'}];
+    try { if (typeof T !== 'undefined') clearInterval(T); } catch (_) {}
+    endMatch();
+    try { if (typeof T !== 'undefined') clearInterval(T); } catch (_) {}
+    return true;
+  }
+
+  function takeVacation() {
+    if (!S) return;
+    const weeks = Math.max(1, Math.min(8, Number($('fm26-vacation-weeks')?.value) || 2));
+    const start = new Date(String(S.date || '2026-08-01').slice(0, 10) + 'T12:00:00');
+    const target = new Date(start.getTime());
+    target.setDate(target.getDate() + weeks * 7);
+    let simulated = 0;
+    let guard = 18;
+    while (guard-- > 0) {
+      const next = currentFixture();
+      if (!next) break;
+      const matchDate = new Date(String(next.date || S.date).slice(0, 10) + 'T12:00:00');
+      if (Number.isNaN(matchDate.getTime()) || matchDate > target) break;
+      try {
+        if (!simulateMatchForVacation()) break;
+        simulated++;
+        S.view = 'mgr';
+      } catch (error) {
+        console.error('[FM26] Simulation de vacances interrompue :', error);
+        break;
+      }
+    }
+    (S.sq || []).forEach(player => {
+      player.cond = Math.min(100, (Number(player.cond) || 70) + weeks * 7);
+      if (player.morale != null) player.morale = Math.max(0, Math.min(100, Number(player.morale) || 70));
+    });
+    S.date = dateISO(target);
+    if (typeof mail === 'function') {
+      mail('Vacances du manager', 'Retour de vacances', weeks + ' semaine(s) d’absence. ' + simulated + ' rencontre(s) de ton club ont été simulées. Les résultats sont enregistrés dans le calendrier et le classement.');
+    } else {
+      S.ib = Array.isArray(S.ib) ? S.ib : [];
+      S.ib.unshift({s:'Direction sportive',t:'Retour de vacances',b:weeks + ' semaine(s) d’absence. ' + simulated + ' rencontre(s) ont été simulées.',d:S.date,r:false});
+    }
+    save();
+    activeTool = 'vacation';
+    S.view = 'mgr';
+    render();
+    notify('Vacances terminées : ' + simulated + ' match(s) simulé(s).');
+  }
+
+  function confirmRetirement() {
+    const record = careerSummary();
+    record.retiredOn = S.date || '—';
+    S.retirementRecord = record;
+    S.retired = true;
+    try {
+      const key = 'fm26_retired_careers';
+      const archive = JSON.parse(localStorage.getItem(key) || '[]');
+      archive.push(record);
+      localStorage.setItem(key, JSON.stringify(archive.slice(-20)));
+    } catch (error) {
+      console.warn('[FM26] Archivage de carrière indisponible :', error);
+    }
+    if (typeof mail === 'function') mail('Fin de carrière', 'Retraite de ' + record.manager, record.manager + ' quitte son poste à ' + record.club + '. Le bilan de carrière a été archivé.');
+    save();
+    activeTool = 'retired';
+    S.view = 'mgr';
+    render();
+  }
+
+  function finishRetirement() {
+    try { localStorage.removeItem('fm26_v2'); } catch (_) {}
+    try { if (typeof T !== 'undefined') clearInterval(T); } catch (_) {}
+    S = null;
+    activeTool = '';
+    document.body.classList.remove('fm26-screenpack-active','fm26-inbox-active','fm26-lineup-active','fm26-matchday-active','fm26-ref-active');
+    $('app')?.classList.add('hid');
+    $('setup')?.classList.remove('hid');
+  }
+
+  function routeMenuItem(button) {
+    const label = String(button.dataset.packLabel || button.dataset.label || '').toLowerCase();
+    if (label.includes('vacance')) { openTool('vacation'); return true; }
+    if (label.includes('retraite')) { openTool('retirement-confirm'); return true; }
+    if (label.includes('emploi')) { openJobs(); return true; }
+    if (label.includes('résultats recrut') || label.includes('joueur recommandé')) { openTool('recommendation'); return true; }
+    if (label.includes('histor') || label.includes('trophée') || label.includes('panthéon')) { activeTool = ''; S.view = 'history'; render(); return true; }
+    if (label.includes('recrut') || label.includes('observation') || label.includes('obs.') || label.includes('sélection')) { activeTool = ''; S.view = 'scouting'; render(); return true; }
+    if (label.includes('recherche de staff')) { activeTool = ''; S.view = 'staff'; render(); return true; }
+    if (label.includes('paramètre')) { activeTool = ''; S.view = 'settings'; render(); return true; }
+    return false;
+  }
+
+  document.addEventListener('click', function (event) {
+    const actionButton = event.target && event.target.closest
+      ? event.target.closest('[data-career-action]')
+      : null;
+    if (actionButton) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const action = actionButton.dataset.careerAction;
+      if (action === 'jobs') openJobs();
+      else if (action === 'scouting') { activeTool = ''; S.view = 'scouting'; render(); }
+      else if (action === 'recommendation') openTool('recommendation');
+      else if (action === 'contracts') { activeTool = ''; S.view = 'contracts'; render(); }
+      else if (action === 'vacation') openTool('vacation');
+      else if (action === 'take-vacation') takeVacation();
+      else if (action === 'retire') openTool('retirement-confirm');
+      else if (action === 'confirm-retirement') confirmRetirement();
+      else if (action === 'finish-retirement') finishRetirement();
+      else if (action === 'close-tool') { activeTool = ''; S.view = 'home'; render(); }
+      return;
+    }
+
+    const packButton = event.target && event.target.closest
+      ? event.target.closest('#fm26-manager-sidebar [data-pack-view]')
+      : null;
+    if (packButton && S && routeMenuItem(packButton)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+
+    const launchButton = event.target && event.target.closest
+      ? event.target.closest('#go, [data-pack-lineup="start"], [data-md-action="pre-start"]')
+      : null;
+    if (launchButton && S && S.view === 'pre') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      launchMatch();
+    }
+  }, true);
+
+  const previousRender = typeof render === 'function' ? render : null;
+  if (previousRender) {
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      try {
+        ensureShortcuts();
+        if (S && S.view === 'mgr' && activeTool) {
+          const view = $('vw');
+          if (view) view.innerHTML = renderTool();
+          const heading = document.querySelector('#hd h2');
+          if (heading) heading.textContent = activeTool === 'vacation' ? 'Vacances' : activeTool === 'retirement-confirm' ? 'Prendre sa retraite' : activeTool === 'recommendation' ? 'Joueur recommandé' : 'Fin de carrière';
+          const go = $('go');
+          if (go) {
+            go.textContent = activeTool === 'retired' ? 'RETRAITE' : 'RETOUR AU CLUB';
+            go.onclick = function () {
+              if (activeTool === 'retired') finishRetirement();
+              else { activeTool = ''; S.view = 'home'; render(); }
+            };
+          }
+        } else if (!S || S.view !== 'mgr') {
+          if (activeTool === 'retired') activeTool = '';
+          else if (S && S.view !== 'mgr') activeTool = '';
+        }
+      } catch (error) {
+        console.error('[FM26] Career actions render:', error);
+      }
+      return result;
+    };
+  }
+
+  window.FM26CareerActions = {
+    launchMatch,
+    takeVacation,
+    openJobs,
+    retire: () => openTool('retirement-confirm')
+  };
+
+  if (typeof S !== 'undefined' && S && $('app') && !$('app').classList.contains('hid') && typeof render === 'function') {
+    try { render(); } catch (error) { console.warn('[FM26] Career actions init:', error); }
+  }
+})();
+
+
+
+================================================================================
+FICHIER : fm26-core-fix.js
+================================================================================
+
+/* FM26 — correctifs cœur compatibles avec les modules existants.
+   Emplois : vue dédiée et actions accepter/refuser.
+   Composition : garde la vue complète de fm26-experience.js et ajoute
+   glisser-déposer des remplaçants + interaction tactile par sélection. */
+(function () {
+  'use strict';
+  if (window.FM26Core) return;
+  if (typeof S === 'undefined' || typeof V === 'undefined') return;
+
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[character]));
+
+  function jobsView() {
+    const offers = Array.isArray(S.jobOffers) ? S.jobOffers : [];
+    if (!offers.length) {
+      return '<div class="pn"><h3>Emplois</h3><p class="mu">Aucune proposition pour le moment. Les clubs peuvent te contacter en fonction de tes résultats et de ta réputation.</p></div>';
+    }
+    return '<div class="pn"><h3>Propositions d’emploi · ' + offers.length + '</h3>' +
+      offers.map((offer, index) =>
+        '<div class="ar fm26-core-job" style="padding:12px">' +
+          '<span><b>' + esc(offer.club || 'Club') + '</b><br><small class="mu">' +
+          esc(offer.league || 'Championnat non précisé') + ' · ambition ' + esc(offer.ambition || '—') +
+          '</small></span><span class="wr">' +
+          '<button class="chip" type="button" data-fm26-job-accept="' + index + '">Accepter</button>' +
+          '<button class="chip" type="button" data-fm26-job-refuse="' + index + '">Refuser</button>' +
+        '</span></div>'
+      ).join('') + '</div>';
+  }
+  V.jobs = jobsView;
+
+  function persist() {
+    try { if (typeof sv === 'function') sv(); } catch (error) {}
+  }
+
+  function wireJobs() {
+    const view = document.getElementById('vw');
+    if (!view) return;
+
+    view.querySelectorAll('[data-fm26-job-accept]').forEach(button => {
+      if (button.dataset.fm26Wired) return;
+      button.dataset.fm26Wired = '1';
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.fm26JobAccept);
+        if (window.FM26A && typeof window.FM26A.job === 'function') {
+          window.FM26A.job(index);
+        }
+      });
+    });
+
+    view.querySelectorAll('[data-fm26-job-refuse]').forEach(button => {
+      if (button.dataset.fm26Wired) return;
+      button.dataset.fm26Wired = '1';
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.fm26JobRefuse);
+        if (!Array.isArray(S.jobOffers) || !S.jobOffers[index]) return;
+        S.jobOffers.splice(index, 1);
+        persist();
+        render();
+      });
+    });
+  }
+
+  function extractBenchId(row) {
+    const button = row.querySelector('button[onclick*="FM26UX.addToLineup"]');
+    const onclick = button ? button.getAttribute('onclick') || '' : '';
+    const match = onclick.match(/addToLineup\(\s*(-?\d+)\s*\)/);
+    return match ? Number(match[1]) : null;
+  }
+
+  // Le module expérience expose déjà assign() et swap(). On les réutilise
+  // au lieu de remplacer sa composition (formations, fiches et sélecteurs).
+  function wireLineupTouchAndBenchDrag() {
+    const view = document.getElementById('vw');
+    if (!view || !S || S.view !== 'lineup' || !window.FM26UX) return;
+
+    const slots = Array.from(view.querySelectorAll('.fm26-slot'));
+    const benchRows = Array.from(view.querySelectorAll('.fm26-player-row'));
+    if (!slots.length) return;
+
+    let selected = null;
+    const clearSelection = () => {
+      view.querySelectorAll('.fm26-touch-selected').forEach(element =>
+        element.classList.remove('fm26-touch-selected')
+      );
+      selected = null;
+    };
+
+    slots.forEach((slot, index) => {
+      slot.dataset.fm26CoreSlot = String(index);
+      if (slot.dataset.fm26CoreWired) return;
+      slot.dataset.fm26CoreWired = '1';
+
+      slot.addEventListener('dragover', event => event.preventDefault());
+      slot.addEventListener('drop', event => {
+        const raw = event.dataTransfer && event.dataTransfer.getData('text/plain') || '';
+        const match = raw.match(/^bench:(-?\d+)$/);
+        if (!match) return; // Les échanges titulaire-titulaire restent gérés par FM26UX.dropSlot().
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (typeof window.FM26UX.assign === 'function') {
+          window.FM26UX.assign(index, Number(match[1]));
+        }
+      }, true);
+
+      // Sur écran tactile, un premier toucher sélectionne, le second déplace/échange.
+      slot.addEventListener('click', event => {
+        if (event.target.closest('button,select,a,input')) return;
+        if (selected && selected.type === 'bench') {
+          const playerId = selected.id;
+          clearSelection();
+          if (typeof window.FM26UX.assign === 'function') window.FM26UX.assign(index, playerId);
+          return;
+        }
+        if (selected && selected.type === 'slot') {
+          const from = selected.index;
+          clearSelection();
+          if (from !== index && typeof window.FM26UX.swap === 'function') {
+            window.FM26UX.swap(from, index);
+          }
+          return;
+        }
+        clearSelection();
+        selected = { type:'slot', index };
+        slot.classList.add('fm26-touch-selected');
+      });
+    });
+
+    benchRows.forEach(row => {
+      const playerId = extractBenchId(row);
+      if (playerId == null || row.dataset.fm26CoreWired) return;
+      row.dataset.fm26CoreWired = '1';
+      row.dataset.fm26BenchId = String(playerId);
+      row.draggable = true;
+
+      row.addEventListener('dragstart', event => {
+        if (!event.dataTransfer) return;
+        event.dataTransfer.setData('text/plain', 'bench:' + playerId);
+        event.dataTransfer.effectAllowed = 'move';
+      });
+
+      row.addEventListener('click', event => {
+        if (event.target.closest('button,a,input,select')) return;
+        clearSelection();
+        selected = { type:'bench', id:playerId };
+        row.classList.add('fm26-touch-selected');
+      });
+    });
+  }
+
+  function routeJobsMenu() {
+    // Le routage effectif du menu de référence est également sécurisé
+    // en phase capture par fm26-nav-fix.js, car ce menu se crée à la demande.
+    const menu = document.getElementById('fm26-ref-menu');
+    if (menu) {
+      menu.querySelectorAll('[data-label="Emplois"]').forEach(button => {
+        button.dataset.view = 'jobs';
+      });
+    }
+  }
+
+  // Important : ne pas remplacer V.lineup. fm26-experience.js fournit déjà
+  // une composition plus riche (choix de formation, sélecteurs, fiches).
+  if (typeof render === 'function') {
+    const previousRender = render;
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      if (typeof S !== 'undefined' && S) {
+        if (S.view === 'jobs') {
+          const heading = document.querySelector('#hd h2');
+          if (heading) heading.textContent = 'Emplois';
+        }
+        routeJobsMenu();
+        wireJobs();
+        wireLineupTouchAndBenchDrag();
+      }
+      return result;
+    };
+  }
+
+  const style = document.createElement('style');
+  style.id = 'fm26-core-fix-style';
+  style.textContent = [
+    '.fm26-core-job{gap:12px;align-items:center;flex-wrap:wrap}',
+    '.fm26-core-job .wr{display:flex;gap:8px;flex-wrap:wrap}',
+    '.fm26-player-row[draggable="true"]{cursor:grab}',
+    '.fm26-player-row[draggable="true"]:active,.fm26-slot:active{cursor:grabbing}',
+    '.fm26-touch-selected{outline:2px solid #a77cf5!important;outline-offset:2px;border-radius:7px}'
+  ].join('');
+  document.head.appendChild(style);
+
+  window.FM26Core = { jobsView, wireLineupTouchAndBenchDrag };
+})();
+
+
+================================================================================
+FICHIER : fm26-fix-pack.js
+================================================================================
+
+/* FM26 — correctifs carrière, recrutement et cadrage */
+(function(){
+'use strict';
+if(window.FM26FixPack)return;
+const $=id=>document.getElementById(id), esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||0)), save=()=>{try{sv()}catch(e){}}, note=m=>typeof toast==='function'?toast(m):alert(m);
+function init(){if(!S)return;S.managerProfile=S.managerProfile||{nationality:'France',age:42,licence:'Licence UEFA Pro',style:'Gestionnaire'};S.managerHistory=Array.isArray(S.managerHistory)?S.managerHistory:[];S.trophies=Array.isArray(S.trophies)?S.trophies:[];S.scoutingAssignments=Array.isArray(S.scoutingAssignments)?S.scoutingAssignments:[];S.jobOffers=Array.isArray(S.jobOffers)?S.jobOffers:[];S.staffSearch=S.staffSearch||'';S.transferSearch=S.transferSearch||'';S.fm26Panel=S.fm26Panel||'confidence';}
+const played=()=>((S.fx||[]).filter(f=>f.played&&(f.home===S.club||f.away===S.club)));
+const result=f=>{let a=String(f.score||'0-0').split('-').map(Number),d=f.home===S.club?a[0]-a[1]:a[1]-a[0];return d>0?'V':d<0?'D':'N'};
+const row=(a,b)=>'<div class="ar"><span>'+a+'</span><b>'+b+'</b></div>';
+const button=(t,a)=>'<button class="chip" data-fix-action="'+a+'">'+t+'</button>';
+const staff=[['Mikel Arteta','Adjoint',18,17,17,16],['Thierry Henry','Attaque',17,15,16,14],['Jens Lehmann','Gardiens',15,17,13,16],['Patrick Vieira','Jeunes',16,16,15,17],['Monchi','Directeur sportif',17,16,18,15],['Luis Campos','Recrutement',18,15,19,16],['Andrea Berta','Directeur sportif',17,17,18,16],['Steve Round','Adjoint',16,17,15,16]];
+function manager(){
+init();let p=S.managerProfile,all=played(),w=all.filter(f=>result(f)==='V').length,d=all.filter(f=>result(f)==='N').length,tab=S.fm26Panel,body='',title='Manager';
+if(tab==='confidence'){title='Confiance';body='<div class="gr g3"><div class="pn"><h3>Direction</h3><div class="big">'+cl(S.board,0,100)+'%</div><div class="bar"><i style="width:'+cl(S.board,0,100)+'%"></i></div></div><div class="pn"><h3>Supporters</h3><div class="big">'+cl(S.fans,0,100)+'%</div></div><div class="pn"><h3>Vestiaire</h3><div class="big">'+cl(S.mor,0,100)+'%</div></div></div><div class="pn" style="margin-top:12px"><h3>Bilan du mandat</h3>'+row('Matchs dirigés',all.length)+row('Victoires / Nuls / Défaites',w+' / '+d+' / '+(all.length-w-d))+row('Taux de victoire',all.length?Math.round(w/all.length*100)+'%':'—')+'</div>';}
+if(tab==='profile'){title='Profil entraîneur';body='<div class="pn"><h3>Identité</h3>'+row('Nom',esc(S.mg||'Entraîneur'))+row('Nationalité',esc(p.nationality))+row('Âge',p.age+' ans')+row('Diplôme',esc(p.licence))+row('Style',esc(p.style))+'<div class="wr"><label>Nationalité<select id="fix-nationality"><option>France</option><option>Angleterre</option><option>Espagne</option><option>Italie</option><option>Allemagne</option><option>Portugal</option></select></label><label>Diplôme<select id="fix-licence"><option>Licence UEFA Pro</option><option>Licence UEFA A</option><option>Licence UEFA B</option><option>Sans diplôme</option></select></label><label>Style<select id="fix-style"><option>Gestionnaire</option><option>Formateur</option><option>Tacticien</option><option>Motivateur</option></select></label></div>'+button('Enregistrer le profil','profile-save')+'</div>';}
+if(tab==='history'){title='Historique entraîneur';body='<div class="pn"><h3>Carrière</h3>'+row('Club actuel',esc(S.club))+row('Saison',S.season)+row('Matchs',all.length)+row('Victoires / Nuls / Défaites',w+' / '+d+' / '+(all.length-w-d))+'<table><thead><tr><th>Date</th><th>Compétition</th><th>Match</th><th>Score</th></tr></thead><tbody>'+all.slice().reverse().map(f=>'<tr><td>'+esc(f.date)+'</td><td>'+esc(f.comp||S.lg)+'</td><td>'+esc(f.home)+' – '+esc(f.away)+'</td><td>'+esc(f.score||'—')+'</td></tr>').join('')+'</tbody></table></div>';}
+if(tab==='trophies'){title='Vitrine des trophées';body='<div class="pn"><h3>Trophées remportés</h3>'+(S.trophies.length?S.trophies.map(t=>'<div class="ar"><b>🏆 '+esc(t.name||t)+'</b><span>'+esc(t.season||S.season)+'</span></div>').join(''):'<p class="mu">Les trophées gagnés seront affichés ici à la fin des compétitions.</p>')+'</div>';}
+if(tab==='options'||tab==='state'){title=tab==='options'?'Options de l’entraîneur':'État de la partie';body='<div class="pn"><h3>'+title+'</h3>'+row('Club',esc(S.club))+row('Championnat',esc(S.lg))+row('Saison',S.season)+row('Date',esc(S.date))+row('Budget','€'+esc(S.bud)+' M')+row('Effectif',(S.sq||[]).length+' joueurs')+row('Matchs joués',all.length)+button('Sauvegarder','save')+button('Exporter la carrière','export')+'</div>';}
+if(tab==='requests'){title='Requêtes à la direction';body='<div class="pn"><h3>Demandes officielles</h3><p class="mu">Choisis une demande à transmettre à la direction.</p><div class="wr">'+['Augmentation du budget','Améliorer les infrastructures','Renforcer le staff','Augmenter le recrutement','Démissionner'].map((x,i)=>'<button class="chip" data-fix-request="'+i+'">'+x+'</button>').join('')+'</div></div>';}
+if(tab==='jobs'){title='Emplois et offres reçues';body='<div class="pn"><h3>Offres reçues</h3>'+(S.jobOffers.length?S.jobOffers.map((o,i)=>'<div class="ar"><b>'+esc(o.club||o.name||'Club')+'</b><span>'+button('Accepter','job-yes-'+i)+button('Refuser','job-no-'+i)+'</span></div>').join(''):'<p class="mu">Aucune offre reçue pour le moment.</p>')+'</div>';}
+if(tab==='scouting'){title='Missions de recrutement';body='<div class="pn"><h3>Nouvelle mission</h3><div class="wr"><label>Poste<select id="fix-scout-pos"><option>Tous</option>'+['GK','DC','DL','DM','MC','AMC','AMR','AML','ST'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>Âge maximum<select id="fix-scout-age"><option>21</option><option>23</option><option>25</option><option>28</option><option>32</option></select></label><label>Priorité<select id="fix-scout-prio"><option>Normale</option><option>Haute</option><option>Urgente</option></select></label></div>'+button('Lancer la mission','scout-add')+'<h3>Missions actives</h3>'+(S.scoutingAssignments.map(x=>row(esc(x.pos)+' · moins de '+x.age+' ans',esc(x.priority))).join('')||'<p class="mu">Aucune mission active.</p>')+'</div>';}
+if(tab==='recommended'){title='Joueurs recommandés';let list=(S.mk||[]).slice().sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,15);body='<div class="pn"><h3>Recommandations du réseau</h3><table><thead><tr><th>Joueur</th><th>Club</th><th>Poste</th><th>Âge</th><th>Niveau</th><th>Prix</th></tr></thead><tbody>'+list.map(x=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.club)+'</td><td>'+esc(x.pos)+'</td><td>'+esc(x.age)+'</td><td>'+esc(x.ovr)+'</td><td>€'+esc(x.price)+' M</td></tr>').join('')+'</tbody></table></div>';}
+if(tab==='staff'){title='Recherche de staff';let q=S.staffSearch.toLowerCase(),list=staff.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(q));body='<div class="pn"><h3>Staff disponible</h3><input id="fix-staff-search" placeholder="Nom ou spécialité…" value="'+esc(S.staffSearch)+'"><div class="gr" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+list.map(x=>'<div class="pn"><b>'+esc(x[0])+'</b><p class="mu">'+esc(x[1])+'</p>'+['Tactique','Technique','Mental','Recrutement'].map((k,i)=>row(k,'<span class="b">'+x[i+2]+'/20</span>')).join('')+button('Ajouter à la shortlist','short-'+esc(x[0]))+'</div>').join('')+'</div></div>';}
+if(tab==='contracts'){title='Contrats des joueurs';body='<div class="pn"><h3>Contrats et salaires</h3><table><thead><tr><th>Joueur</th><th>Poste</th><th>Salaire / semaine</th><th>Fin</th><th>Valeur</th></tr></thead><tbody>'+(S.sq||[]).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.pos)+'</td><td>€'+Number(x.sal||0).toLocaleString('fr-FR')+'</td><td>30/06/'+esc(x.end||S.season)+'</td><td>€'+esc(x.val)+' M</td></tr>').join('')+'</tbody></table></div>';}
+if(tab==='holiday'){title='Vacances';body='<div class="pn"><h3>Partir en vacances</h3><p class="mu">Choisis la durée de ton absence.</p><select id="fix-holiday-days"><option value="7">1 semaine</option><option value="14">2 semaines</option><option value="30">1 mois</option></select>'+button('Partir en vacances','holiday')+'</div>';}
+return '<div class="page-intro"><div><p class="eyebrow">ESPACE ENTRAÎNEUR</p><h1>'+title+'</h1><p>Gestion du poste, de la carrière et des décisions du club.</p></div></div><div class="fm26-manager-tabs">'+[['confidence','Confiance'],['profile','Profil'],['history','Historique'],['trophies','Trophées'],['options','Options'],['state','État partie'],['requests','Requêtes'],['jobs','Emplois'],['scouting','Recrutement'],['recommended','Joueurs recommandés'],['staff','Recherche staff'],['contracts','Contrats'],['holiday','Vacances']].map(x=>'<button class="chip '+(tab===x[0]?'on':'')+'" data-fix-tab="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+body;
+}
+function world(){let countries=['France','Angleterre','Espagne','Italie','Allemagne'];return '<div class="page-intro"><div><p class="eyebrow">MONDE DU FOOTBALL</p><h1>Centre des compétitions</h1><p>Consulte les championnats et clubs disponibles.</p></div></div><div class="wr">'+countries.map(x=>'<button class="chip" data-fix-country="'+x+'">'+x+'</button>').join('')+'<button class="chip" data-fix-world="continental">Continental</button><button class="chip" data-fix-world="international">Intercontinental</button></div><div class="pn" style="margin-top:14px"><h3>'+esc(S.fm26Country||'Choisir une compétition')+'</h3>'+((LG&&LG[({'France':'Ligue 1','Angleterre':'Premier League','Espagne':'La Liga','Italie':'Serie A','Allemagne':'Bundesliga'})[S.fm26Country]])?'<table><thead><tr><th>Club</th><th>Championnat</th></tr></thead><tbody>'+LG[({'France':'Ligue 1','Angleterre':'Premier League','Espagne':'La Liga','Italie':'Serie A','Allemagne':'Bundesliga'})[S.fm26Country]].map(c=>'<tr><td>'+esc(c)+'</td><td>'+esc(S.fm26Country)+'</td></tr>').join('')+'</tbody></table>':(S.fm26Country?'<p class="mu">Calendrier et classement continental seront alimentés par les résultats de la carrière.</p>':'<p class="mu">Sélectionne un pays ou une compétition.</p>'))+'</div>';}
+function transfers(){let q=(S.transferSearch||'').toLowerCase(),list=(S.mk||[]).filter(x=>(x.name+' '+x.club+' '+x.pos).toLowerCase().includes(q));return '<div class="page-intro"><div><p class="eyebrow">CELLULE DE RECRUTEMENT</p><h1>Transferts</h1><p>Recherche parmi les joueurs signalés par ton réseau.</p></div></div><div class="pn"><h3>Budget : €'+esc(S.bud)+' M</h3><input id="fix-transfer-search" placeholder="Rechercher un joueur, un poste ou un club…" value="'+esc(S.transferSearch)+'"><table><thead><tr><th>Joueur</th><th>Club</th><th>Poste</th><th>Âge</th><th>Niveau</th><th>Prix</th><th></th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.club)+'</td><td>'+esc(x.pos)+'</td><td>'+esc(x.age)+'</td><td>'+esc(x.ovr)+'</td><td>€'+esc(x.price)+' M</td><td><button class="chip" data-fix-buy="'+(S.mk||[]).indexOf(x)+'">Négocier</button></td></tr>').join('')+'</tbody></table></div>';}
+V.mgr=manager;
+const prevComp=V.comp;V.comp=()=>S.fm26World?world():(prevComp?prevComp():'');
+const prevFin=V.fin;V.fin=()=>S.fm26Transfers?transfers():(prevFin?prevFin():'');
+// L’affichage de la messagerie est centralisé dans le module d’interface de référence.
+document.addEventListener('click',function(e){
+const item=e.target.closest('[data-pack-view][data-pack-label]');
+if(!item)return;
+const label=item.dataset.packLabel;
+const section=window.FM26ScreenPack&&window.FM26ScreenPack.section;
+const map={'Options de l’entraîneur':'options','Paramètres':'options','Confiance':'confidence','Profil entraîneur':'profile','Historiq. entraîneur':'history','Vitrine des trophées':'trophies','Vacances':'holiday','Prendre sa retraite':'retire','Requête dirig.':'requests','État de la partie':'state','Emplois':'jobs','Emplois et offres reçues':'jobs','Recherche de staff':'staff','Résultats du recrutement':'scout-results','Résultats recrut.':'scout-results','Rech. de joueur':'player-search','Recherche de joueur':'player-search','Joueurs recommandés':'recommended','Missions de recrutement':'scouting','Contrats des joueurs':'contracts','Sélection':'shortlist','Agence d’obs.':'scouting','Transferts':'transfers'};
+if(section==='world'){
+if(label==='Continental'||label==='International'){e.preventDefault();e.stopImmediatePropagation();S.fm26Country=label==='Continental'?'Continental':'Intercontinental';S.fm26World=true;S.view='comp';render();return;}
+const countries={'France':'France','Angleterre':'Angleterre','Espagne':'Espagne','Italie':'Italie','Allemagne':'Allemagne'};
+if(countries[label]){e.preventDefault();e.stopImmediatePropagation();S.fm26Country=label;S.fm26World=true;S.view='comp';render();return;}
+}
+if(map[label]){e.preventDefault();e.stopImmediatePropagation();if(map[label]==='retire'){if(window.FM26CareerActions&&typeof FM26CareerActions.retire==='function')FM26CareerActions.retire();else{S.fm26Panel='options';S.view='mgr';render();}return;}if(map[label]==='transfers'){S.fm26Transfers=true;S.view='fin';}else if(map[label]==='player-search'){S.fm26SearchMode=true;S.fm26SearchQuery=S.fm26SearchQuery||'';S.view='squad';}else if(map[label]==='scout-results'||map[label]==='shortlist'){S.fm26SearchMode=false;S.fm26Panel=map[label];S.view='squad';}else{S.fm26SearchMode=false;S.fm26Panel=map[label];S.view=map[label]==='jobs'?'jobs':'mgr';}save();render();}
+},true);
+document.addEventListener('click',function(e){
+let tab=e.target.closest('[data-fix-tab]');if(tab){e.preventDefault();e.stopImmediatePropagation();init();S.fm26Panel=tab.dataset.fixTab;S.view='mgr';save();render();return;}
+let country=e.target.closest('[data-fix-country]');if(country){e.preventDefault();e.stopImmediatePropagation();init();S.fm26Country=country.dataset.fixCountry;S.fm26World=true;S.view='comp';render();return;}
+let worldBtn=e.target.closest('[data-fix-world]');if(worldBtn){e.preventDefault();e.stopImmediatePropagation();S.fm26Country=worldBtn.dataset.fixWorld==='continental'?'Continental':'Intercontinental';S.fm26World=true;S.view='comp';render();return;}
+let req=e.target.closest('[data-fix-request]');if(req){e.preventDefault();e.stopImmediatePropagation();let i=Number(req.dataset.fixRequest);if(i===4){if(confirm('Confirmer ta démission de '+S.club+' ?')){S.managerHistory.push({club:S.club,season:S.season,reason:'Démission'});S.club='Sans club';S.fm26Panel='jobs';note('Démission enregistrée.');}}else{let accepted=Number(S.board)>=55||Math.random()<.2;if(accepted){if(i===0)S.bud=Number(S.bud||0)+15;if(i===1)S.board=cl(S.board+3,0,100);if(i===2)S.mor=cl(S.mor+3,0,100);note('La direction accepte ta demande.');}else note('La direction refuse pour le moment.');}save();render();return;}
+let action=e.target.closest('[data-fix-action]');if(action){e.preventDefault();e.stopImmediatePropagation();let a=action.dataset.fixAction;if(a==='profile-save'){S.managerProfile.nationality=$('fix-nationality').value;S.managerProfile.licence=$('fix-licence').value;S.managerProfile.style=$('fix-style').value;save();note('Profil enregistré.');render();}else if(a==='save'){save();note('Partie sauvegardée.');}else if(a==='export'){let u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='fm26-carriere.json';l.click();URL.revokeObjectURL(u);}else if(a==='scout-add'){S.scoutingAssignments.push({pos:$('fix-scout-pos').value,age:Number($('fix-scout-age').value),priority:$('fix-scout-prio').value});save();render();}else if(a==='holiday'){let n=Number($('fix-holiday-days').value);for(let i=0;i<n;i++){let d=new Date(S.date);d.setDate(d.getDate()+1);S.date=d.toISOString().slice(0,10);}save();note('Vacances terminées.');render();}else if(a.startsWith('job-')){let bits=a.split('-'),i=Number(bits[2]);if(bits[1]==='yes'&&S.jobOffers[i])S.club=S.jobOffers[i].club||S.club;S.jobOffers.splice(i,1);save();render();}else if(a.startsWith('short-')){S.staffShortlist=S.staffShortlist||[];S.staffShortlist.push(a.slice(6));save();note('Ajouté à la shortlist.');}return;}
+let buy=e.target.closest('[data-fix-buy]');if(buy){e.preventDefault();e.stopImmediatePropagation();if(window.XF)XF.buy(Number(buy.dataset.fixBuy));return;}
+},true);
+document.addEventListener('input',function(e){if(e.target.id==='fix-staff-search'){S.staffSearch=e.target.value;let y=e.target.selectionStart;render();let x=$('fix-staff-search');if(x){x.focus();x.setSelectionRange(y,y);}}if(e.target.id==='fix-transfer-search'){S.transferSearch=e.target.value;let q=S.transferSearch.toLowerCase(),rows=(S.mk||[]).filter(x=>(x.name+' '+x.club+' '+x.pos).toLowerCase().includes(q));let tb=e.target.parentElement.querySelector('tbody');if(tb)tb.innerHTML=rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.club)+'</td><td>'+esc(x.pos)+'</td><td>'+esc(x.age)+'</td><td>'+esc(x.ovr)+'</td><td>€'+esc(x.price)+' M</td><td><button class="chip" data-fix-buy="'+(S.mk||[]).indexOf(x)+'">Négocier</button></td></tr>').join('');}},true);
+const style=document.createElement('style');style.textContent='body.fm26-screenpack-active #app:not(.hid){position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100dvh!important;min-height:0!important;display:grid!important;grid-template-columns:70px clamp(220px,19vw,300px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;transform:none!important;overflow:hidden!important}#side{height:100%!important;min-height:0!important;overflow:auto!important}#main{width:auto!important;min-width:0!important;height:100%!important;overflow:hidden!important}#hd{width:auto!important;min-width:0!important;flex:0 0 66px!important;height:66px!important;display:flex!important;padding:0 14px!important}#vw{width:auto!important;min-width:0!important;flex:1 1 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:auto!important;padding:18px!important}#fm26-manager-sidebar{width:clamp(220px,19vw,300px)!important;min-width:220px!important;max-width:300px!important;height:100%!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}#fm26-manager-sidebar .fm26-manager-links{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding-bottom:12px!important}#fm26-manager-sidebar .fm26-career-shortcuts{display:none!important}.fm26-manager-link{min-height:43px!important;white-space:normal!important;line-height:1.25!important}.fm26-manager-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}@media(max-width:800px){#app:not(.hid){grid-template-columns:54px minmax(0,1fr)!important}#fm26-manager-sidebar{width:205px!important;min-width:205px!important}}';
+document.head.appendChild(style);
+init();
+const prevRender=render;render=function(){init();let out=prevRender.apply(this,arguments);try{let h=$('#hd h2');if(h&&S.view==='mgr')h.textContent=({'confidence':'Confiance','profile':'Profil entraîneur','history':'Historique entraîneur','trophies':'Vitrine des trophées','options':'Options entraîneur','state':'État de la partie','requests':'Requêtes','jobs':'Emplois et offres','scouting':'Missions de recrutement','recommended':'Joueurs recommandés','staff':'Recherche de staff','contracts':'Contrats joueurs','holiday':'Vacances'})[S.fm26Panel]||'Manager';if(S.view==='comp'&&S.fm26World){$('#vw').innerHTML=world();if(h)h.textContent='Centre des compétitions';}if(S.view==='fin'&&S.fm26Transfers){$('#vw').innerHTML=transfers();if(h)h.textContent='Transferts';}}catch(e){console.warn('[FM26 FixPack]',e)}return out;};
+window.FM26FixPack={open:function(k){S.fm26Panel=k;S.view='mgr';render();}};
+if(S&&!$('app')?.classList.contains('hid'))try{render()}catch(e){}
+})();
+
+
+================================================================================
+FICHIER : fm26-international.js
+================================================================================
+
+/* FM26 — International management module: original national-team career and tournament layer. */
+(()=>{
+'use strict';
+const NATIONS=[
+ {name:'France',iso:'FRA',level:88},{name:'Angleterre',iso:'ENG',level:87},
+ {name:'Espagne',iso:'ESP',level:87},{name:'Allemagne',iso:'GER',level:85},
+ {name:'Italie',iso:'ITA',level:84},{name:'Portugal',iso:'POR',level:85},
+ {name:'Pays-Bas',iso:'NED',level:84},{name:'Belgique',iso:'BEL',level:82},
+ {name:'Croatie',iso:'CRO',level:81},{name:'Brésil',iso:'BRA',level:89},
+ {name:'Argentine',iso:'ARG',level:88},{name:'Uruguay',iso:'URU',level:81},
+ {name:'États-Unis',iso:'USA',level:77},{name:'Mexique',iso:'MEX',level:77},
+ {name:'Japon',iso:'JPN',level:78},{name:'Maroc',iso:'MAR',level:80}
+];
+const POS=['GK','GK','GK','DR','DC','DC','DC','DL','DM','DM','MC','MC','MC','AMC','AMR','AML','ST','ST','DR','DC','DL','MC','ST'];
+const GROUPS=[
+ {name:'A',teams:['France','Uruguay','Japon','États-Unis']},
+ {name:'B',teams:['Angleterre','Croatie','Mexique','Maroc']},
+ {name:'C',teams:['Espagne','Belgique','Pays-Bas','Argentine']},
+ {name:'D',teams:['Allemagne','Portugal','Brésil','Italie']}
+];
+const safe=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const info=n=>NATIONS.find(x=>x.name===n)||NATIONS[0];
+const avg=xs=>xs.length?xs.reduce((a,p)=>a+(Number(p.ovr)||60),0)/xs.length:60;
+function ensure(){
+ if(!S)return;
+ S.international=S.international||{nation:'France',style:'Équilibré',rosters:{},history:[],tournament:null};
+ const x=S.international;
+ if(!NATIONS.some(n=>n.name===x.nation))x.nation='France';
+ x.style=x.style||'Équilibré';x.rosters=x.rosters||{};x.history=Array.isArray(x.history)?x.history:[];
+ if(!x.tournament||!Array.isArray(x.tournament.fixtures))x.tournament=createTournament();
+}
+function roster(nation){
+ ensure();
+ const x=S.international;
+ if(x.rosters[nation]?.length===23)return x.rosters[nation];
+ const meta=info(nation),iso=meta.iso;
+ const known=(S.sq||[]).filter(p=>p.nat===iso).slice().sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,23)
+  .map((p,i)=>({...p,a:{...(p.a||{})},iid:nation+'-club-'+p.id,club:S.club,calledFromClub:true}));
+ const result=known.slice();
+ let idx=0;
+ while(result.length<23){
+  const p=mkP(POS[result.length]||POS[idx%POS.length],meta.level,700000+NATIONS.findIndex(n=>n.name===nation)*100+idx);
+  p.iid=nation+'-generated-'+idx;p.nat=iso;p.club='Sélection '+nation;
+  p.age=cl(p.age||25,17,35);p.ovr=cl(p.ovr||meta.level,48,96);p.pot=cl(p.pot||p.ovr,p.ovr,98);
+  p.val=Math.round(p.ovr*p.ovr/60);p.morale=72;p.calledFromClub=false;
+  result.push(p);idx++;
+ }
+ // Fill any positions missing from the naturally selected club players with generated profiles.
+ result.sort((a,b)=>(b.ovr||0)-(a.ovr||0));
+ x.rosters[nation]=result.slice(0,23);
+ return x.rosters[nation];
+}
+function teamRating(nation){
+ const x=roster(nation).slice().sort((a,b)=>(b.ovr||0)-(a.ovr||0)).slice(0,11);
+ let rating=avg(x);
+ const current=S.international;
+ if(nation===current.nation){
+  const style={Équilibré:0,Possession:1.2,Pressing:1.5,Contre:1.1,Prudent:-.2};
+  rating+=style[current.style]||0;
+ }
+ return rating;
+}
+function poisson(l){
+ const L=Math.exp(-Math.max(.05,l));let k=0,p=1;
+ do{k++;p*=Math.random()}while(p>L&&k<8);
+ return k-1;
+}
+function score(f,t){
+ const a=teamRating(f.home),b=teamRating(f.away);
+ const same=(f.home===S.international.nation||f.away===S.international.nation);
+ const styleBoost=same?({Équilibré:0,Possession:.07,Pressing:.1,Contre:.08,Prudent:-.04}[S.international.style]||0):0;
+ const hg=cl(1.28+(a-b)*.045+styleBoost,.25,2.8);
+ const ag=cl(1.16+(b-a)*.045,.2,2.7);
+ f.h=poisson(hg);f.a=poisson(ag);f.played=true;
+ if(f.phase!=='group'&&f.h===f.a){
+  f.pen=[rnd(3,6),rnd(3,6)];
+  if(f.pen[0]===f.pen[1])f.pen[0]++;
+  f.winner=f.pen[0]>f.pen[1]?f.home:f.away;
+ }else f.winner=f.h>f.a?f.home:f.away;
+ return f;
+}
+function createTournament(){
+ const fixtures=[];let id=1;
+ const rounds=[[[0,3],[1,2]],[[0,2],[3,1]],[[0,1],[2,3]]];
+ GROUPS.forEach(g=>rounds.forEach((round,ri)=>round.forEach(pair=>{
+  fixtures.push({id:id++,phase:'group',round:ri+1,group:g.name,home:g.teams[pair[0]],away:g.teams[pair[1]],played:false});
+ })));
+ return {season:S?.season||1,year:new Date(S?.date||'2026-08-01').getFullYear(),phase:'group',round:1,groups:GROUPS.map(g=>({name:g.name,teams:g.teams.slice()})),fixtures,history:[],champion:null};
+}
+function standings(group){
+ const t=S.international.tournament;
+ const teams=(t.groups.find(g=>g.name===group)?.teams)||[];
+ const rows=teams.map(n=>({name:n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}));
+ t.fixtures.filter(f=>f.phase==='group'&&f.group===group&&f.played).forEach(f=>{
+  const h=rows.find(x=>x.name===f.home),a=rows.find(x=>x.name===f.away);if(!h||!a)return;
+  h.p++;a.p++;h.gf+=f.h;h.ga+=f.a;a.gf+=f.a;a.ga+=f.h;
+  if(f.h>f.a){h.w++;a.l++;h.pts+=3}else if(f.h<f.a){a.w++;h.l++;a.pts+=3}else{h.d++;a.d++;h.pts++;a.pts++}
+ });
+ return rows.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name));
+}
+function stageName(t){
+ if(t.phase==='group')return 'Phase de groupes · journée '+t.round+'/3';
+ if(t.phase==='quarter')return 'Quarts de finale';
+ if(t.phase==='semi')return 'Demi-finales';
+ if(t.phase==='final')return 'Finale';
+ return 'Tournoi terminé';
+}
+function currentFixtures(t){
+ return t.fixtures.filter(f=>!f.played&&f.phase===t.phase&&(t.phase==='group'?f.round===t.round:true));
+}
+function startKnockout(t,phase,teams){
+ t.phase=phase;t.round=1;
+ const ids=Math.max(0,...t.fixtures.map(f=>f.id||0))+1;
+ const pairs=[];
+ if(phase==='quarter')pairs.push([teams[0],teams[1]],[teams[2],teams[3]],[teams[4],teams[5]],[teams[6],teams[7]]);
+ else if(phase==='semi')pairs.push([teams[0],teams[1]],[teams[2],teams[3]]);
+ else pairs.push([teams[0],teams[1]]);
+ pairs.forEach((p,i)=>t.fixtures.push({id:ids+i,phase,round:1,home:p[0],away:p[1],played:false}));
+}
+function advance(){
+ const x=S.international,t=x.tournament,fixtures=currentFixtures(t);
+ if(!fixtures.length)return alert('Aucune rencontre à simuler pour cette étape.');
+ fixtures.forEach(f=>score(f,t));
+ t.history.push({phase:t.phase,round:t.round,matches:fixtures.map(f=>({home:f.home,away:f.away,h:f.h,a:f.a,pen:f.pen||null,winner:f.winner}))});
+ if(t.phase==='group'){
+  if(t.round<3)t.round++;
+  else{
+   const q=['A','B','C','D'].map(g=>standings(g));
+   const qualifiers=[q[0][0].name,q[1][1].name,q[1][0].name,q[0][1].name,q[2][0].name,q[3][1].name,q[3][0].name,q[2][1].name];
+   startKnockout(t,'quarter',qualifiers);
+  }
+ }else if(t.phase==='quarter'){
+  const w=fixtures.map(f=>f.winner);startKnockout(t,'semi',w);
+ }else if(t.phase==='semi'){
+  const w=fixtures.map(f=>f.winner);startKnockout(t,'final',w);
+ }else if(t.phase==='final'){
+  t.champion=fixtures[0].winner;t.phase='done';
+  x.history.push({year:t.year,season:t.season,nation:x.nation,champion:t.champion});
+  mail('Sélection nationale','Champion international : '+t.champion,t.champion+' remporte le tournoi international de la saison '+t.season+'.');
+ }
+ sv();render();
+}
+V.international=function(){
+ ensure();
+ const x=S.international,t=x.tournament,meta=info(x.nation),players=roster(x.nation);
+ const next=currentFixtures(t),grp=t.groups.find(g=>g.teams.includes(x.nation));
+ const table=grp?standings(grp.name):[];
+ const stageResults=t.history.slice(-1)[0]?.matches||[];
+ const scoreText=f=>f.h+' – '+f.a+(f.pen?' (TAB '+f.pen[0]+'–'+f.pen[1]+')':'');
+ const resultRows=stageResults.map(f=>'<div class="ar"><span>'+safe(f.home)+' · '+safe(f.away)+'</span><b>'+scoreText(f)+'</b></div>').join('');
+ const nextRows=next.map(f=>'<div class="ar"><span>'+safe(f.home)+' – '+safe(f.away)+'</span><b>'+safe(f.phase==='group'?'Poules':stageName(t))+'</b></div>').join('');
+ const tableRows=table.map((r,i)=>'<tr class="'+(r.name===x.nation?'me':'')+'"><td>'+(i+1)+'</td><td>'+safe(r.name)+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td><b>'+r.pts+'</b></td></tr>').join('');
+ const rosterRows=players.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+safe(p.name)+'</b>'+(p.calledFromClub?'<br><small class="mu">Joueur du '+safe(S.club)+'</small>':'')+'</td><td>'+safe(p.pos)+'</td><td>'+p.age+'</td><td><span class="b '+(p.ovr>=82?'h':p.ovr>=72?'m':'l')+'">'+p.ovr+'</span></td></tr>').join('');
+ return '<div class="page-intro"><div><p class="eyebrow">SÉLECTIONS NATIONALES</p><h1>Le football international</h1><p>Prends les commandes d’une sélection et mène-la jusqu’au titre.</p></div><div class="season-pill">Saison '+t.season+' · '+t.year+'</div></div>'+
+ '<div class="gr" style="grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)">'+
+ '<div class="pn hero"><h3>Choisir la sélection</h3><label>Équipe nationale</label><select id="intlNation" onchange="FM26I.selectNation(this.value)">'+NATIONS.map(n=>'<option '+(n.name===x.nation?'selected':'')+'>'+safe(n.name)+'</option>').join('')+'</select>'+
+ '<div class="mh" style="justify-content:flex-start"><div class="big" style="font-size:31px">'+safe(x.nation)+'</div><span class="b h">FIFA · '+meta.iso+'</span></div>'+
+ '<p class="mu">Niveau estimé de l’effectif : '+Math.round(teamRating(x.nation))+'/100 · '+players.length+' joueurs dans le groupe.</p><label>Plan de jeu</label><select onchange="FM26I.setStyle(this.value)">'+['Équilibré','Possession','Pressing','Contre','Prudent'].map(v=>'<option '+(x.style===v?'selected':'')+'>'+v+'</option>').join('')+'</select>'+
+ '<p class="mu">Le plan choisi modifie légèrement la force offensive simulée de la sélection pour le tournoi.</p>'+
+ '<div class="wr"><button class="btn" onclick="FM26I.playRound()" '+(t.phase==='done'?'disabled':'')+'>Simuler '+(t.phase==='group'?'la journée':t.phase==='final'?'la finale':t.phase==='done'?'':'le prochain tour')+'</button><button class="chip" onclick="FM26I.newTournament()">Nouveau tournoi</button></div></div>'+
+ '<div class="pn"><h3>Tournoi international</h3><div class="big" style="font-size:23px">'+safe(stageName(t))+'</div><p class="mu">'+(t.champion?'Champion : '+safe(t.champion):'16 sélections · 4 groupes · phases finales')+'</p><h3 style="margin-top:16px">Prochaines rencontres</h3>'+(nextRows||'<p class="mu">Le tournoi est terminé. Tu peux lancer une nouvelle édition.</p>')+'<div class="dash-divider"></div><h3>Derniers résultats</h3>'+(resultRows||'<p class="mu">Aucun match international joué.</p>')+'</div></div>'+
+ (grp?'<div class="pn" style="margin-top:12px"><h3>Groupe '+grp.name+'</h3><table><tr><th>#</th><th>Sélection</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BP:BC</th><th>Pts</th></tr>'+tableRows+'</table></div>':'')+
+ '<div class="pn" style="margin-top:12px"><div class="section-title"><div><h1>Effectif national</h1><p>Joueurs professionnels présents ou profils générés pour cette simulation.</p></div><span class="season-pill">'+players.filter(p=>p.calledFromClub).length+' joueurs issus de ton club</span></div><div style="overflow:auto"><table><tr><th>#</th><th>Joueur</th><th>Poste</th><th>Âge</th><th>Note</th></tr>'+rosterRows+'</table></div></div>'+
+ '<div class="pn" style="margin-top:12px"><h3>Historique international</h3>'+(x.history.slice(-6).reverse().map(h=>'<div class="ar"><span>'+safe(h.nation)+' · édition '+h.year+'</span><b>'+safe(h.champion)+'</b></div>').join('')||'<p class="mu">Les titres remportés seront enregistrés ici.</p>')+'</div>';
+};
+window.FM26I={
+ selectNation(n){if(!NATIONS.some(x=>x.name===n))return;ensure();S.international.nation=n;roster(n);sv();render()},
+ setStyle(v){if(!['Équilibré','Possession','Pressing','Contre','Prudent'].includes(v))return;ensure();S.international.style=v;sv();render()},
+ playRound(){ensure();advance()},
+ newTournament(){ensure();if(!confirm('Lancer une nouvelle édition du tournoi international ? Les anciens titres seront conservés.'))return;S.international.tournament=createTournament();sv();render()}
+};
+if(!NAV.some(n=>n[0]==='international'))NAV.push(['international','Sélections','⚽']);
+const baseRender=render;
+render=function(){baseRender();if(S&&S.view==='international'){const h=document.querySelector('#hd h2');if(h)h.textContent='Sélections nationales';}};
+const baseStart=startCareer;
+startCareer=function(){baseStart();if(S){ensure();sv();render()}};
+if(S){ensure();sv();render()}
+})();
+
+
+================================================================================
+FICHIER : fm26-jobs.js
+================================================================================
+
+/* FM26 — page Emplois : situation du club et offres reçues.
+   Les risques sont calculés uniquement à partir du classement disponible
+   dans la carrière active ; aucune donnée d'autres ligues n'est inventée. */
+(function () {
+  'use strict';
+  if (window.FM26Jobs) return;
+  if (typeof V === 'undefined') return;
+
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[character]));
+
+  const LEAGUE_TIER = {
+    'Premier League':1,'La Liga':1,'Serie A':1,'Bundesliga':1,'Ligue 1':1,
+    'Eredivisie':1,'Primeira Liga':1,'Süper Lig':1,
+    'Championship':2,'Serie B':2,'2. Bundesliga':2,'Segunda División':2,
+    'Ligue 2':2,'Eerste Divisie':2,'Liga Portugal 2':2,
+    'League One':3,'Ligue 3':3,'3. Liga':3,
+    'Serie C – Girone A':3,'Serie C – Girone B':3,'Serie C – Girone C':3,
+    'Primera Federación – Groupe 1':3,'Primera Federación – Groupe 2':3
+  };
+
+  function clubsOf(league) {
+    return typeof LG === 'object' && LG && Array.isArray(LG[league]) ? LG[league] : [];
+  }
+
+  function currentTable() {
+    if (typeof S === 'undefined' || !S || !S.tb) return [];
+    return Object.entries(S.tb).map(([club, values]) => ({
+      club,
+      pts: Number(values.pts) || 0,
+      gd: (Number(values.gf) || 0) - (Number(values.ga) || 0),
+      gf: Number(values.gf) || 0
+    })).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+  }
+
+  function riskFor(club, league) {
+    if (typeof S === 'undefined' || !S || league !== S.lg) return 'Données indisponibles';
+    const table = currentTable();
+    const position = table.findIndex(row => row.club === club) + 1;
+    const total = table.length || clubsOf(league).length || 20;
+    if (!position) return 'Inconnu';
+    if (position > total - 3) return 'Menacé';
+    if (position > total - 6) return 'Sous pression';
+    return 'Stable';
+  }
+
+  function financeLabel(club) {
+    if (typeof S !== 'undefined' && S && S.club === club) {
+      const budget = Number(S.bud);
+      if (!Number.isFinite(budget)) return 'Non renseignées';
+      if (budget > 80) return 'Solides';
+      if (budget > 25) return 'Correctes';
+      return 'Tendues';
+    }
+    return 'Non renseignées';
+  }
+
+  function tierLabel(league) {
+    const tier = LEAGUE_TIER[league];
+    return tier ? 'Niveau ' + tier : 'Niveau non classé';
+  }
+
+  function openJobs() {
+    const hasCareer = typeof S !== 'undefined' && S;
+    if (!hasCareer) {
+      return '<div class="fm26-jobs-page"><div class="fm26-jobs-empty">Lance une carrière pour consulter les postes et les propositions.</div></div>';
+    }
+
+    const offers = Array.isArray(S.jobOffers) ? S.jobOffers : [];
+    const risk = riskFor(S.club, S.lg);
+    const threatened = risk === 'Menacé' || risk === 'Sous pression';
+
+    const threatRows = threatened
+      ? '<tr><td><b>' + esc(S.club) + '</b><small class="mu">Ton club actuel</small></td>' +
+        '<td>' + esc(S.lg) + '<small class="mu">' + esc(tierLabel(S.lg)) + '</small></td>' +
+        '<td><span class="fm26-job-risk ' + (risk === 'Menacé' ? 'danger' : 'warning') + '">' + esc(risk) + '</span></td>' +
+        '<td>' + esc(financeLabel(S.club)) + '</td></tr>'
+      : '<tr><td colspan="4" class="mu">' +
+        (risk === 'Stable'
+          ? 'Ton poste est actuellement stable selon le classement disponible.'
+          : 'La situation de ton poste ne peut pas être évaluée avec les données actuelles.') +
+        '</td></tr>';
+
+    const offerRows = offers.length
+      ? offers.map((offer, index) =>
+          '<tr><td><b>' + esc(offer.club || 'Club') + '</b></td>' +
+          '<td>' + esc(offer.league || '—') + '<small class="mu">' + esc(tierLabel(offer.league)) + '</small></td>' +
+          '<td>' + esc(offer.ambition || 'Non précisée') + '</td>' +
+          '<td>' + esc(financeLabel(offer.club)) + '</td>' +
+          '<td class="fm26-job-actions">' +
+            '<button class="chip" type="button" data-job-accept="' + index + '">Accepter</button>' +
+            '<button class="chip" type="button" data-job-refuse="' + index + '">Refuser</button>' +
+          '</td></tr>'
+        ).join('')
+      : '<tr><td colspan="5" class="mu">Aucun poste ne t’a encore été proposé. Les offres peuvent arriver après une saison réussie.</td></tr>';
+
+    return '<div class="fm26-jobs-page">' +
+      '<div class="fm26-jobs-intro"><div><p class="fm26-jobs-kicker">CARRIÈRE · MARCHÉ DES ENTRAÎNEURS</p>' +
+      '<h1>Emplois</h1><p>Consulte la situation de ton poste et les propositions reçues.</p></div>' +
+      '<div class="fm26-jobs-current"><small>CLUB ACTUEL</small><b>' + esc(S.club) + '</b><span>' + esc(S.lg) + '</span></div></div>' +
+      '<div class="fm26-jobs-grid">' +
+        '<section class="pn"><div class="fm26-jobs-section-head"><h3>Situation de ton poste</h3><span>' + esc(risk) + '</span></div>' +
+          '<div class="fm26-jobs-table-wrap"><table><thead><tr><th>Club</th><th>Ligue</th><th>Risque</th><th>Finances</th></tr></thead><tbody>' + threatRows + '</tbody></table></div>' +
+          '<p class="fm26-jobs-note">Le risque est calculé à partir du classement de ton championnat actuel. Les autres championnats ne sont pas encore simulés individuellement.</p>' +
+        '</section>' +
+        '<section class="pn"><div class="fm26-jobs-section-head"><h3>Postes proposés</h3><span>' + offers.length + ' offre(s)</span></div>' +
+          '<div class="fm26-jobs-table-wrap"><table><thead><tr><th>Club</th><th>Ligue</th><th>Ambition</th><th>Finances</th><th>Décision</th></tr></thead><tbody>' + offerRows + '</tbody></table></div>' +
+        '</section>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function wire() {
+    const view = document.getElementById('vw');
+    if (!view || typeof S === 'undefined' || !S || S.view !== 'jobs') return;
+
+    view.querySelectorAll('[data-job-accept]').forEach(button => {
+      if (button.dataset.fm26JobsWired) return;
+      button.dataset.fm26JobsWired = '1';
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.jobAccept);
+        if (window.FM26A && typeof window.FM26A.job === 'function') {
+          window.FM26A.job(index);
+        }
+      });
+    });
+
+    view.querySelectorAll('[data-job-refuse]').forEach(button => {
+      if (button.dataset.fm26JobsWired) return;
+      button.dataset.fm26JobsWired = '1';
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.jobRefuse);
+        if (!Array.isArray(S.jobOffers) || !S.jobOffers[index]) return;
+        S.jobOffers.splice(index, 1);
+        try { if (typeof sv === 'function') sv(); } catch (error) {}
+        render();
+      });
+    });
+  }
+
+  V.jobs = openJobs;
+
+  if (typeof render === 'function') {
+    const previousRender = render;
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      if (typeof S !== 'undefined' && S && S.view === 'jobs') {
+        const heading = document.querySelector('#hd h2');
+        if (heading) heading.textContent = 'Emplois';
+        const view = document.getElementById('vw');
+        if (view) view.innerHTML = openJobs();
+        wire();
+      }
+      return result;
+    };
+  }
+
+  const style = document.createElement('style');
+  style.id = 'fm26-jobs-style';
+  style.textContent = [
+    '.fm26-jobs-page{height:100%;min-height:0;overflow:auto;box-sizing:border-box;padding:24px 28px 30px;color:#f3f4f8}',
+    '.fm26-jobs-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:22px}',
+    '.fm26-jobs-kicker{margin:0 0 6px;color:#b59cff;font-size:11px;font-weight:850;letter-spacing:.16em}',
+    '.fm26-jobs-intro h1{margin:0;font-size:30px;letter-spacing:-.04em}',
+    '.fm26-jobs-intro p:not(.fm26-jobs-kicker){margin:6px 0 0;color:#aeb5c5;font-size:14px}',
+    '.fm26-jobs-current{display:grid;gap:4px;min-width:220px;padding:12px 16px;background:#242a38;border:1px solid #394255;border-radius:9px}',
+    '.fm26-jobs-current small{color:#9ca8bd;font-size:10px;letter-spacing:.12em}',
+    '.fm26-jobs-current b{font-size:16px}.fm26-jobs-current span{color:#b5a4ee;font-size:12px}',
+    '.fm26-jobs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}',
+    '.fm26-jobs-grid>.pn{min-width:0;padding:16px}',
+    '.fm26-jobs-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}',
+    '.fm26-jobs-section-head h3{margin:0}.fm26-jobs-section-head>span{color:#c5b5ff;font-size:12px;font-weight:700}',
+    '.fm26-job-risk{display:inline-block;padding:4px 8px;border-radius:5px;font-size:11px;font-weight:800}',
+    '.fm26-job-risk.warning{background:#5b481c;color:#f7d98a}.fm26-job-risk.danger{background:#642d3a;color:#ffc4cf}',
+    '.fm26-jobs-table-wrap{width:100%;overflow-x:auto}',
+    '.fm26-jobs-table-wrap table{min-width:520px;font-size:12px}',
+    '.fm26-jobs-table-wrap th{white-space:nowrap}.fm26-jobs-table-wrap td{vertical-align:middle}',
+    '.fm26-jobs-table-wrap td small{display:block;margin-top:3px}',
+    '.fm26-job-actions{white-space:nowrap}.fm26-job-actions .chip{display:inline-flex;margin:2px;padding:6px 9px}',
+    '.fm26-jobs-note{margin:12px 0 0;color:#8e99ad;font-size:11px;line-height:1.5}',
+    '.fm26-jobs-empty{padding:32px;background:#1b2230;border:1px solid #343b4c;border-radius:10px;color:#aeb5c5}',
+    '@media(max-width:1050px){.fm26-jobs-grid{grid-template-columns:1fr}.fm26-jobs-intro{align-items:flex-start;flex-direction:column}.fm26-jobs-current{width:100%;box-sizing:border-box}}',
+    '@media(max-width:620px){.fm26-jobs-page{padding:14px}.fm26-jobs-intro h1{font-size:24px}.fm26-jobs-grid>.pn{padding:12px}}'
+  ].join('');
+  document.head.appendChild(style);
+
+  window.FM26Jobs = { openJobs, riskFor, financeLabel, tierLabel };
+})();
+
+
+================================================================================
+FICHIER : fm26-match2d.js
+================================================================================
+
+/* FM26 — amélioration du rendu 2D du match.
+   S'appuie sur le terrain, le HUD et le moteur déjà présents dans index.html.
+   Ne remplace pas leurs éléments : le score, l'horloge, les statistiques,
+   les commentaires, les événements et les actions restent ceux du jeu. */
+(function () {
+  'use strict';
+  if (window.FM26Match2D) return;
+  if (typeof draw !== 'function') return;
+
+  const clamp = (value, min, max) =>
+    Math.max(min, Math.min(max, Number(value) || 0));
+
+  const css = document.createElement('style');
+  css.id = 'fm26-match2d-style';
+  css.textContent = [
+    '.arena #pt.pitch{position:relative;overflow:hidden;aspect-ratio:2/1}',
+    '.arena #pt.pitch:before{inset:3%;border:1px solid #e8f4e4dd}',
+    '.arena #pt.pitch.hz:after{left:50%;right:auto;top:3%;bottom:3%;border:0;border-left:1px solid #e8f4e4dd}',
+    '.arena #pt .bx{top:24%;bottom:24%;width:13%;border-color:#e8f4e4dd}',
+    '.arena #pt .bx.l{left:3%;border-left:0}',
+    '.arena #pt .bx.r{right:3%;border-right:0}',
+    '.arena #pt .cc{width:14%;border-color:#e8f4e4dd}',
+    '.arena #pt .dt.hm{background:#2f75bd;color:#fff;border:2px solid #f7fbff;box-shadow:0 2px 6px #0009}',
+    '.arena #pt .dt.aw{background:#e1b43e;color:#18130a;border:2px solid #fff6dc;box-shadow:0 2px 6px #0009}',
+    '.arena #pt .dt.ref{background:#25252b;color:#fff;border:2px solid #e7e7e7}',
+    '.arena #pt .dt.ass{background:#24242a;color:#fff;border:2px solid #f0d36b}',
+    '.arena #pt .ball{width:19px;height:19px;background:transparent url(\'./fm26-ball.svg\') center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 2px 3px #000b);z-index:5;animation:fm26-ball-spin .42s linear infinite}',
+    '@keyframes fm26-ball-spin{to{filter:brightness(1.06);transform:translate(-50%,-50%) rotate(360deg)}}',
+    '@media(max-width:700px){.arena #pt .dt{width:19px;height:19px;font-size:9px}.arena #pt .ball{width:9px;height:9px}}'
+  ].join('');
+  document.head.appendChild(css);
+
+  function formationPositions(home) {
+    const formation = (typeof FM === 'object' && S && S.tc && FM[S.tc.f]) || FM['4-3-3'];
+    // Même conversion que V.match : le terrain tactique vertical est pivoté
+    // en terrain horizontal, chaque équipe occupant sa propre moitié.
+    return formation.map(position => {
+      const depth = 4 + (100 - Number(position[1])) * 0.42;
+      return {
+        x: clamp(home ? depth : 100 - depth, 4, 96),
+        y: clamp(position[0], 5, 95)
+      };
+    });
+  }
+
+  function dotPositions(home) {
+    const base = formationPositions(home);
+    const ballX = clamp(M && M.bx, 0, 100);
+    const ballY = clamp(M && M.by, 0, 100);
+    return base.map((position, index) => {
+      const clock = typeof performance !== 'undefined' ? performance.now() / 1000 : Date.now() / 1000;
+      const phase = Math.sin((M.min || 0) * 0.25 + clock * 2.1 + index * 1.7) * 2.15;
+      const lateral = Math.cos(clock * 1.35 + index * 1.1) * 1.05;
+      const pullX = clamp((ballX - position.x) * 0.075, -5.5, 5.5);
+      const pullY = clamp((ballY - position.y) * 0.065, -4.5, 4.5);
+      return {
+        x: clamp(position.x + pullX * 1.12 + phase * 0.26 + lateral, 3, 97),
+        y: clamp(position.y + pullY * 1.08 + phase + lateral * 0.55, 5, 95),
+        index
+      };
+    });
+  }
+
+  function renderTeamDots(pitch, home) {
+    const selector = home ? '.dt.hm' : '.dt.aw';
+    const elements = pitch.querySelectorAll(selector);
+    const positions = dotPositions(home);
+    elements.forEach((element, index) => {
+      const position = positions[index];
+      if (!position) return;
+      element.textContent = String(index + 1);
+      element.dataset.m2dId = (home ? 'home-' : 'away-') + index;
+      element.style.left = position.x + '%';
+      element.style.top = position.y + '%';
+      element.style.right = 'auto';
+      element.style.transition = 'left 160ms linear, top 160ms linear';
+      element.style.zIndex = '3';
+    });
+  }
+
+  function drawMatch2D() {
+    const pitch = document.getElementById('pt');
+    if (!pitch || typeof M === 'undefined' || !M || !M.f) return;
+    renderTeamDots(pitch, true);
+    renderTeamDots(pitch, false);
+
+    // On conserve le ballon original (#bl) : il reste raccordé au HUD et au moteur.
+    const ball = document.getElementById('bl');
+    if (ball) {
+      ball.style.left = clamp(M.bx, 2, 98) + '%';
+      ball.style.top = clamp(M.by, 2, 98) + '%';
+    }
+  }
+
+  // Le rendu d'origine est toujours exécuté en premier : il actualise
+  // l'horloge, le score, les commentaires, les statistiques et les événements.
+  const originalDraw = draw;
+  draw = function () {
+    try {
+      originalDraw.apply(this, arguments);
+    } catch (error) {
+      console.warn('[FM26] Le rendu de base du match a rencontré une erreur.', error);
+    }
+    try {
+      drawMatch2D();
+    } catch (error) {
+      // Le terrain d'origine reste intact : une erreur graphique n'arrête pas le match.
+      console.warn('[FM26] Le complément de rendu 2D a été ignoré.', error);
+    }
+  };
+
+  window.FM26Match2D = { drawMatch2D, dotPositions, formationPositions };
+  if (typeof requestAnimationFrame === 'function' && !window.FM26Match2DAnimation) {
+    const animate = function () {
+      if (typeof S !== 'undefined' && S && S.view === 'match' && typeof M !== 'undefined' && M && !M.done) {
+        try { drawMatch2D(); } catch (_) {}
+      }
+      window.FM26Match2DAnimation = requestAnimationFrame(animate);
+    };
+    window.FM26Match2DAnimation = requestAnimationFrame(animate);
+  }
+})();
+
+
+================================================================================
+FICHIER : fm26-nav-fix.js
+================================================================================
+
+/* FM26 — navigation cohérente, titres et accès Emplois.
+   Préserve la barre latérale graphique de fm26-reference-ui.js. */
+(function () {
+  'use strict';
+  if (window.FM26Nav) return;
+
+  const TITLES = {
+    home:'Accueil', inbox:'Messagerie', squad:'Effectif', player:'Fiche joueur',
+    tactics:'Tactiques', lineup:'Composition', sched:'Calendrier', comp:'Compétitions',
+    fin:'Finances', mgr:'Manager', jobs:'Emplois', pre:'Avant-match', post:'Bilan du match',
+    news:'Flash info', match:'Match', halftime:'Mi-temps', training:'Entraînement',
+    staff:'Staff', academy:'Centre de formation', data:'Centre de données',
+    contracts:'Contrats', scouting:'Recrutement', club:'Club & installations',
+    press:'Conférence de presse', history:'Historique', settings:'Options & diagnostic',
+    talk:'Discussions', profile:'Profil manager', offers:'Offres reçues', vest:'Vestiaire'
+  };
+  const MAIN = ['home','inbox','squad','tactics','lineup','sched','comp','fin','mgr','jobs'];
+
+  function dedupeNav() {
+    if (typeof NAV === 'undefined' || !Array.isArray(NAV)) return [];
+    const first = new Map();
+    NAV.forEach(entry => {
+      if (Array.isArray(entry) && entry.length && !first.has(entry[0])) first.set(entry[0], entry);
+    });
+    if (!first.has('jobs')) first.set('jobs', ['jobs','Emplois','doc']);
+    const ordered = MAIN.filter(key => first.has(key)).map(key => first.get(key));
+    const rest = Array.from(first.values()).filter(entry => !MAIN.includes(entry[0]));
+    NAV.splice(0, NAV.length, ...ordered, ...rest);
+    return NAV;
+  }
+
+  function sideEntries() {
+    const entries = typeof NAV !== 'undefined' && Array.isArray(NAV) ? NAV : [];
+    const byKey = new Map(entries.map(entry => [entry[0], entry]));
+    return MAIN.filter(key => byKey.has(key)).map(key => byKey.get(key))
+      .concat(entries.filter(entry => !MAIN.includes(entry[0])));
+  }
+
+  function fixTitle() {
+    const heading = document.querySelector('#hd h2');
+    if (heading && typeof S !== 'undefined' && S && TITLES[S.view]) {
+      heading.textContent = TITLES[S.view];
+    }
+  }
+
+  // Le menu de référence est construit à la demande. On intercepte son clic
+  // en phase capture pour ouvrir V.jobs plutôt que la page Manager.
+  function routeJobsClick(event) {
+    const target = event.target;
+    const button = target && typeof target.closest === 'function'
+      ? target.closest('#fm26-ref-menu [data-label="Emplois"]')
+      : null;
+    if (!button || typeof S === 'undefined' || !S) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    button.dataset.view = 'jobs';
+    S.view = 'jobs';
+    if (typeof render === 'function') render();
+  }
+
+  dedupeNav();
+  document.addEventListener('click', routeJobsClick, true);
+
+  if (typeof render === 'function') {
+    const previousRender = render;
+    render = function () {
+      dedupeNav();
+      const result = previousRender.apply(this, arguments);
+      fixTitle();
+      return result;
+    };
+  }
+
+  window.FM26Nav = { dedupeNav, sideEntries, fixTitle, TITLES };
+})();
+
+
+================================================================================
+FICHIER : fm26-phase1.js
+================================================================================
+
+/* FM26 — Extension Phase 1 (chargée APRÈS le script principal de index.html)
+   Ajoute : entraînement, blessures/fatigue, finances réelles, recrutement, sauvegardes export/import + secours, validation. */
+(()=>{
+const esc=s=>String(s??"").replace(/[<>&\u0000-\u001f]/g,"").slice(0,80);
+const eff=p=>p.ovr*(.88+.12*p.cond/100)*(p.inj>0?0:1);
+const r1=n=>Math.round(n*10)/10;
+const PL={"Équilibré":"Charge équilibrée : bonne récupération, progression lente.","Physique":"Endurance en hausse, mais fatigue plus forte.","Technique":"Meilleure progression des jeunes, charge modérée.","Tactique":"Familiarité tactique en hausse : bonus en match.","Récupération":"Forte récupération, aucune progression."};
+const mkMk=()=>{const big=BIG.includes(S.club),cs=Object.values(LG).flat().filter(c=>c!==S.club);return Array.from({length:12},()=>{const p=mkP(pick(POS),(big?78:70)+rnd(-5,8),0);p.club=pick(cs);p.u=rnd(1,3);p.price=Math.max(1,Math.round(p.val*(1+rnd(5,25)/100)));return p})};
+const ens=()=>{if(!S||!S.sq)return;S.tr=S.tr||"Équilibré";S.fam=S.fam||0;S.fi=S.fi||{r:0,e:0};S.mg=esc(S.mg);
+ S.sq.forEach(p=>{p.inj=p.inj||0;p.cond=cl(p.cond==null?100:p.cond,0,100);p.sal=Math.max(0,p.sal||0);if(!GRP[p.pos])p.pos="MC"});
+ if(!S.mk||!S.mk.length)S.mk=mkMk()};
+const ok=o=>!!(o&&Array.isArray(o.sq)&&o.sq.length>=11&&Array.isArray(o.fx)&&o.tb&&LG[o.lg]&&LG[o.lg].includes(o.club)&&o.sq.every(p=>p&&GRP[p.pos]&&p.a&&p.sal>=0&&p.ovr>0));
+const load=t=>{let o;try{o=JSON.parse(t)}catch(e){}if(!ok(o))return alert("Sauvegarde invalide : fichier refusé. Ta carrière actuelle n'a pas été modifiée.");localStorage.setItem(K,JSON.stringify(o));location.reload()};
+
+/* Composition : exclut les blessés, favorise les joueurs frais (rotation) */
+xi=function(){const u=new Set(),r=[],ok=S.sq.filter(p=>!(p.inj>0)),pool=ok.length>=11?ok:S.sq;
+ for(const s of FM[S.tc.f]){const c=pool.filter(p=>!u.has(p.id)),b=f=>c.filter(f).sort((a,b)=>eff(b)-eff(a))[0],p=b(x=>x.pos===s[2])||b(x=>GRP[x.pos]===GRP[s[2]])||b(x=>1);u.add(p.id);r.push(p)}return r};
+
+/* Match : la fatigue et la familiarité tactique modifient la force réelle */
+const sm=startMatch;startMatch=function(){ens();sm();const X=xi(),d=X.reduce((s,p)=>s+eff(p)-p.ovr,0)/11+S.fam/10;if(M.f.home===S.club)M.hp+=d;else M.ap+=d};
+
+/* Après chaque match : blessures, entraînement, finances, marché, copie de secours */
+const em=endMatch;endMatch=function(){em();ens();const f=M.f,home=f.home===S.club,t=S.tr;
+ S.sq.forEach(p=>{if(p.inj>0)p.inj--});
+ const X=xi();
+ X.forEach(p=>{if(Math.random()<(p.cond<70?.09:.035)){p.inj=rnd(1,8);mail("Service médical",p.name+" est blessé","Absent environ "+p.inj+" match(s). Il est retiré de la composition.")}});
+ S.sq.forEach(p=>{const pl=X.includes(p);
+  if(t==="Récupération")p.cond=cl(p.cond+(pl?10:14),0,100);
+  else if(t==="Physique"){p.cond=cl(p.cond+(pl?-3:4),0,100);if(Math.random()<.1)p.a.Stamina=cl(p.a.Stamina+1,1,20)}
+  else p.cond=cl(p.cond+(pl?2:6),0,100);
+  const g={"Technique":.07,"Équilibré":.04,"Tactique":.03,"Physique":.03,"Récupération":0}[t]*(p.age<24?1.6:1);
+  if(p.ovr<p.pot&&p.age<30&&Math.random()<g){p.ovr++;p.val=Math.round(p.ovr*p.ovr/60*.75)+1}});
+ if(t==="Tactique")S.fam=Math.min(10,S.fam+1);
+ const wb=S.sq.reduce((s,p)=>s+p.sal,0)/1e6,rev=1.1+(BIG.includes(S.club)?.9:.3)+(home?.8+S.fans/100:0);
+ S.fi.r+=rev;S.fi.e+=wb;S.bud=r1(S.bud+(rev-wb)*.3);
+ if(f.id%3===2)S.mk=mkMk();
+ try{localStorage.setItem(K+"_bak",JSON.stringify(S))}catch(e){}
+ sv()};
+
+const ns=newSeason;newSeason=function(){ns();S.fi={r:0,e:0};S.fam=0;S.mk=mkMk();sv()};
+
+/* Sécurité : retire les caractères HTML du nom saisi à la création */
+const sc0=startCareer;startCareer=function(){["fn","ln"].forEach(i=>$(i).value=esc($(i).value));sc0()};$("start").onclick=startCareer;
+
+const row=(a,b)=>`<div class="ar"><span>${a}</span><b>${b}</b></div>`;
+V.train=()=>{ens();return`<div class="gr" style="grid-template-columns:300px minmax(0,1fr)"><div class="pn"><h3>Plan de la semaine</h3><div class="wr">${Object.keys(PL).map(k=>`<button class="chip${S.tr===k?" on":""}" onclick="XF.tr('${k}')">${k}</button>`).join("")}</div><p class="mu">${PL[S.tr]}</p>${row("Familiarité tactique",S.fam+"/10")}</div>
+<div class="pn"><h3>Condition de l'effectif</h3><table><tr><th>Joueur</th><th>Poste</th><th>Condition</th><th>Statut</th></tr>${S.sq.slice().sort((a,b)=>a.cond-b.cond).map(p=>`<tr class="cp" onclick="openP(${p.id})"><td>${p.name}</td><td>${p.pos}</td><td style="width:30%"><div class="bar"><i style="width:${p.cond}%"></i></div></td><td>${p.inj>0?`<span class="b l">Blessé ${p.inj} m.</span>`:p.cond<70?`<span class="b m">Fatigué</span>`:`<span class="b h">Apte</span>`}</td></tr>`).join("")}</table></div></div>`};
+
+V.fin=()=>{ens();const wb=S.sq.reduce((s,p)=>s+p.sal,0)/1e6,n=S.fi.r-S.fi.e;return`<div class="gr g3"><div class="pn"><h3>Budget transferts</h3><div class="big">€${S.bud}M</div></div><div class="pn"><h3>Masse salariale</h3><div class="big">€${wb.toFixed(2)}M</div><p class="mu">par semaine</p></div><div class="pn"><h3>Valeur de l'effectif</h3><div class="big">€${S.sq.reduce((s,p)=>s+p.val,0)}M</div></div></div>
+<div class="gr g3" style="margin-top:12px"><div class="pn"><h3>Revenus de la saison</h3><div class="big">€${S.fi.r.toFixed(1)}M</div></div><div class="pn"><h3>Dépenses de la saison</h3><div class="big">€${S.fi.e.toFixed(1)}M</div></div><div class="pn"><h3>Résultat</h3><div class="big" style="color:${n>=0?"#85d36b":"#f0717d"}">€${n.toFixed(1)}M</div></div></div>`};
+
+V.xfer=()=>{ens();return`<div class="gr" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div class="pn"><h3>Marché des transferts · budget €${S.bud}M</h3><table><tr><th>Joueur</th><th>Poste</th><th>Âge</th><th>Note estimée</th><th>Prix</th><th></th></tr>${S.mk.map((p,i)=>`<tr><td><b>${p.name}</b><br><small class="mu">${p.club}</small></td><td>${p.pos}</td><td>${p.age}</td><td><i class="b">${p.ovr-p.u}–${p.ovr+p.u}</i></td><td>€${p.price}M</td><td><button class="chip" onclick="XF.buy(${i})">Acheter</button></td></tr>`).join("")}</table><p class="mu">Les notes sont des estimations de recruteur ; la vraie valeur se révèle après la signature.</p></div>
+<div class="pn"><h3>Mon effectif (${S.sq.length})</h3><table><tr><th>Joueur</th><th>Poste</th><th>Vente</th><th></th></tr>${S.sq.slice().sort((a,b)=>b.val-a.val).map(p=>`<tr><td>${p.name}</td><td>${p.pos}</td><td>€${r1(p.val*.9)}M</td><td><button class="chip" onclick="XF.sell(${p.id})">Vendre</button></td></tr>`).join("")}</table></div></div>`};
+
+V.save=()=>`<div class="gr g3"><div class="pn"><h3>Exporter</h3><p class="mu">Télécharge ta carrière en fichier .json.</p><button class="btn" onclick="XF.exp()">Exporter</button></div><div class="pn"><h3>Importer</h3><p class="mu">Le fichier est vérifié avant chargement.</p><input type="file" accept=".json" onchange="XF.imp(this.files[0])"></div><div class="pn"><h3>Copie de secours</h3><p class="mu">Créée automatiquement après chaque match.</p><button class="btn" onclick="XF.bak()">Restaurer</button></div></div>`;
+
+window.XF={
+ tr(k){S.tr=k;sv();render()},
+ buy(i){ens();const p=S.mk[i];if(!p)return;
+  if(S.sq.length>=30)return alert("Effectif complet (30 joueurs maximum).");
+  if(S.bud<p.price)return alert("Budget insuffisant : il manque €"+r1(p.price-S.bud)+"M.");
+  const{price,u,club,...q}=p,id=Math.max(...S.sq.map(x=>x.id))+1;q.id=id;q.no=id+1;S.sq.push(q);S.mk.splice(i,1);S.bud=r1(S.bud-price);
+  mail("Direction","Transfert : "+q.name,q.name+" ("+q.pos+") rejoint "+S.club+" pour €"+price+"M.");sv();render()},
+ sell(id){const p=S.sq.find(x=>x.id===id);if(!p)return;
+  if(S.sq.length<=16)return alert("Il faut garder au moins 16 joueurs.");
+  if(p.pos==="GK"&&S.sq.filter(x=>x.pos==="GK").length<2)return alert("Tu dois garder au moins 1 gardien.");
+  if(!confirm("Vendre "+p.name+" pour €"+r1(p.val*.9)+"M ?"))return;
+  S.bud=r1(S.bud+p.val*.9);S.sq=S.sq.filter(x=>x.id!==id);mail("Direction","Vente : "+p.name,p.name+" quitte le club pour €"+r1(p.val*.9)+"M.");sv();render()},
+ exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="fm26-"+S.club.replace(/\W+/g,"-")+"-saison"+S.season+".json";a.click()},
+ imp(f){if(f)f.text().then(load)},
+ bak(){const t=localStorage.getItem(K+"_bak");t?load(t):alert("Aucune copie de secours pour le moment.")}};
+
+NAV.splice(4,0,["train","Entraînement","⚒"],["xfer","Recrutement","⇄"]);NAV.push(["save","Sauvegardes","⬇"]);
+const T2={train:"Entraînement",xfer:"Recrutement",save:"Sauvegardes"},r0=render;
+render=function(){ens();r0();if(T2[S.view]){const h=document.querySelector("#hd h2");if(h)h.textContent=T2[S.view]}};
+if(S){ens();render()}
+})();
+
+
+================================================================================
+FICHIER : fm26-phase2-3.js
+================================================================================
+
+/* FM26 — FUSION DES EXTENSIONS PHASE 2 + PHASE 3
+   Ordre : après le jeu principal et fm26-phase1.js.
+   Phase 2 : moteur de match par actions, xG, fautes, cartons, remplacements et tactique.
+   Phase 3 : staff, moral, vestiaire, contrats, diagnostic et réparation.
+   Les deux modules sont conservés dans des IIFE séparées pour éviter les collisions de constantes.
+*/
+
+/* FM26 — Extension Phase 2 : moteur de match par actions (points 69-78, 80, 123, 127)
+   À charger APRÈS fm26-phase1.js. Remplace la simulation aléatoire par des séquences de jeu
+   dépendant des attributs, de la fatigue, de la tactique et des cartons rouges. */
+(()=>{
+const ef=p=>p.ovr*(.88+.12*p.cond/100);
+const mc=p=>p.cond-(M.min-(M.in[p.id]||0))*(.4-((p.a&&p.a.Stamina)||10)*.012);
+const A=(p,ks)=>ks.reduce((s,k)=>s+((p.a&&p.a[k])||10),0)/ks.length;
+const sA=p=>A(p,["Finishing","Dribbling","Off The Ball","Composure"]),sM=p=>A(p,["Passing","Vision","Decisions","First Touch"]),sD=p=>A(p,["Tackling","Marking","Positioning","Anticipation"]);
+const wavg=(L,w,f)=>{let s=0,t=0;L.forEach(p=>{const k=w(p);s+=k*f(p);t+=k});return t?s/t:10};
+const lastN=n=>String(n).split(" ").pop(),club=s=>s?M.f.away:M.f.home;
+const R=["{n} perd le ballon au milieu","{n} temporise et cherche ses partenaires","Belle interception de {n}","{n} tente une longue transversale","{n} remonte le ballon dans l'axe","{n} gagne son duel et relance"];
+let Ts=[];
+
+/* Force de chaque équipe, calculée minute par minute */
+function TM(s){const mine=s===M.mineS,rf=1-.12*M.red[s];let a,m,d,g;
+ if(mine){const L=M.lu,out=L.filter(p=>GRP[p.pos]!=="G"),gk=L.find(p=>p.pos==="GK")||L[0],
+  F=L.reduce((x,p)=>x+cl(.78+.22*mc(p)/100,.7,1),0)/L.length,fam=(S.fam||0)*.05;
+  a=wavg(out,p=>GRP[p.pos]==="A"?2:GRP[p.pos]==="M"?1:.2,sA)*F*M.m[0]+fam;
+  m=wavg(out,()=>1,sM)*F+fam;d=wavg(out,p=>GRP[p.pos]==="D"?2:GRP[p.pos]==="M"?.7:.1,sD)*F;g=gk.ovr/4.6*F}
+ else{a=M.op*M.m[1];m=M.op;d=M.op;g=M.op*1.13}
+ return{a:a*rf,m:m*rf+(s===0?.3:0),d:d*rf,g}}
+
+const who=(s,gr)=>{if(s===M.mineS){const L=M.lu.filter(p=>gr.includes(GRP[p.pos])),p=pick(L.length?L:M.lu);return{n:p.name,id:p.id}}
+ const L=oppXI(M.oc).filter(x=>gr.includes(GRP[x.pos]));return{n:pick(L.length?L:oppXI(M.oc)).name}};
+const ev=(k,t,g)=>{M.ev.unshift({m:M.min,k,t});M.cm=t;if(k==="⚽"){M.gt=16;M.gc=t;M.gk=g}};
+const card=(d,w)=>{const k=w.n+d;M.yc[k]=(M.yc[k]||0)+1;if(M.yc[k]>=2){M.red[d]++;ev("🟥","Second jaune puis rouge pour "+lastN(w.n)+" ("+club(d)+")")}else ev("🟨","Carton jaune — "+lastN(w.n)+" ("+club(d)+")")};
+const goal=(p,w,pen)=>{p?M.a++:M.h++;M.sot[p]++;if(p===M.mineS&&w.id!=null)M.scr.push(w.id);
+ ev("⚽",club(p)+" marque ! "+M.h+"-"+M.a+" ("+lastN(w.n)+(pen?", pen.":"")+" "+M.min+"')",club(p));M.bx=p?5:95};
+
+/* Tir : la qualité de l'occasion (xG) dépend de l'attaque, de la défense et du gardien adverses */
+const shot=(p,o,pen,sp)=>{const P=Ts[p],O=Ts[o],r=Math.random(),
+ xg=pen?.76:(.03+.24*r*r)*cl(1+(P.a-(O.d+O.g)/2)*.06,.6,1.6)*(sp?1.2:1);
+ M.xg[p]+=xg;M.sh[p]++;const w=who(p,["A","A","M"]);
+ if(Math.random()<xg){goal(p,w,pen);return}
+ if(Math.random()<.4){M.sot[p]++;ev("🧤","Arrêt du gardien de "+club(o)+" devant "+lastN(w.n))}
+ else if(xg>.18)ev("◉","Grosse occasion manquée par "+lastN(w.n));
+ else M.cm=lastN(w.n)+" tente sa chance, ça passe à côté";
+ if(!sp&&!pen&&Math.random()<.3){M.co[p]++;M.cm="Corner pour "+club(p);shot(p,o,false,true)}};
+
+/* Faute : coup franc, carton jaune/rouge ou penalty */
+const foul=(d,a)=>{M.fl[d]++;const w=who(d,["D","M"]);
+ if(Math.random()<.06){ev("⚠️","Penalty pour "+club(a)+" ! Faute de "+lastN(w.n));if(Math.random()<.2)card(d,w);shot(a,d,true);return}
+ const r=Math.random();
+ if(r<.16)card(d,w);
+ else if(r<.17){M.red[d]++;ev("🟥","Carton rouge direct pour "+lastN(w.n)+" ("+club(d)+")")}
+ else M.cm="Faute de "+lastN(w.n)+", coup franc pour "+club(a);
+ if(Math.random()<.2)shot(a,d,false,true)};
+
+/* Une minute = 2 séquences de possession */
+tick=function(){M.min++;Ts=[TM(0),TM(1)];
+ for(let k=0;k<2;k++){
+  const p=Math.random()<Ts[0].m/(Ts[0].m+Ts[1].m)?0:1,o=1-p,P=Ts[p],O=Ts[o];M.pc[p]++;M.by=rnd(15,85);
+  const reach=cl(.24+(P.m-O.m)*.018+(P.a-O.d)*.012,.08,.5);
+  if(Math.random()>reach){M.bx=cl(rnd(30,70)+(p?-8:8),5,95);if(Math.random()<.3)M.cm=pick(R).replace("{n}",lastN(who(p,["M","D"]).n));continue}
+  M.bx=p?rnd(8,38):rnd(62,92);const r=Math.random();
+  if(r<.09)foul(o,p);
+  else if(r<.14)M.cm="Hors-jeu signalé contre "+lastN(who(p,["A"]).n);
+  else shot(p,o)}
+ if(Math.random()<.12){const d=Math.random()<.5?1:0,w=who(d,["D","M"]);M.fl[d]++;if(Math.random()<.13)card(d,w);else M.cm="Faute de "+lastN(w.n)}
+ if(M.min===45)ev("⏱","Mi-temps : "+M.h+"-"+M.a);
+ M.ps=Math.round(100*M.pc[0]/(M.pc[0]+M.pc[1]));
+ draw();if(M.min>=90)endMatch()};
+
+/* Initialisation d'un match */
+const sm2=startMatch;startMatch=function(){sm2();const f=M.f,me=f.home===S.club,oc=me?f.away:f.home;
+ Object.assign(M,{lu:xi(),in:{},sb:0,red:[0,0],yc:{},xg:[0,0],sot:[0,0],fl:[0,0],co:[0,0],pc:[1,1],oc,mineS:me?0:1,scr:[],op:pw(oc)/5.2*(.97+Math.random()*.06)})};
+
+/* Fin de match : les buteurs réels remplacent l'attribution aléatoire d'origine */
+const em2=endMatch;endMatch=function(){const snap=S.sq.map(p=>p.g);em2();S.sq.forEach((p,i)=>p.g=snap[i]);
+ (M.scr||[]).forEach(id=>{const p=S.sq.find(x=>x.id===id);if(p)p.g++});sv()};
+
+/* Affichage : joueurs qui suivent le ballon + stats avancées (xG, tirs cadrés, fautes, corners, rouges) */
+const d0=draw;draw=function(){d0();if(!M||!M.xg)return;const pt=$("pt");
+ if(pt)pt.querySelectorAll(".dt.hm,.dt.aw").forEach(e=>{e.style.left=cl(+e.dataset.x+(M.bx-50)*.62+rnd(-2,2),3,97)+"%";e.style.top=cl(+e.dataset.y+(M.by-50)*.3+rnd(-2,2),6,94)+"%"});
+ const e=$("ms");if(e){let x=$("ms-extra");if(!x){x=document.createElement("div");x.id="ms-extra";e.appendChild(x)}x.innerHTML=[["Tirs",M.sh],["Tirs cadrés",M.sot],["xG",M.xg.map(v=>v.toFixed(2))],["Fautes",M.fl],["Corners",M.co],["Cartons rouges",M.red]].map(([l,v])=>`<div class="ar"><span>${l}</span><b>${v[0]} – ${v[1]}</b></div>`).join("")}};
+
+/* Actions du manager pendant le match */
+window.XE={
+ sub(){if(!M||M.done||S.view!=="match")return;if(M.sb>=5)return alert("5 changements maximum.");
+  const L=M.lu,ou=L.filter(p=>GRP[p.pos]!=="G").sort((a,b)=>mc(a)-mc(b))[0],
+  bn=S.sq.filter(p=>!L.includes(p)&&!(p.inj>0)&&GRP[p.pos]===GRP[ou.pos]).sort((a,b)=>ef(b)-ef(a))[0];
+  if(!bn)return alert("Aucun remplaçant disponible à ce poste.");
+  if(!confirm("Remplacer "+ou.name+" (énergie "+Math.round(mc(ou))+"%) par "+bn.name+" ?"))return;
+  L[L.indexOf(ou)]=bn;M.in[bn.id]=M.min;M.sb++;ev("🔄",club(M.mineS)+" : "+lastN(bn.name)+" remplace "+lastN(ou.name))},
+ tac(){if(!M||M.done)return;const k=Object.keys(MEN),n=k[(k.indexOf(S.tc.m)+1)%k.length];S.tc.m=n;
+  M.m=MEN[n].map((v,i)=>v*STY[S.tc.s||"Control Possession"][i]);ev("◈","Nouvelle mentalité : "+(FR[n]||n))}};
+
+const vm=V.match;V.match=()=>vm().replace('<span id="pb"','<button class="speed-btn" onclick="XE.tac()">TACTIQUE</button><button class="speed-btn" onclick="XE.sub()">CHANGEMENT</button><span id="pb"');
+})();
+
+/* ===== PHASE 3 : STAFF, MORAL, CONTRATS ET DIAGNOSTIC ===== */
+
+/* FM26 — Extension Phase 3 (à charger APRÈS fm26-phase1.js et fm26-phase2.js)
+   Ajoute : staff (entraîneur / médecin / recruteur), moral individuel, vestiaire,
+   contrats (expiration + prolongation), recrutement plus précis, diagnostic et réparation. */
+(()=>{
+const esc=s=>String(s).replace(/[<>&"'`]/g,"");
+const r1=n=>Math.round(n*10)/10;
+const val=p=>Math.round(p.ovr*p.ovr/60*.75)+1;
+const row=(a,b)=>`<div class="ar"><span>${a}</span><b>${b}</b></div>`;
+const STF={ent:["Entraîneur adjoint","Les joueurs progressent plus vite."],med:["Responsable médical","Blessures plus courtes, meilleure récupération."],rec:["Chef recruteur","Les notes estimées du marché sont plus précises."]};
+const L=()=>S.stx;
+const played=()=>S.fx.filter(f=>f.played).length;
+
+/* Valeurs par défaut (anciennes sauvegardes comprises) */
+const ens3=()=>{if(!S||!S.sq)return;
+ const s=S.stx=S.stx&&typeof S.stx==="object"?S.stx:{};
+ ["ent","med","rec"].forEach(k=>s[k]=cl(Math.round(+s[k]||1),1,5));
+ S.sq.forEach(p=>{
+  if(!Number.isFinite(p.ctr))p.ctr=2+(((p.id|0)*37+3)%4);
+  p.ctr=cl(p.ctr,0,5);
+  if(!Number.isFinite(p.mrl))p.mrl=70;
+  p.mrl=cl(p.mrl,0,100)});
+ (S.mk||[]).forEach(p=>{if(!p.sc){p.sc=1;p.u=Math.max(0,(p.u||0)-((s.rec-1)>>1))}})};
+
+/* Match : un moral bas réduit la force réelle de l'équipe */
+const sm3=startMatch;startMatch=function(){ens3();sm3();
+ if(!M||!M.f||typeof M.hp!=="number"||typeof M.ap!=="number")return;
+ const d=xi().reduce((s,p)=>s+(p.mrl-70)*.05,0)/11;
+ if(M.f.home===S.club)M.hp+=d;else M.ap+=d;
+ // Le moteur Phase 2 utilise aussi M.m[0] pour l'attaque de l'équipe contrôlée.
+ if(Array.isArray(M.m)&&M.m.length)M.m[0]*=cl(1+d/100,.85,1.15)};
+
+/* Après le match : médecin, progression, moral, demandes de départ, coût du staff */
+const em3=endMatch;endMatch=function(){ens3();
+ const X0=new Set(xi().map(p=>p.id)),hurt=new Set(S.sq.filter(p=>p.inj>0).map(p=>p.id));
+ em3();ens3();
+ const me=M.f.home===S.club,mg=me?M.h:M.a,og=me?M.a:M.h,st=L(),w=mg>og?1:mg<og?-1:0;
+ const ovs=S.sq.map(p=>p.ovr).sort((a,b)=>a-b),med=ovs[ovs.length>>1];
+ S.sq.forEach(p=>{
+  if(p.inj>0&&!hurt.has(p.id)){const red=(st.med-1)>>1;if(red)p.inj=Math.max(1,p.inj-red)}
+  p.cond=cl(p.cond+(st.med-1)*.8,0,100);
+  if(p.ovr<p.pot&&p.age<30&&Math.random()<.012*(st.ent-1)*(p.age<24?1.6:1)){p.ovr++;p.val=val(p)}
+  let d=w*.5;
+  if(X0.has(p.id))d+=w>0?2.5:w<0?-2:.5;
+  else if(!(p.inj>0)&&p.ovr>=med)d-=1.5;
+  p.mrl=r1(cl(p.mrl+d+(70-p.mrl)*.05,0,100));
+  if(p.mrl<30&&!p.rq){p.rq=1;mail("Vestiaire",p.name+" est mécontent",p.name+" demande à quitter le club. Parle-lui dans l'écran Vestiaire.")}
+  else if(p.mrl>=50)p.rq=0});
+ const avg=S.sq.reduce((s,p)=>s+p.mrl,0)/S.sq.length;
+ if(Number.isFinite(S.mor))S.mor=cl(Math.round(S.mor+(avg-70)/20),0,100);
+ if(S.fi){const c=.03*(st.ent+st.med+st.rec);S.fi.e+=c;S.bud=r1(S.bud-c*.3)}
+ /* Boîte mail : limite la taille (carrière longue), seulement si le plus récent est en tête */
+ if(S.ib&&S.ib.length>200&&S.ib[0].d>S.ib[S.ib.length-1].d){S.ib.length=120;S.mi=0}
+ try{localStorage.setItem(K+"_bak",JSON.stringify(S))}catch(e){}
+ sv()};
+
+/* Nouvelle saison : fins de contrat */
+const ns3=newSeason;newSeason=function(){ens3();ns3();ens3();
+ S.sq.forEach(p=>p.ctr--);
+ const left=[];
+ S.sq.filter(p=>p.ctr<=0).sort((a,b)=>a.ovr-b.ovr).forEach(p=>{
+  const gk=S.sq.filter(x=>x.pos==="GK").length;
+  if(S.sq.length>16&&!(p.pos==="GK"&&gk<=2)){S.sq=S.sq.filter(x=>x.id!==p.id);left.push(p.name)}else p.ctr=1});
+ if(left.length)mail("Direction","Fins de contrat","Sont partis libres : "+left.join(", ")+".");
+ const soon=S.sq.filter(p=>p.ctr===1).map(p=>p.name);
+ if(soon.length)mail("Direction","Contrats à renégocier","Contrat qui expire l'an prochain : "+soon.slice(0,8).join(", ")+(soon.length>8?"…":"")+".");
+ sv()};
+
+/* Les nouvelles recrues arrivent avec un contrat long et un bon moral */
+if(window.XF&&XF.buy){const b0=XF.buy;XF.buy=function(i){const n=S.sq.length;b0(i);if(S.sq.length>n){const q=S.sq[S.sq.length-1];q.ctr=4;q.mrl=75;sv()}}}
+if(V.xfer){const x0=V.xfer;V.xfer=()=>{ens3();return x0()}}
+
+/* Écran Vestiaire (moral + contrats) */
+V.vest=()=>{ens3();const t=S.vt||"Moral",n=played();
+ const tabs=`<div class="wr" style="margin-bottom:10px">${["Moral","Contrats"].map(k=>`<button class="chip${t===k?" on":""}" onclick="XF3.tab('${k}')">${k}</button>`).join("")}</div>`;
+ if(t==="Moral"){const avg=S.sq.reduce((s,p)=>s+p.mrl,0)/S.sq.length;
+  return tabs+`<div class="gr" style="grid-template-columns:300px minmax(0,1fr)"><div class="pn"><h3>Ambiance du vestiaire</h3><div class="big">${avg.toFixed(0)}%</div><p class="mu">Moral moyen du groupe</p>${row("Joueurs mécontents",S.sq.filter(p=>p.mrl<50).length)}${row("Demandes de départ",S.sq.filter(p=>p.rq).length)}<p class="mu">Les titulaires gagnent en moral avec les victoires ; les bons joueurs laissés sur le banc s'agacent. Un moral bas réduit la force réelle en match.</p></div>
+<div class="pn"><h3>Moral des joueurs</h3><table><tr><th>Joueur</th><th>Poste</th><th>Moral</th><th>Statut</th><th></th></tr>${S.sq.slice().sort((a,b)=>a.mrl-b.mrl).map(p=>`<tr><td>${p.name}</td><td>${p.pos}</td><td style="width:26%"><div class="bar"><i style="width:${p.mrl}%"></i></div></td><td>${p.rq?`<span class="b l">Veut partir</span>`:p.mrl<50?`<span class="b m">Mécontent</span>`:`<span class="b h">Heureux</span>`}</td><td><button class="chip" onclick="XF3.talk(${p.id})">${p.tk===n?"Fait":"Discuter"}</button></td></tr>`).join("")}</table></div></div>`}
+ return tabs+`<div class="pn"><h3>Contrats</h3><table><tr><th>Joueur</th><th>Poste</th><th>Âge</th><th>Salaire</th><th>Contrat</th><th></th></tr>${S.sq.slice().sort((a,b)=>a.ctr-b.ctr).map(p=>`<tr><td>${p.name}</td><td>${p.pos}</td><td>${p.age}</td><td>€${Math.round(p.sal/1e3)}k</td><td>${p.ctr<=1?`<span class="b l">${p.ctr} an</span>`:`${p.ctr} ans`}</td><td><button class="chip" onclick="XF3.ren(${p.id})">Prolonger</button></td></tr>`).join("")}</table><p class="mu">Prolongation : salaire +15 % et prime de signature (10 % de la valeur). Un joueur au moral inférieur à 40 refuse de négocier. Les contrats expirés partent libres à la nouvelle saison.</p></div>`};
+
+/* Écran Staff */
+V.staff=()=>{ens3();const st=L();
+ return`<div class="gr g3">${Object.keys(STF).map(k=>`<div class="pn"><h3>${STF[k][0]}</h3><div class="big">Niv. ${st[k]}/5</div><div class="bar"><i style="width:${st[k]*20}%"></i></div><p class="mu">${STF[k][1]}</p>${st[k]<5?`<button class="btn" onclick="XF3.up('${k}')">Améliorer · €${4*st[k]}M</button>`:`<p class="mu">Niveau maximal</p>`}</div>`).join("")}</div>
+<p class="mu" style="margin-top:12px">Coût de fonctionnement : €${(.03*(st.ent+st.med+st.rec)).toFixed(2)}M par match. Budget disponible : €${S.bud}M.</p>`};
+
+/* Diagnostic (tests de cohérence P0 : effectif, calendrier, classement, budget, sauvegarde) */
+const diag=()=>{const o=[],sq=S.sq,cs=LG[S.lg]||[],fx=S.fx||[],add=(ok,t,d)=>o.push([ok,t,esc(d||"")]);
+ add(sq.length>=16&&sq.length<=30,"Effectif entre 16 et 30 joueurs",sq.length+" joueurs");
+ add(sq.some(p=>p.pos==="GK"),"Au moins un gardien","");
+ add(new Set(sq.map(p=>p.id)).size===sq.length,"Identifiants joueurs uniques","");
+ add(sq.every(p=>GRP[p.pos]&&p.ovr>0&&p.sal>=0&&p.cond>=0&&p.cond<=100),"Données joueurs valides","");
+ const dispo=sq.filter(p=>!(p.inj>0)).length;add(dispo>=11,"11 joueurs disponibles minimum",dispo+" disponibles");
+ add(Number.isFinite(S.bud)&&S.bud>=0,"Budget valide","€"+S.bud+"M");
+ add(new Set(fx.map(f=>f.id)).size===fx.length,"Aucun match dupliqué",fx.length+" matchs");
+ add(fx.every(f=>f.home!==f.away&&cs.includes(f.home)&&cs.includes(f.away)),"Calendrier cohérent","");
+ if(!fx.every(f=>f.home===S.club||f.away===S.club)){const c={};cs.forEach(x=>c[x]=0);fx.forEach(f=>{c[f.home]++;c[f.away]++});const v=cs.map(x=>c[x]);add(v.length>0&&v.every(n=>n===v[0]),"Toutes les équipes jouent autant de matchs","")}
+ const tb=JSON.stringify(S.tb||"");add(cs.every(c=>tb.includes(c)),"Toutes les équipes figurent au classement","");
+ const kb=Math.round(JSON.stringify(S).length/1024);add(kb<2500,"Taille de la sauvegarde",kb+" Ko");
+ add(!S.ib||S.ib.length<=200,"Boîte mail raisonnable",(S.ib?S.ib.length:0)+" messages");
+ return o};
+const diagHtml=()=>{ens3();let r;try{r=diag()}catch(e){r=[[false,"Diagnostic",esc(e.message)]]}
+ const bad=r.filter(x=>!x[0]).length;
+ return`<div class="pn" style="margin-top:12px"><h3>Diagnostic de la carrière</h3>${r.map(x=>row((x[0]?"✔ ":"❗ ")+x[1],x[2])).join("")}<p class="mu">${bad?bad+" point(s) à vérifier.":"Tout est cohérent."}</p><button class="btn" onclick="XF3.fix()">Réparer automatiquement</button></div>`};
+if(V.save){const v0=V.save;V.save=()=>v0()+diagHtml()}
+
+window.XF3={
+ tab(t){S.vt=t;render()},
+ talk(id){const p=S.sq.find(x=>x.id===id);if(!p)return;const n=played();
+  if(p.tk===n)return alert("Tu as déjà parlé à "+p.name+" cette semaine.");
+  p.tk=n;p.mrl=r1(cl(p.mrl+8,0,100));sv();render()},
+ ren(id){ens3();const p=S.sq.find(x=>x.id===id);if(!p)return;
+  if(p.mrl<40)return alert(p.name+" refuse de négocier : son moral est trop bas.");
+  if(p.ctr>=4)return alert("Le contrat de "+p.name+" est déjà long.");
+  const bonus=r1(p.val*.1),ns=Math.round(p.sal*1.15);
+  if(S.bud<bonus)return alert("Budget insuffisant : il manque €"+r1(bonus-S.bud)+"M.");
+  if(!confirm("Prolonger "+p.name+" ? Salaire €"+Math.round(ns/1e3)+"k, prime €"+bonus+"M."))return;
+  p.sal=ns;p.ctr=Math.min(5,p.ctr+(p.age<30?4:2));p.mrl=r1(cl(p.mrl+5,0,100));S.bud=r1(S.bud-bonus);
+  mail("Direction","Prolongation : "+p.name,p.name+" prolonge jusqu'en "+(S.season+p.ctr)+".");sv();render()},
+ up(k){ens3();const st=L();if(!STF[k]||st[k]>=5)return;const c=4*st[k];
+  if(S.bud<c)return alert("Budget insuffisant : il manque €"+r1(c-S.bud)+"M.");
+  st[k]++;S.bud=r1(S.bud-c);mail("Direction","Staff : "+STF[k][0],"Niveau "+st[k]+" atteint pour €"+c+"M.");sv();render()},
+ fix(){ens3();let n=0;const num=(o,k,d)=>{if(!Number.isFinite(o[k])){o[k]=d;n++}};
+  num(S,"bud",0);if(S.bud<0){S.bud=0;n++}
+  S.sq.forEach(p=>{num(p,"ovr",60);num(p,"pot",p.ovr);num(p,"age",25);num(p,"sal",0);num(p,"val",val(p));num(p,"cond",100);num(p,"inj",0);if(!GRP[p.pos]){p.pos="MC";n++}});
+  sv();render();alert(n?n+" valeur(s) corrigée(s).":"Rien à réparer.")}};
+
+if(!NAV.some(n=>n[0]==="vest")){const i=NAV.findIndex(n=>n[0]==="save"),it=[["vest","Vestiaire","☺"],["staff","Staff","☰"]];
+ if(i<0)NAV.push(...it);else NAV.splice(i,0,...it)}
+const T3={vest:"Vestiaire",staff:"Staff"},r3=render;
+render=function(){ens3();r3();if(T3[S.view]){const h=document.querySelector("#hd h2");if(h)h.textContent=T3[S.view]}};
+if(S){ens3();render()}
+})();
+
+
+================================================================================
+FICHIER : fm26-stability.js
+================================================================================
+
+/* FM26 Stability & Ergonomics — targeted data repair without replacing the game UI. */
+(function () {
+  'use strict';
+  if (window.FM26Stability) return;
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const finite = (value, min, max, fallback, integer) => {
+    if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return fallback;
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    const bounded = clamp(n, min, max);
+    return integer ? Math.round(bounded) : Number(bounded.toFixed(3));
+  };
+
+  function setNumber(object, key, min, max, fallback, integer) {
+    if (!object || typeof object !== 'object') return false;
+    const normalized = finite(object[key], min, max, fallback, integer);
+    if (object[key] !== normalized) {
+      object[key] = normalized;
+      return true;
+    }
+    return false;
+  }
+
+  function normalizeCareer() {
+    if (typeof S === 'undefined' || !S || typeof S !== 'object') return false;
+    let changed = false;
+
+    ['mor', 'board', 'fans'].forEach(key => {
+      if (S[key] !== undefined || ['mor', 'board', 'fans'].includes(key)) {
+        const fallback = key === 'mor' ? 75 : 70;
+        changed = setNumber(S, key, 0, 100, fallback, true) || changed;
+      }
+    });
+    if (S.bud !== undefined) changed = setNumber(S, 'bud', 0, 100000000, 0, false) || changed;
+
+    if (!S.tc || typeof S.tc !== 'object' || Array.isArray(S.tc)) {
+      S.tc = {};
+      changed = true;
+    }
+    if (Array.isArray(S.sq)) {
+      S.sq.forEach(player => {
+        if (!player || typeof player !== 'object') return;
+        changed = setNumber(player, 'ovr', 0, 100, 60, true) || changed;
+        changed = setNumber(player, 'pot', 0, 100, Number(player.ovr) || 60, true) || changed;
+        changed = setNumber(player, 'age', 15, 55, 24, true) || changed;
+        changed = setNumber(player, 'cond', 0, 100, 80, true) || changed;
+        changed = setNumber(player, 'form', 1, 10, 6.7, false) || changed;
+        ['g', 'ap', 'apps', 'yellow', 'red', 'inj', 'susp', 'ratingCount', 'trainingGains'].forEach(key => {
+          if (player[key] !== undefined || ['g', 'ap'].includes(key)) {
+            changed = setNumber(player, key, 0, 1000000, 0, true) || changed;
+          }
+        });
+        if (player.ast === undefined && player.assists !== undefined) {
+          player.ast = finite(player.assists, 0, 1000000, 0, true);
+          changed = true;
+        } else {
+          changed = setNumber(player, 'ast', 0, 1000000, 0, true) || changed;
+        }
+        if (player.assists !== undefined || player.ast !== undefined) {
+          const assists = finite(player.ast, 0, 1000000, 0, true);
+          if (player.assists !== assists) {
+            player.assists = assists;
+            changed = true;
+          }
+        }
+        ['val', 'sal', 'ratingTotal', 'averageRating', 'lastRating'].forEach(key => {
+          if (player[key] !== undefined && player[key] !== null) {
+            const max = key === 'averageRating' || key === 'lastRating' ? 10 : 1000000000;
+            const min = key === 'averageRating' || key === 'lastRating' ? 0 : 0;
+            changed = setNumber(player, key, min, max, 0, false) || changed;
+          }
+        });
+        if (player.a !== undefined && (!player.a || typeof player.a !== 'object' || Array.isArray(player.a))) {
+          player.a = {};
+          changed = true;
+        }
+        if (player.a && typeof player.a === 'object') {
+          Object.keys(player.a).forEach(key => {
+            changed = setNumber(player.a, key, 0, 20, 10, true) || changed;
+          });
+        }
+      });
+    }
+
+    if (Array.isArray(S.lineup) && Array.isArray(S.sq)) {
+      const validIds = new Set(S.sq.filter(Boolean).map(player => String(player.id)));
+      const seen = new Set();
+      const lineup = S.lineup.filter(id => {
+        const key = String(id);
+        if (!validIds.has(key) || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (lineup.length !== S.lineup.length) {
+        S.lineup = lineup;
+        changed = true;
+      }
+    }
+
+    if (changed && typeof sv === 'function') {
+      try { sv(); } catch (e) { /* Storage may be disabled; keep the repaired in-memory state. */ }
+    }
+    return changed;
+  }
+
+  function normalizeMatch() {
+    if (typeof M === 'undefined' || !M || typeof M !== 'object') return false;
+    let changed = false;
+    changed = setNumber(M, 'min', 0, 130, 0, true) || changed;
+    changed = setNumber(M, 'h', 0, 40, 0, true) || changed;
+    changed = setNumber(M, 'a', 0, 40, 0, true) || changed;
+    changed = setNumber(M, 'ps', 0, 100, 50, true) || changed;
+    changed = setNumber(M, 'bx', 0, 100, 50, false) || changed;
+    changed = setNumber(M, 'by', 0, 100, 50, false) || changed;
+    changed = setNumber(M, 'gt', 0, 30, 0, true) || changed;
+
+    ['sh', 'xg', 'sot'].forEach(key => {
+      if (M[key] !== undefined && !Array.isArray(M[key])) {
+        M[key] = [0, 0];
+        changed = true;
+      }
+      if (Array.isArray(M[key])) {
+        for (let i = 0; i < 2; i++) {
+          changed = setNumber(M[key], i, 0, 100000, 0, key !== 'xg') || changed;
+        }
+        if (M[key].length > 2) {
+          M[key] = M[key].slice(0, 2);
+          changed = true;
+        }
+      }
+    });
+    if (M.ev !== undefined && !Array.isArray(M.ev)) {
+      M.ev = [];
+      changed = true;
+    }
+    if (Array.isArray(M.ev)) {
+      M.ev.forEach(event => {
+        if (!event || typeof event !== 'object') return;
+        changed = setNumber(event, 'm', 0, 130, 0, true) || changed;
+        if (typeof event.k !== 'string') { event.k = String(event.k == null ? '•' : event.k); changed = true; }
+        if (typeof event.t !== 'string') { event.t = String(event.t == null ? 'Événement de match' : event.t); changed = true; }
+      });
+    }
+    return changed;
+  }
+
+  const baseFocusCSS = [
+    '#vw button:focus-visible,#vw a:focus-visible,#vw select:focus-visible,#vw input:focus-visible{outline:2px solid #c6afff!important;outline-offset:2px!important}',
+    '.fm26-dnd-root button:focus-visible,.fm26-dnd-root [draggable="true"]:focus-visible{outline:2px solid #c6afff;outline-offset:2px}',
+    '.fm26-pro-role-card select,.fm26-pro-training-card select{max-width:100%;min-width:0}',
+    '.fm26-player-advanced,.fm26-live-match-center{overflow-wrap:anywhere}',
+    '@media(prefers-reduced-motion:reduce){#vw *,#side *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}'
+  ].join('\n');
+
+  if (!document.getElementById('fm26-stability-style')) {
+    const style = document.createElement('style');
+    style.id = 'fm26-stability-style';
+    style.textContent = baseFocusCSS;
+    document.head.appendChild(style);
+  }
+
+  if (typeof render === 'function' && !render.__fm26StabilityWrapped) {
+    const previousRender = render;
+    const stableRender = function () {
+      normalizeCareer();
+      normalizeMatch();
+      return previousRender.apply(this, arguments);
+    };
+    stableRender.__fm26StabilityWrapped = true;
+    render = stableRender;
+  }
+
+  if (typeof startMatch === 'function' && !startMatch.__fm26StabilityWrapped) {
+    const previousStartMatch = startMatch;
+    const stableStartMatch = function () {
+      normalizeCareer();
+      normalizeMatch();
+      return previousStartMatch.apply(this, arguments);
+    };
+    stableStartMatch.__fm26StabilityWrapped = true;
+    startMatch = stableStartMatch;
+  }
+
+  if (typeof tick === 'function' && !tick.__fm26StabilityWrapped) {
+    const previousTick = tick;
+    const stableTick = function () {
+      normalizeMatch();
+      const result = previousTick.apply(this, arguments);
+      normalizeMatch();
+      return result;
+    };
+    stableTick.__fm26StabilityWrapped = true;
+    tick = stableTick;
+  }
+
+  if (typeof draw === 'function' && !draw.__fm26StabilityWrapped) {
+    const previousDraw = draw;
+    const stableDraw = function () {
+      normalizeMatch();
+      return previousDraw.apply(this, arguments);
+    };
+    stableDraw.__fm26StabilityWrapped = true;
+    draw = stableDraw;
+  }
+
+  // Repair once on load, then again immediately before each major render/match update.
+  normalizeCareer();
+  normalizeMatch();
+  window.FM26Stability = {
+    version: '1.0.0',
+    normalizeCareer,
+    normalizeMatch
+  };
+})();
