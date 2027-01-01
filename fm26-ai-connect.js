@@ -21,7 +21,7 @@
       local: 'Simulation locale · API à brancher',
       checking: 'Vérification AI Universe…',
       ready: 'Gemma 4 + GLM-4.7-Flash connectés',
-      missing: 'Clés API à configurer',
+      missing: 'Service IA en cours d’activation',
       offline: 'Serveur IA indisponible'
     };
     badge.textContent = labels[connectionState] || labels.offline;
