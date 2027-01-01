@@ -122,6 +122,113 @@ const AI_UNIVERSE_AGENTS = [
   { id: "release_quality", name: "Responsable qualité produit", mission: "critères de sortie", specialty: "product" }
 ];
 
+
+// 93 additional named AI agents with distinct specialist mandates.
+// Seven configured model engines orchestrate these separate specialist voices.
+const ADDITIONAL_AI_AGENTS = [
+  {"id":"agent_code_01","name":"Expert JavaScript moderne","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en javascript moderne.","specialty":"code","added":true},
+  {"id":"agent_code_02","name":"Expert Typage TypeScript","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en typage typescript.","specialty":"code","added":true},
+  {"id":"agent_code_03","name":"Expert Architecture frontend","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en architecture frontend.","specialty":"code","added":true},
+  {"id":"agent_code_04","name":"Expert Architecture backend","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en architecture backend.","specialty":"code","added":true},
+  {"id":"agent_code_05","name":"Expert DOM avancé","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en dom avancé.","specialty":"code","added":true},
+  {"id":"agent_code_06","name":"Expert Événements navigateur","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en événements navigateur.","specialty":"code","added":true},
+  {"id":"agent_code_07","name":"Expert Concurrence asynchrone","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en concurrence asynchrone.","specialty":"code","added":true},
+  {"id":"agent_code_08","name":"Expert Web Workers","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en web workers.","specialty":"code","added":true},
+  {"id":"agent_code_09","name":"Expert PWA et mode hors ligne","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en pwa et mode hors ligne.","specialty":"code","added":true},
+  {"id":"agent_code_10","name":"Expert Stratégies de cache","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en stratégies de cache.","specialty":"code","added":true},
+  {"id":"agent_code_11","name":"Expert Réseau web","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en réseau web.","specialty":"code","added":true},
+  {"id":"agent_code_12","name":"Expert Architecture API","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en architecture api.","specialty":"code","added":true},
+  {"id":"agent_code_13","name":"Expert Sécurité frontend","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en sécurité frontend.","specialty":"code","added":true},
+  {"id":"agent_code_14","name":"Expert Sécurité backend","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en sécurité backend.","specialty":"code","added":true},
+  {"id":"agent_code_15","name":"Expert Cryptographie appliquée","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en cryptographie appliquée.","specialty":"code","added":true},
+  {"id":"agent_code_16","name":"Expert Confidentialité technique","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en confidentialité technique.","specialty":"code","added":true},
+  {"id":"agent_code_17","name":"Expert Optimisation JavaScript","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en optimisation javascript.","specialty":"code","added":true},
+  {"id":"agent_code_18","name":"Expert Performance interface","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en performance interface.","specialty":"code","added":true},
+  {"id":"agent_code_19","name":"Expert Mémoire navigateur","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en mémoire navigateur.","specialty":"code","added":true},
+  {"id":"agent_code_20","name":"Expert Chargement des ressources","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en chargement des ressources.","specialty":"code","added":true},
+  {"id":"agent_code_21","name":"Expert CSS layout","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en css layout.","specialty":"code","added":true},
+  {"id":"agent_code_22","name":"Expert Animations CSS","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en animations css.","specialty":"code","added":true},
+  {"id":"agent_code_23","name":"Expert Accessibilité web","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en accessibilité web.","specialty":"code","added":true},
+  {"id":"agent_code_24","name":"Expert Internationalisation","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en internationalisation.","specialty":"code","added":true},
+  {"id":"agent_code_25","name":"Expert Stockage navigateur","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en stockage navigateur.","specialty":"code","added":true},
+  {"id":"agent_code_26","name":"Expert Migrations de données","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en migrations de données.","specialty":"code","added":true},
+  {"id":"agent_code_27","name":"Expert Sérialisation","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en sérialisation.","specialty":"code","added":true},
+  {"id":"agent_code_28","name":"Expert Validation de schémas","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en validation de schémas.","specialty":"code","added":true},
+  {"id":"agent_code_29","name":"Expert Tests unitaires","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en tests unitaires.","specialty":"code","added":true},
+  {"id":"agent_code_30","name":"Expert Tests intégration","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en tests intégration.","specialty":"code","added":true},
+  {"id":"agent_code_31","name":"Expert Tests end-to-end","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en tests end-to-end.","specialty":"code","added":true},
+  {"id":"agent_code_32","name":"Expert Tests visuels","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en tests visuels.","specialty":"code","added":true},
+  {"id":"agent_code_33","name":"Expert Tests multi-navigateurs","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en tests multi-navigateurs.","specialty":"code","added":true},
+  {"id":"agent_code_34","name":"Expert Tests de charge","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en tests de charge.","specialty":"code","added":true},
+  {"id":"agent_code_35","name":"Expert Débogage complexe","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en débogage complexe.","specialty":"code","added":true},
+  {"id":"agent_code_36","name":"Expert Refactorisation","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en refactorisation.","specialty":"code","added":true},
+  {"id":"agent_code_37","name":"Expert Qualité statique","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en qualité statique.","specialty":"code","added":true},
+  {"id":"agent_code_38","name":"Expert Revue sécurité du code","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en revue sécurité du code.","specialty":"code","added":true},
+  {"id":"agent_code_39","name":"Expert Git et historique","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en git et historique.","specialty":"code","added":true},
+  {"id":"agent_code_40","name":"Expert Automatisation GitHub","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en automatisation github.","specialty":"code","added":true},
+  {"id":"agent_code_41","name":"Expert Ingénierie release","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en ingénierie release.","specialty":"code","added":true},
+  {"id":"agent_code_42","name":"Expert Cloudflare Workers","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en cloudflare workers.","specialty":"code","added":true},
+  {"id":"agent_code_43","name":"Expert Edge computing","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en edge computing.","specialty":"code","added":true},
+  {"id":"agent_code_44","name":"Expert Observabilité","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en observabilité.","specialty":"code","added":true},
+  {"id":"agent_code_45","name":"Expert Fiabilité logicielle","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en fiabilité logicielle.","specialty":"code","added":true},
+  {"id":"agent_code_46","name":"Expert Modèles de données","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en modèles de données.","specialty":"code","added":true},
+  {"id":"agent_code_47","name":"Expert Algorithmique","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en algorithmique.","specialty":"code","added":true},
+  {"id":"agent_code_48","name":"Expert Génération aléatoire","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en génération aléatoire.","specialty":"code","added":true},
+  {"id":"agent_code_49","name":"Expert Simulation logicielle","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en simulation logicielle.","specialty":"code","added":true},
+  {"id":"agent_code_50","name":"Expert Machines à états","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en machines à états.","specialty":"code","added":true},
+  {"id":"agent_code_51","name":"Expert Bus d'événements","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en bus d'événements.","specialty":"code","added":true},
+  {"id":"agent_code_52","name":"Expert Moteur de règles","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en moteur de règles.","specialty":"code","added":true},
+  {"id":"agent_code_53","name":"Expert Planification logicielle","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en planification logicielle.","specialty":"code","added":true},
+  {"id":"agent_code_54","name":"Expert Moteur financier","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en moteur financier.","specialty":"code","added":true},
+  {"id":"agent_code_55","name":"Expert Recherche et filtrage","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en recherche et filtrage.","specialty":"code","added":true},
+  {"id":"agent_code_56","name":"Expert Systèmes de recommandation","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en systèmes de recommandation.","specialty":"code","added":true},
+  {"id":"agent_code_57","name":"Expert Systèmes multi-agents","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en systèmes multi-agents.","specialty":"code","added":true},
+  {"id":"agent_code_58","name":"Expert Ingénierie de prompts","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en ingénierie de prompts.","specialty":"code","added":true},
+  {"id":"agent_code_59","name":"Expert Évaluation des modèles","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en évaluation des modèles.","specialty":"code","added":true},
+  {"id":"agent_code_60","name":"Expert Optimisation contexte IA","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en optimisation contexte ia.","specialty":"code","added":true},
+  {"id":"agent_code_61","name":"Expert Quotas et limitation","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en quotas et limitation.","specialty":"code","added":true},
+  {"id":"agent_code_62","name":"Expert Stratégies de secours","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en stratégies de secours.","specialty":"code","added":true},
+  {"id":"agent_code_63","name":"Expert Données JSON","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en données json.","specialty":"code","added":true},
+  {"id":"agent_code_64","name":"Expert Développement web mobile","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en développement web mobile.","specialty":"code","added":true},
+  {"id":"agent_code_65","name":"Expert WebKit Safari","mission":"Analyse spécialisée, détection des défauts et propositions vérifiables en webkit safari.","specialty":"code","added":true},
+  {"id":"agent_football_01","name":"Expert Lois du jeu","mission":"Analyse spécialisée du réalisme football et des règles liées à lois du jeu.","specialty":"football","added":true},
+  {"id":"agent_football_02","name":"Expert Arbitrage","mission":"Analyse spécialisée du réalisme football et des règles liées à arbitrage.","specialty":"football","added":true},
+  {"id":"agent_football_03","name":"Expert Hors-jeu","mission":"Analyse spécialisée du réalisme football et des règles liées à hors-jeu.","specialty":"football","added":true},
+  {"id":"agent_football_04","name":"Expert Discipline et suspensions","mission":"Analyse spécialisée du réalisme football et des règles liées à discipline et suspensions.","specialty":"football","added":true},
+  {"id":"agent_football_05","name":"Expert Remplacements","mission":"Analyse spécialisée du réalisme football et des règles liées à remplacements.","specialty":"football","added":true},
+  {"id":"agent_football_06","name":"Expert Tactique avancée","mission":"Analyse spécialisée du réalisme football et des règles liées à tactique avancée.","specialty":"football","added":true},
+  {"id":"agent_football_07","name":"Expert Pressing","mission":"Analyse spécialisée du réalisme football et des règles liées à pressing.","specialty":"football","added":true},
+  {"id":"agent_football_08","name":"Expert Coups de pied arrêtés","mission":"Analyse spécialisée du réalisme football et des règles liées à coups de pied arrêtés.","specialty":"football","added":true},
+  {"id":"agent_football_09","name":"Expert Gardiens","mission":"Analyse spécialisée du réalisme football et des règles liées à gardiens.","specialty":"football","added":true},
+  {"id":"agent_football_10","name":"Expert Scouting","mission":"Analyse spécialisée du réalisme football et des règles liées à scouting.","specialty":"football","added":true},
+  {"id":"agent_football_11","name":"Expert Négociations mercato","mission":"Analyse spécialisée du réalisme football et des règles liées à négociations mercato.","specialty":"football","added":true},
+  {"id":"agent_football_12","name":"Expert Contrats joueurs","mission":"Analyse spécialisée du réalisme football et des règles liées à contrats joueurs.","specialty":"football","added":true},
+  {"id":"agent_football_13","name":"Expert Centre de formation","mission":"Analyse spécialisée du réalisme football et des règles liées à centre de formation.","specialty":"football","added":true},
+  {"id":"agent_football_14","name":"Expert Entraînement","mission":"Analyse spécialisée du réalisme football et des règles liées à entraînement.","specialty":"football","added":true},
+  {"id":"agent_football_15","name":"Expert Préparation physique","mission":"Analyse spécialisée du réalisme football et des règles liées à préparation physique.","specialty":"football","added":true},
+  {"id":"agent_football_16","name":"Expert Prévention blessures","mission":"Analyse spécialisée du réalisme football et des règles liées à prévention blessures.","specialty":"football","added":true},
+  {"id":"agent_football_17","name":"Expert Cohésion du vestiaire","mission":"Analyse spécialisée du réalisme football et des règles liées à cohésion du vestiaire.","specialty":"football","added":true},
+  {"id":"agent_football_18","name":"Expert Règlements des compétitions","mission":"Analyse spécialisée du réalisme football et des règles liées à règlements des compétitions.","specialty":"football","added":true},
+  {"id":"agent_football_19","name":"Expert Calendrier football","mission":"Analyse spécialisée du réalisme football et des règles liées à calendrier football.","specialty":"football","added":true},
+  {"id":"agent_football_20","name":"Expert Statistiques football","mission":"Analyse spécialisée du réalisme football et des règles liées à statistiques football.","specialty":"football","added":true},
+  {"id":"agent_ux_01","name":"Designer Expérience entraîneur","mission":"Améliorer l'ergonomie et la clarté de expérience entraîneur.","specialty":"ux","added":true},
+  {"id":"agent_ux_02","name":"Designer Boîte de réception","mission":"Améliorer l'ergonomie et la clarté de boîte de réception.","specialty":"ux","added":true},
+  {"id":"agent_ux_03","name":"Designer Jour de match","mission":"Améliorer l'ergonomie et la clarté de jour de match.","specialty":"ux","added":true},
+  {"id":"agent_ux_04","name":"Designer Interface mobile","mission":"Améliorer l'ergonomie et la clarté de interface mobile.","specialty":"ux","added":true},
+  {"id":"agent_ux_05","name":"Designer Direction artistique","mission":"Améliorer l'ergonomie et la clarté de direction artistique.","specialty":"ux","added":true},
+  {"id":"agent_product_01","name":"Directeur Équilibrage du jeu","mission":"Évaluer l'équilibre, l'immersion et l'expérience autour de équilibrage du jeu.","specialty":"product","added":true},
+  {"id":"agent_product_02","name":"Directeur Narration interactive","mission":"Évaluer l'équilibre, l'immersion et l'expérience autour de narration interactive.","specialty":"product","added":true},
+  {"id":"agent_product_03","name":"Directeur Expérience supporters","mission":"Évaluer l'équilibre, l'immersion et l'expérience autour de expérience supporters.","specialty":"product","added":true}
+];
+AI_UNIVERSE_AGENTS.push(...ADDITIONAL_AI_AGENTS);
+CORE_AGENT_IDS.gemma.push("agent_code_01","agent_code_08","agent_code_15","agent_code_22","agent_code_29","agent_code_36","agent_code_43","agent_code_50","agent_code_57","agent_code_64","agent_football_06","agent_football_13","agent_football_20","agent_product_02");
+CORE_AGENT_IDS.glm.push("agent_code_02","agent_code_09","agent_code_16","agent_code_23","agent_code_30","agent_code_37","agent_code_44","agent_code_51","agent_code_58","agent_code_65","agent_football_07","agent_football_14","agent_ux_01","agent_product_03");
+EXTRA_CLOUDFLARE_MODELS.find(model => model.id === "@cf/qwen/qwen3.8-27b").agentIds.push("agent_code_03","agent_code_10","agent_code_17","agent_code_24","agent_code_31","agent_code_38","agent_code_45","agent_code_52","agent_code_59","agent_football_01","agent_football_08","agent_football_15","agent_ux_02");
+EXTRA_CLOUDFLARE_MODELS.find(model => model.id === "@cf/openai/gpt-oss-20b").agentIds.push("agent_code_04","agent_code_11","agent_code_18","agent_code_25","agent_code_32","agent_code_39","agent_code_46","agent_code_53","agent_code_60","agent_football_02","agent_football_09","agent_football_16","agent_ux_03");
+EXTRA_CLOUDFLARE_MODELS.find(model => model.id === "@cf/ibm-granite/granite-4.0-h-micro").agentIds.push("agent_code_05","agent_code_12","agent_code_19","agent_code_26","agent_code_33","agent_code_40","agent_code_47","agent_code_54","agent_code_61","agent_football_03","agent_football_10","agent_football_17","agent_ux_04");
+EXTRA_CLOUDFLARE_MODELS.find(model => model.id === "@cf/meta/llama-3.3-70b-instruct-fp8-fast").agentIds.push("agent_code_06","agent_code_13","agent_code_20","agent_code_27","agent_code_34","agent_code_41","agent_code_48","agent_code_55","agent_code_62","agent_football_04","agent_football_11","agent_football_18","agent_ux_05");
+EXTRA_CLOUDFLARE_MODELS.find(model => model.id === "@cf/mistralai/mistral-small-3.1-24b-instruct").agentIds.push("agent_code_07","agent_code_14","agent_code_21","agent_code_28","agent_code_35","agent_code_42","agent_code_49","agent_code_56","agent_code_63","agent_football_05","agent_football_12","agent_football_19","agent_product_01");
+
 function agentBrief(agentIds) {
   return (agentIds || []).map(id => {
     const agent = AI_UNIVERSE_AGENTS.find(item => item.id === id);
