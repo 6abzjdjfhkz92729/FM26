@@ -1,4 +1,4 @@
-/* FM26 — passerelle AI Universe : Groq propose, OpenRouter analyse. */
+/* FM26 — passerelle AI Universe : Gemma propose, GLM analyse. */
 (function () {
   'use strict';
   if (window.FM26AIConnect) return;
@@ -20,13 +20,13 @@
     const labels = {
       local: 'Simulation locale · API à brancher',
       checking: 'Vérification AI Universe…',
-      ready: 'Groq + OpenRouter connectés',
+      ready: 'Gemma 4 + GLM-4.7-Flash connectés',
       missing: 'Clés API à configurer',
       offline: 'Serveur IA indisponible'
     };
     badge.textContent = labels[connectionState] || labels.offline;
     badge.title = connectionState === 'ready'
-      ? 'Les messages libres sont envoyés à Groq puis à OpenRouter.'
+      ? 'Les messages libres sont envoyés à Gemma 4 puis relus par GLM-4.7-Flash.'
       : 'Les conversations locales restent disponibles.';
   }
 
@@ -36,7 +36,7 @@
     const note = panel.querySelector('.fm26-choice-list + div + small.mu');
     if (note) {
       note.textContent = endpoint
-        ? 'AI Universe : ton message et un résumé de la carrière sont envoyés à Groq et OpenRouter. N’écris aucune information personnelle.'
+        ? 'AI Universe : ton message et un résumé de la carrière sont envoyés à deux modèles Cloudflare Workers AI. N’écris aucune information personnelle.'
         : 'Mode local : les réponses sont simulées dans le navigateur. Aucune IA externe n’est encore contactée.';
     }
     showState();
@@ -123,7 +123,7 @@
       thread.messages.push({ from: 'me', text: message });
       const waiting = {
         from: 'them',
-        text: 'AI Universe : Groq prépare une première réponse ; OpenRouter va ensuite la relire.'
+        text: 'AI Universe : Gemma prépare une première réponse ; GLM-4.7-Flash va ensuite la relire.'
       };
       thread.messages.push(waiting);
       thread.messages = thread.messages.slice(-30);
