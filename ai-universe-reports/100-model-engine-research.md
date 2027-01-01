@@ -652,3 +652,40 @@ Ils peuvent être des outils complémentaires, mais ne doivent pas être présen
 - Moteurs nouvellement activés et testés lors de cette consolidation : 0.
 
 Le chiffre de 70 évoqué dans des échanges précédents n'est pas confirmé par le registre maître après dédoublonnage. Il provenait d'un mélange de checkpoints, tailles, variantes, endpoints et profils. Pour atteindre l'objectif de 100, il faut rechercher 41 nouvelles familles/candidats en plus des 59 entrées documentaires, puis vérifier leur caractère réellement distinct, leur accessibilité, leur coût et leurs performances. Les profils spécialisés ne sont jamais ajoutés au compteur des moteurs.
+
+
+## Nouvelle vague de recherche — 3 familles distinctes ajoutées (1er janvier 2027)
+
+Cette vague privilégie des modèles généralistes, de raisonnement et multimodaux. Les variantes d'une même famille ne sont pas comptées séparément. Les trois familles ci-dessous n'apparaissaient pas dans l'inventaire consolidé précédent.
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Mistral Large 4 | Mistral AI | Modèle multimodal texte/image, raisonnement, programmation agentique, cybersécurité et tâches longues ; environ 1T paramètres dont 49B actifs, contexte 1M | Poids ouverts sous Mistral Ecosystem Open-Weight License, qui comporte des restrictions pour les offres de modèle en tant que service ; modèle très lourd, non hébergé/testé dans AI Universe |
+| Olmo 3 | Allen Institute for AI (Ai2) | Famille ouverte 7B et 32B avec versions Base, Instruct et Think ; recherche, raisonnement et tâches générales | Code, checkpoints et détails d'entraînement publiés ; variantes regroupées en une seule famille ; exécution locale à étudier |
+| Phi-4 Reasoning Vision | Microsoft | Raisonnement multimodal sur images et documents, mathématiques, compréhension visuelle et tâches de type interface/ordinateur | 15B, licence MIT ; spécialiste vision/raisonnement plutôt qu'agent de programmation généraliste ; non testé |
+
+### Sources primaires consultées
+
+- Mistral Large 4 : https://huggingface.co/blog/mistral-large4
+- Olmo 3 32B : https://huggingface.co/allenai/Olmo-3-1125-32B
+- Phi-4 Reasoning Vision 15B : https://huggingface.co/microsoft/Phi-4-reasoning-vision-15B
+
+### Déduplication et décisions
+
+- Mistral Large 4 est distinct du Mistral Small 3.1 24B configuré ; ce n'est pas une variante de ce dernier.
+- Olmo 3 n'était pas présent dans l'inventaire consolidé des 59 entrées.
+- Phi-4 Reasoning Vision n'était pas présent dans l'inventaire consolidé ; il est classé comme moteur multimodal spécialisé.
+- Qwen3.8-Flash-Next et MiniMax-M3 ont également été examinés, mais ne sont pas ajoutés au compteur à ce stade : ils risqueraient de gonfler artificiellement le nombre en étant rapprochés de familles déjà répertoriées (Qwen3.8 et MiniMax).
+- Les versions FP8/NVFP4, Base/Instruct/Think et tailles d'une même famille ne sont pas comptées comme moteurs séparés.
+- Les poids ouverts ne garantissent pas une API gratuite : aucun des trois modèles ajoutés ici n'a été activé ni testé depuis le Worker.
+
+### Compteur documentaire corrigé
+
+- 7 moteurs configurés dans le Worker.
+- 50 familles/candidats supplémentaires consignés (47 précédents + 3 nouveaux).
+- 5 outils spécialisés non conversationnels consignés à part.
+- Total documentaire provisoire : 62 entrées (7 + 50 + 5), et non 64.
+- Moteurs nouvellement activés/testés pendant cette vague : 0.
+- Il reste 38 entrées documentaires à identifier pour atteindre 100, mais ce total ne signifie pas 62 moteurs gratuits, hébergés ou opérationnels.
+
+Ce décompte est un inventaire de recherche, pas une validation d'accès ni de performance. La priorité reste la qualité générale, le raisonnement, le code, la recherche et les capacités multimodales, avec une intégration strictement sans frais ni contournement de conditions d'âge.
