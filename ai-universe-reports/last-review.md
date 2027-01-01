@@ -1,5 +1,5 @@
-# FM26 — Débat IA sur l’audit Gemini
-- Date : 2027-01-01T18:26:44.481Z
+# FM26 — Débat IA sur la synchronisation des remplacements
+- Date : 2027-01-01T18:28:09.341Z
 - Mission demandée : Deuxième tour de débat — corriger les conclusions du premier rapport.
 
 Le premier rapport contient deux erreurs/incomplétudes possibles que vous devez réexaminer avec les nouveaux extraits :
@@ -19,72 +19,67 @@ Réponse attendue, concise (maximum 350 mots par modèle) :
 - trois tests de non-régression.
 Contestez-vous mutuellement. Aucun patch, aucun test prétendument exécuté. Français.
 - Modèles appelés : @cf/google/gemma-4-26b-a4b-it, @cf/zai-org/glm-4.7-flash
-- Fichiers examinés : index.html — rendu, messagerie et saison, fm26-experience.js — composition et remplacements, fm26-pro-career.js — onze actif et notes individuelles
+- Fichiers examinés : fm26-experience.js + fm26-matchday.js — composition et remplacements, fm26-phase2-3.js — moteur de match et liste M.lu, fm26-pro-career.js — onze actif et notes de match
 - Statut : revue terminée
 ## Proposition de Gemma 4
-Voici l'audit de second tour pour FM26.
+Voici l'audit de second tour.
 
-### Rectifications des conclusions du premier rapport
+### Rectification des conclusions du premier rapport
 
-1.  **Vérification de `swap()` :** La critique de GLM était **fausse**. 
-    *   `swap(a, b)` appelle `lineupIds()`. 
-    *   `lineupIds()` lit `S.lineup`, le complète via `xi()`, puis **réécrit** `S.lineup` avec les IDs validés.
-    *   `swap()` utilise ensuite le retour de `lineupIds()` (qui est un tableau d'objets joueurs) pour effectuer l'échange d'IDs dans `S.lineup`. Le flux est cohérent et ne dépend pas de `xiNow()` ou `M.lu`.
-2.  **Vérification de `M.subsUsed` :** Le verdict initial est **partiellement erroné**.
-    *   Dans `fm26-matchday.js` (via le contexte de `substitute` dans `experience.js`), l'incrémentation `M.subsUsed = (M.subsUsed || 0) + 1` existe bien.
-    *   **Cependant**, il y a une incohérence : `substitute()` modifie `S.lineup` (l'effectif global de la saison/tactique) et non un tableau de match temporaire. Si le match est simulé ou sauvegardé, la modification de `S.lineup` est persistante, ce qui est un risque majeur pour l'intégrité des données de la carrière.
+1.  **Sur `swap()` et `xiNow()` / `M.lu` :** La critique de GLM était **partiellement erronée** sur le flux, mais juste sur la source de vérité. `swap()` appelle `lineupIds()`, qui réécrit `S.lineup`. Cependant, `lineupIds()` n'appelle pas `xiNow()`, mais `xi()`. Le vrai danger est que `swap()` modifie `S.lineup` (la configuration), tandis que le moteur de match utilise `M.lu` (l'état en cours de match). Si `swap()` est appelé pendant le match, il n'aura aucun impact sur `M.lu`.
+2.  **Sur `M.subsUsed` :** L'audit initial était **incomplet**. Il existe deux systèmes de substitution parallèles qui ne communiquent pas :
+    *   Le système UI (`sub-player` dans `fm26-matchday.js`) incrémente correctement `M.subsUsed`.
+    *   Le système "Quick Sub" (`XE.sub` dans `fm26-phase2-3.js`) incrémente `M.sb`.
+    *   **Verdict :** Le compteur de changements est fragmenté. Un utilisateur peut contourner la limite de 5 changements en utilisant l'un ou l'autre des boutons.
 
 ---
 
-### Analyse Prioritaire
+### Audit de Code (Top 3 Priorités)
 
-#### 1. Fichier : `fm26-experience.js` | Fonction : `substitute()`
-*   **Problème :** **Mutation de l'état global (Side Effect)**. La fonction `substitute` modifie `S.lineup` directement. Or, `S.lineup` semble être la composition tactique de base du manager. Un remplacement durant un match devrait impacter la simulation du match en cours (le XI de match), pas la composition tactique de la saison. Si l'utilisateur quitte le match ou subit un crash, son équipe de départ est définitivement modifiée.
-*   **Proposition :** Créer une copie locale de `S.lineup` au début du match (`M.currentLineup = [...S.lineup]`) et effectuer les `substitute()` sur `M.currentLineup`.
-*   **Risque de régression :** Faible, tant que la simulation de match utilise bien la copie de match et non `S.lineup`.
-*   **Test manuel :** Effectuer un remplacement en match, quitter le match sans sauvegarder, et vérifier si le XI de départ dans l'onglet "Tactiques" a été modifié.
+#### 1. Incohérence critique du moteur de simulation (Substitution)
+*   **Fichier :** `fm26-phase2-3.js` & `fm26-matchday.js`
+*   **Zone :** Fonctions `XE.sub()` et action `sub-player`.
+*   **Problème :** Double gestion des changements. `XE.sub` utilise `M.sb` et modifie `M.lu` (tableau de joueurs), tandis que `sub-player` utilise `M.subsUsed` et modifie `M.matchXI`. Le moteur de match (`TM`) utilise `M.lu`. Si un manager utilise le bouton `sub-player` (UI détaillée), le changement est fait dans `M.matchXI`, mais **le moteur de match (`TM`) continuera d'utiliser l'ancien joueur** car il lit `M.lu`.
+*   **Proposition :** Unifier le stockage. `M.matchXI` doit être supprimé au profit de `M.lu`. Toutes les fonctions de substitution doivent impérativement modifier `M.lu` et utiliser un compteur unique (`M.subsUsed`).
+*   **Risque de régression :** Élevé (impact direct sur l'équité de la simulation).
+*   **Test manuel :** Effectuer un changement via l'interface `sub-player` et vérifier si les statistiques de performance (`TM`) de l'équipe changent immédiatement.
 
-#### 2. Fichier : `fm26-experience.js` | Fonction : `swap()`
-*   **Problème :** **Incohérence de type et corruption de données**. `swap(a, b)` reçoit des index (`a, b`), appelle `lineupIds()` qui retourne un tableau d'**objets** joueurs, puis tente de faire `ids[a].id`. Cependant, la ligne suivante `S.lineup[a]=ids[b].id` écrit un **ID (Number)** dans `S.lineup`, alors que `lineupIds()` s'attend à ce que `S.lineup` contienne des IDs pour fonctionner. Le mélange entre manipulation d'objets et d'IDs dans la même fonction est dangereux.
-*   **Proposition :** Uniformiser `S.lineup` pour qu'il ne contienne
+#### 2. Corruption de la liste de composition (Lineup)
+*   **Fichier :** `fm26-experience.js`
+*   **Zone :** `function lineupIds()`
+*   **Problème :** La fonction `lineupIds()` a un effet de bord majeur : elle réécrit `S.lineup` (`S.lineup=result.slice(0,11)`). Comme `swap()` appelle `lineupIds()`, toute tentative de manipulation de l'ordre peut déclencher une ré-exécution de la logique de complétion (remplissage par les meilleurs joueurs `S.sq.sort...`), ce qui peut écraser les choix tactiques de l'utilisateur si
 ## Contestation et synthèse de GLM-4.7-Flash
-Voici le bilan de la rélecture technique et des corrections à apporter au code source fourni pour FM26.
+# Rapport de Relecture — Deuxième Tour (FM26)
 
-### 1. Correction de la critique sur `swap()`
-**Verdict : La critique initiale était partiellement fondée sur le mauvais code, mais l'analyse technique finale est correcte.**
+Basé sur l'analyse des extraits fournis, voici la correction des conclusions du premier rapport et les priorités techniques.
 
-*   **Analyse :** La fonction `swap(a, b)` ne passe pas par `xiNow()` ou `M.lu` pour lire l'état actuel du match. Elle appelle `lineupIds()`, qui lit `S.lineup` (la composition tactique de base), la valide et la réécrit.
-*   **Risque identifié :** Comme souligné dans le rapport initial, cette logique est intrinsèquement fragile. Si `S.lineup` contient des objets joueurs (ce qui semble être le cas vu la logique de `xi()`), l'échange échouera silencieusement ou corrompra les données car la fonction mélange logique d'objets et d'IDs (ex: `ids[a].id` vs `S.lineup[a]`).
+## 1. Correction des Conclusions du Premier Rapport
 
-### 2. Correction du verdict sur `M.subsUsed`
-**Verdict : Le verdict initial était partiellement erroné.**
+**Critique 1 : "swap() passe par xiNow()/M.lu"**
+*   **Vérification :** **FAUX**. Le code `swap()` dans `fm26-experience.js` appelle `lineupIds()`. Cette fonction lit `S.lineup` et complète via la fonction globale `xi()` (et non `xiNow()`). Elle réécrit ensuite `S.lineup`. L'état du match `M.lu` n'est **jamais** touché par `swap()`.
 
-*   **Analyse :** La fonction `substitute()` incrémente bien `M.subsUsed`. Cependant, le code fourni montre qu'elle modifie **`S.lineup`** (l'effectif tactique global) directement.
-*   **Risque identifié :** Il s'agit d'une mutation d'état "side effect" critique. Un remplacement en match devrait impacter une copie temporaire (`M.currentLineup`), pas l'effectif de base. Si le match est interrompu ou si l'interface met à jour l'onglet Tactiques pendant le match, l'effectif global est changé de manière irréversible.
+**Critique 2 : "M.subsUsed n'est jamais incrémenté"**
+*   **Vérification :** **PARTIELLEMENT VRAI (mais incomplète)**. Le compteur `M.subsUsed` est correctement géré par l'interface (`sub-player` dans `fm26-matchday.js`). Cependant, ce compteur est **ignoré par le moteur de simulation** (`TM` dans `fm26-phase2-3.js` et `XE.sub`).
 
 ---
 
-### Synthèse et Priorités (5 changements)
-Il est impératif de séparer la logique tactique de la logique de match pour éviter la corruption des données.
+## 2. Audit Technique — Top 5 Priorités
 
-1.  **Copie d'effectif au démarrage du match :**
-    *   Créer une variable `M.currentLineup = [...S.lineup]` dans la fonction de gestion des matchs.
-    *   Modifier `substitute()` pour utiliser `M.currentLineup` au lieu de `S.lineup`.
-    *   *Raison :* Empêcher la modification permanente de l'effectif tactique par les remplacements.
+### 1. Déconnexion critique entre UI et Simulation (Risque Élevé)
+*   **Description :** L'action `sub-player` (dans `fm26-matchday.js`) met à jour `M.matchXI` et `M.subsUsed`. Le moteur de match (`TM` dans `fm26-phase2-3.js`) calcule les forces en lisant `M.lu`. Or, `M.lu` n'est mis à jour que par `XE.sub()`. **Conclusion :** Si un utilisateur fait un remplacement via l'interface standard, le moteur de match ne le voit pas et continue de simuler avec les 11 initiaux.
+*   **Action :** Fusionner la logique. `M.matchXI` doit être la source unique de vérité pour le moteur, et `M.subsUsed` doit être partagé.
 
-2.  **Standardisation des types dans `S.lineup` :**
-    *   S'assurer que `S.lineup` contient strictement des IDs (nombres) ou strictement des objets joueurs, mais pas un mélange.
-    *   *Raison :* Corriger l'incohérence vue dans `swap()` (`ids[a].id` vs `S.lineup[a]`).
+### 2. Dépendance circulaire bloquante dans `lineupIds()`
+*   **Description :** La fonction `lineupIds()` réécrit `S.lineup` à chaque appel. Comme `swap()` l'appelle, toute tentative de permutation peut déclencher une réexécution de la logique de tri (les meilleurs joueurs), annihilant l'effet du swap si la logique de tri est exécutée après.
+*   **Action :** Séparer la lecture (`xi()`) de l'écriture (`saveLineup()`). `swap()` ne doit modifier `S.lineup` qu'après avoir construit la liste finale.
 
-3.  **Correction de la logique de `swap()` :**
-    *   `swap()` doit lire le tableau de travail (soit `S.lineup`, soit `M.currentLineup`) et extraire les IDs corrects avant l'échange.
-    *   *Raison :* Corriger le risque de corruption de données lors des échanges.
+### 3. Bug de référence dans `swap()`
+*   **Description :** `swap(a,b)` calcule `ids = lineupIds()` pour récupérer les objets joueurs, mais ne met pas à jour `S.lineup` dans le bon ordre si le tri interne de `lineupIds` modifie l'index. Il faut mémoriser l'ordre d'origine avant d'appeler `lineupIds()` pour l'appliquer correctement.
+*   **Action :** Sauvegarder `S.lineup.slice()` avant l'appel.
 
-4.  **Nettoyage de `lineupIds()` :**
-    *   Vérifier que `lineupIds()` ne modifie pas l'état global (`S.lineup`) s'il est appelé depuis un contexte de simulation ou de lecture (éviter l'effet de bord).
-
-5.  **Synchronisation à la fin du match :**
-    *   Ne mettre à
+### 4. Incohérence des compteurs de remplacements
+*   **Description :** Deux compteurs existent : `M.subsUsed` (UI) et `M.sb` (Simulation). `XE.sub` incrémente `M.sb` sans vérifier `M.subsUsed`.
+*   **Action :**
 ## Avis des autres IA activées
 Aucun fournisseur externe supplémentaire n’est activé.
 ## À retenir
