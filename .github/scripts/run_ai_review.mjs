@@ -69,7 +69,7 @@ const report = [
   "# FM26 — Revue collaborative AI Universe",
   "",
   "- Date : " + stamp,
-  "- Mission demandée : " + task.replace(/\\s+/g, " "),
+  "- Mission demandée : " + task.replace(/\s+/g, " "),
   "- Modèles appelés : " + (data.models || []).join(", "),
   "- Fichiers examinés : " + (data.files_reviewed || []).join(", "),
   "- Statut : " + (data.partial ? "partiel" : "revue terminée"),
