@@ -875,3 +875,37 @@ Ce total désigne des familles et outils répertoriés, pas 75 moteurs opératio
 - Il reste 24 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et outils répertoriés, pas 76 moteurs opérationnels ou hébergés gratuitement. Aucune activation payante, aucun compte adulte et aucun moyen de paiement ne sont ajoutés.
+
+
+## Nouvelle vague de recherche — deux modèles spécialisés multimodaux et spatiaux (1er janvier 2027)
+
+Cette recherche a révélé deux modèles utiles pour élargir AI Universe au-delà des chatbots. Ils sont classés dans les modèles spécialisés, pas comme nouvelles familles généralistes.
+
+| Modèle spécialisé | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Molmo 3 | Ai2 (Allen Institute for AI) | Compréhension spatiale et géométrique en 3D, estimation de profondeur et d'orientation de surfaces, repérage multi-vues, segmentation et raisonnement incarné ; poids 4B et 8B publiés | Évolution spécialisée de la lignée Molmo déjà représentée par Molmo 2 : ne compte pas comme nouvelle famille généraliste. Poids, données et code ouverts selon les éléments publiés par Ai2 ; non intégré ni testé dans AI Universe |
+| PAN 2 / FastPAN2 | Institute of Foundation Models (IFM) | Modèle du monde physique : prédit et simule des évolutions possibles avant qu'un agent agisse ; combine raisonnement conceptuel multimodal et génération vidéo/latente ; FastPAN2 réduit fortement le nombre de passes de génération | Outil de simulation du monde, pas un chatbot généraliste. La démonstration de vitesse dépend du matériel indiqué par IFM ; poids et code disponibles selon les composants publiés, mais aucune inférence hébergée gratuite permanente vérifiée ; non intégré ni testé |
+
+### Sources primaires
+
+- Ai2 — annonce Molmo 3 : https://allenai.org/blog/molmo3
+- IFM — PAN 2 et FastPAN2 : https://ifm.ai/pan/
+- IFM — communiqué et ressources techniques accessibles depuis la page PAN 2.
+
+### Déduplication
+
+- Molmo 3 n'est pas ajouté comme nouvelle famille indépendante : Molmo 2 figure déjà dans les familles candidates. Il est ajouté à part comme modèle spécialisé 3D/spatial, car ses capacités distinctives ne sont pas couvertes par la description de Molmo 2.
+- PAN 2 est ajouté comme outil spécialisé de simulation du monde physique, pas comme LLM conversationnel.
+- FastPAN2 est une version optimisée de PAN 2 et ne compte pas comme un troisième modèle.
+- Aucun de ces modèles n'est connecté au Worker, et aucune API gratuite permanente n'est confirmée.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 63 familles/candidats supplémentaires consignés.
+- 8 modèles/outils spécialisés consignés séparément (6 précédents + Molmo 3 + PAN 2).
+- Total documentaire : 78 entrées (7 + 63 + 8).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 22 entrées documentaires pour atteindre 100.
+
+Ce total est un inventaire de familles et de modèles spécialisés, pas 78 moteurs opérationnels. Les variantes d'une même famille ne sont pas recomptées. Aucun service payant ni aucune facturation n'est autorisé.
