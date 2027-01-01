@@ -844,3 +844,34 @@ L'inventaire contenait déjà Ling 3.1 Flash, mais pas les deux autres séries q
 - Il reste 25 entrées documentaires pour atteindre 100.
 
 Ce total désigne des familles et outils répertoriés, pas 75 moteurs opérationnels. Les modèles Ring et Ming sont des poids téléchargeables, pas des services cloud gratuits confirmés. Aucune intégration payante ni facturation n'est autorisée.
+
+
+## Nouvelle vague de recherche — famille Arcee Neo (1er janvier 2027)
+
+| Famille | Organisation | Capacités documentées | Limites et statut |
+|---|---|---|---|
+| Arcee Neo | Arcee AI | Modèles de base orientés raisonnement, mathématiques, longues fenêtres de contexte et programmation ; Neo-Flash-Base consacre une part importante de son pré-entraînement au code et utilise une architecture à répétition de couches ; Neo-Lite-Base explore l'entraînement à très grande échelle | Neo-Flash-Base (426B) et Neo-Lite-Base (206B) sont deux membres de la même génération/famille, comptés une seule fois ; ce sont des modèles de base non ajustés pour le dialogue, pas des assistants prêts à l'emploi ; OpenMDW-1.1 ; téléchargements très volumineux ; aucun endpoint gratuit permanent vérifié ; non connectés et non testés |
+
+### Sources primaires et corroboration
+
+- Annonce technique officielle Arcee AI (1er janvier 2027) : https://www.arcee.ai/blog/introducing-neo-flash-base-and-neo-lite-base
+- Catalogue officiel Arcee : https://www.arcee.ai/open-source-catalog
+- Les fiches Hugging Face des checkpoints sont liées depuis l'annonce officielle. Les chiffres de performances restent des résultats publiés par Arcee et doivent être validés indépendamment avant toute sélection.
+
+### Déduplication et limites
+
+- Neo-Flash-Base et Neo-Lite-Base sont regroupés comme une seule famille, pas deux moteurs.
+- La famille Neo est distincte de Trinity, la génération précédente d'Arcee, et est explicitement annoncée comme la deuxième génération pré-entraînée.
+- Ces checkpoints sont des modèles de base : ils ne sont pas directement des chatbots instruction-tunés. Arcee indique prévoir des versions post-entraînées ultérieurement.
+- Les poids nécessitent des ressources matérielles considérables ; leur téléchargement gratuit ne signifie pas que leur exécution cloud est gratuite ni possible dans le Worker Cloudflare actuel.
+
+### Compteur consolidé après cette vague
+
+- 7 moteurs configurés dans le Worker.
+- 63 familles/candidats supplémentaires consignés (62 précédents + Arcee Neo).
+- 6 modèles/outils spécialisés consignés séparément.
+- Total documentaire : 76 entrées (7 + 63 + 6).
+- 0 moteur de cette nouvelle vague activé ou testé dans le Worker.
+- Il reste 24 entrées documentaires pour atteindre 100.
+
+Ce total désigne des familles et outils répertoriés, pas 76 moteurs opérationnels ou hébergés gratuitement. Aucune activation payante, aucun compte adulte et aucun moyen de paiement ne sont ajoutés.
