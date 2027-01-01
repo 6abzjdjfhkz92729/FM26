@@ -2,6 +2,10 @@ name: FM26 collaborative AI review
 
 on:
   workflow_dispatch:
+  schedule:
+    # Cloudflare Workers AI free quota resets at 00:00 UTC.
+    # Start shortly after reset; GitHub may delay scheduled jobs.
+    - cron: "7 0 * * *"
   push:
     branches: ["main"]
     paths:
