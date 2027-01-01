@@ -116,6 +116,7 @@
       connectionState = 'offline';
     }
     showState();
+    updateNotice();
   }
 
   const originalSend = ux && typeof ux.sendFree === 'function' ? ux.sendFree.bind(ux) : null;
