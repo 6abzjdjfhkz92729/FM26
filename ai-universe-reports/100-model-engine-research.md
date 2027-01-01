@@ -23,46 +23,57 @@ Règles de comptage :
 
 Les 193 profils du registre sont des rôles spécialisés répartis entre ces moteurs ; ils ne constituent pas 193 moteurs indépendants.
 
-## Résultat principal : Cloudflare Workers AI
+## Cloudflare Workers AI : catalogue et quota
 
-Le catalogue officiel Workers AI consulté affiche 55 modèles toutes tâches confondues. Il regroupe génération de texte, embeddings, classification, audio, image et autres tâches. Le chiffre 55 ne signifie donc pas 55 assistants conversationnels ou modèles de programmation.
+La page officielle consultée directement indique **55 modèles au total**, toutes tâches confondues. Une recherche filtrée avait renvoyé un chiffre différent ; le chiffre à retenir est celui de la page catalogue ouverte, soit 55. Les tâches comprennent texte, embeddings, classification, audio, image et autres catégories. Les 55 ne sont donc pas 55 assistants conversationnels.
 
-Le plan Workers Free comprend une allocation commune de 10 000 Neurons par jour. Elle est partagée entre les modèles et les appels du compte ; au-delà, les requêtes échouent sur le plan gratuit. Certains modèles exigent une méthode de paiement et doivent être exclus de notre configuration à 0 €.
+Le plan Workers Free comprend une allocation commune de **10 000 Neurons par jour**, partagée entre les modèles et les appels du compte. Au-delà, les requêtes échouent sur le plan gratuit ; elles ne basculent pas automatiquement en facturation. La page tarifaire donne un coût en Neurons par modèle : un modèle peut donc être utilisable gratuitement dans la limite quotidienne, mais cela ne signifie pas qu'il est illimité ou qu'il ne consomme aucun quota.
+
+Certains modèles exigent un moyen de paiement / un plan payant. Ils sont exclus de notre configuration à 0 €.
 
 Sources officielles :
 - https://developers.cloudflare.com/workers-ai/models/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
 - https://developers.cloudflare.com/workers-ai/platform/limits/
 
-## Nouveaux modèles Cloudflare à examiner
+## Candidats Cloudflare supplémentaires à étudier
 
-Ces modèles sont distincts des sept identifiants actuellement configurés. Leur présence au catalogue ne prouve pas qu'ils sont gratuits pour notre compte : le coût par modèle et les conditions du compte doivent être contrôlés avant tout appel. Aucun n'est déclaré actif.
+Les modèles ci-dessous sont listés au catalogue actuel et sont distincts des sept identifiants configurés. Le statut « candidat sous quota gratuit » signifie que la tarification est publiée et que le modèle ne figure pas dans la liste des modèles nécessitant un paiement obligatoire ; cela ne signifie pas qu'un appel a été testé depuis notre Worker.
 
-| Modèle | Identifiant exact | Intérêt | Statut |
+| Modèle | Identifiant | Utilité potentielle | Statut |
 |---|---|---|---|
-| Qwen2.5-Coder 32B | `@cf/qwen/qwen2.5-coder-32b-instruct` | Modèle spécialisé en programmation | Candidat prioritaire ; tarif unitaire affiché, quota Free à vérifier |
-| GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Raisonnement, tâches agentiques et développement | Candidat ; quota Free à vérifier |
-| Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Texte, vision et function calling | Candidat ; quota Free à vérifier |
-| Llama 3.2 Vision 11B | `@cf/meta/llama-3.2-11b-vision-instruct` | Analyse d'images et d'interfaces | Candidat ; quota Free à vérifier |
-| Llama 3.1 8B | `@cf/meta/llama-3.1-8b-instruct-fp8` | Assistant texte généraliste | Candidat ; quota Free à vérifier |
-| Mistral 7B Instruct | `@cf/mistral/mistral-7b-instruct-v0.2-lora` | Assistant texte léger | Candidat ; quota Free à vérifier |
-| Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Multilingue, spécialisé langues d'Asie du Sud-Est | Candidat ; quota Free à vérifier |
-| Llama Guard 3 8B | `@cf/meta/llama-guard-3-8b` | Classification de sécurité des prompts et réponses | Moteur spécialisé, pas un assistant de code |
-| Clairic | Identifiant à confirmer dans le catalogue | Extraction, calcul, estimation et prévision structurés | Aperçu ; disponibilité et quota à vérifier |
-| Clairic Flash | Identifiant à confirmer dans le catalogue | Décisions et sorties structurées rapides | Aperçu ; disponibilité et quota à vérifier |
-| Clef / Clef 2 / Clef Flash / Clef Omni | Identifiants à confirmer dans le catalogue | Modèles de décision multimodaux | Moteurs spécialisés ; ne pas les compter comme assistants de code |
-| PhoneLLM Mini Alpha 2 | Identifiant à confirmer dans le catalogue | Tâches d'agents vocaux | Spécialisé audio/voix |
-| EuroLLM 9B Instruct | Identifiant à confirmer ; accès sur formulaire | Texte multilingue européen | Accès soumis à demande ; ne pas compter avant validation |
-| Apertus 1.5 8B | Identifiant à confirmer ; accès sur formulaire | Texte multilingue et ouvert | Accès soumis à demande ; ne pas compter avant validation |
+| Qwen2.5-Coder 32B | `@cf/qwen/qwen2.5-coder-32b-instruct` | Programmation spécialisée, candidat prioritaire | Candidat sous quota gratuit ; non testé |
+| GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Raisonnement, développement, tâches agentiques | Candidat sous quota gratuit ; non testé |
+| Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Assistant multimodal, compréhension de texte et images | Candidat sous quota gratuit ; non testé |
+| Llama 3.2 Vision 11B | `@cf/meta/llama-3.2-11b-vision-instruct` | Analyse visuelle et captures d'écran | Candidat sous quota gratuit ; non testé |
+| Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Langues d'Asie du Sud-Est et tâches multilingues | Candidat sous quota gratuit ; non testé |
+| Llama Guard 3 8B | `@cf/meta/llama-guard-3-8b` | Classification de sécurité des prompts et réponses | Spécialisé sécurité, non destiné au codage ; non testé |
+| Clairic | `@cf/cloudflare/clairic` | Extraction, calcul, estimation et prévision structurés | Aperçu spécialisé ; non testé |
+| Clairic Flash | `@cf/cloudflare/clairic-flash` | Décisions structurées rapides | Aperçu spécialisé ; non testé |
+| Clef | `@cf/cloudflare/clef` | Décisions multimodales structurées | Spécialisé ; non testé |
+| Clef 2 | `@cf/cloudflare/clef-2` | Décisions multimodales, plusieurs images | Spécialisé ; non testé |
+| Clef Flash | `@cf/cloudflare/clef-flash` | Décisions multimodales rapides | Spécialisé ; non testé |
+| Clef Omni | `@cf/cloudflare/clef-omni` | Décisions multimodales texte/image/audio/vidéo | Spécialisé ; non testé |
+| PhoneLLM Mini Alpha 2 | `@cf/daily-co/phonellm-mini-alpha-2` | Agents conversationnels vocaux | Spécialisé voix ; non testé |
+| Mistral 7B Instruct v0.2 LoRA | `@cf/mistral/mistral-7b-instruct-v0.2-lora` | Assistant texte léger | Catalogue confirmé ; tarif exact non retrouvé dans la table tarifaire, à vérifier avant test |
 
-Fiches officielles détaillées :
+Ces modèles ont des identifiants distincts des sept modèles actuels. Les modèles Clairic/Clef sont des moteurs de décision spécialisés, pas des développeurs de code. PhoneLLM est orienté voix. Llama Guard est un classificateur de sécurité. Il faudra garder des catégories séparées dans le compteur AI Universe.
+
+Fiches officielles :
 - Qwen2.5-Coder : https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
 - GPT-OSS 120B : https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
 - Llama 4 Scout : https://developers.cloudflare.com/workers-ai/models/llama-4-scout-17b-16e-instruct/
-- Mistral 7B : https://developers.cloudflare.com/workers-ai/models/mistral-7b-instruct-v0.2-lora/
-- Gemma SEA-LION : https://developers.cloudflare.com/workers-ai/models/gemma-sea-lion-v4-27b-it/
+- Mistral 7B v0.2 LoRA : https://developers.cloudflare.com/workers-ai/models/mistral-7b-instruct-v0.2-lora/
 
-## Modèles à exclure du plan gratuit
+## Accès soumis à demande
+
+Le catalogue liste également :
+- Apertus 1.5 8B : `@cf/swiss-ai/apertus-1.5-8b` (accès par formulaire)
+- EuroLLM 9B Instruct : `@cf/utter-project/eurollm-9b-it` (accès par formulaire)
+
+Ils ne seront pas comptés comme disponibles tant que l'accès n'est pas officiellement accordé. Aucune démarche de contournement n'est prévue.
+
+## Modèles à exclure du plan gratuit ou à surveiller
 
 La page de prix Cloudflare indique explicitement que plusieurs modèles nécessitent une méthode de paiement ou un plan payant, notamment :
 - `@cf/moonshotai/kimi-k2.6`
@@ -72,32 +83,37 @@ La page de prix Cloudflare indique explicitement que plusieurs modèles nécessi
 - `@cf/zai-org/glm-5.3-flash`
 - `@cf/deepseek-ai/deepseek-v4-flash-0731`
 - `@cf/deepseek-ai/deepseek-v4.1-flash-1017`
+- `@cf/deepseek-ai/deepseek-v4.1-flash-1214`
 - `@cf/deepseek-ai/deepseek-v4-pro-0813`
 - `@cf/thinkingmachines/inkling-2-small`
 
 Ils ne doivent pas être activés dans AI Universe tant que la règle du projet reste « 0 € et aucun moyen de paiement ».
 
-## Vérification des fournisseurs externes
+Cloudflare a également publié une liste de dépréciations prévues au 20 novembre 2026. Les anciens identifiants suivants ne doivent pas être ajoutés au registre actif : DeepSeek R1 Distill Qwen 32B, Nemotron 3 120B, DeepSeek V4 Flash 0731, DeepSeek V4 Pro 0813, QwQ 32B, Qwen3 30B A3B FP8, et plusieurs anciens modèles Llama/Gemma. Vérifier toujours le catalogue courant plutôt que reprendre d'anciens tutoriels.
 
-Certains services API étudiés dans les recherches précédentes imposent contractuellement un âge minimum de 18 ans. Ils ne seront donc pas proposés pour l'accès ou l'intégration dans ce projet. Une offre affichée à 0 $ ne suffit pas à rendre un service utilisable si ses conditions d'éligibilité ne sont pas remplies.
+Sources :
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+- https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
 
-Les fournisseurs dont les conditions d'âge ou d'usage ne sont pas clairement établies restent en attente et ne sont ni comptés ni intégrés. Aucun contournement de limite d'âge, de vérification ou de paiement n'est envisagé.
+## Fournisseurs externes et conditions d'âge
+
+Les services externes dont les conditions d'âge minimum ne permettent pas l'utilisation par un mineur ne seront pas proposés pour l'accès ou l'intégration. Les services dont les conditions ne sont pas claires restent en attente. Aucun contournement de limite d'âge, de vérification ou de paiement n'est envisagé.
 
 ## Conclusion honnête
 
 - Moteurs configurés : 7.
 - Profils spécialisés : 193, mais ils ne sont pas des moteurs supplémentaires.
 - Catalogue Cloudflare officiel : 55 modèles toutes tâches confondues.
-- Candidats supplémentaires repérés dans le catalogue Cloudflare : plusieurs, dont Qwen2.5-Coder 32B et GPT-OSS 120B.
-- Nouveaux modèles testés depuis le Worker dans cette recherche : 0.
+- Candidats Cloudflare supplémentaires listés ci-dessus : 14, dont plusieurs spécialisés et un modèle dont le tarif exact reste à vérifier.
+- Candidats supplémentaires testés depuis le Worker dans cette recherche : 0.
 - Objectif de 100 moteurs actifs gratuits : non atteint et non démontré.
 
-Avec le catalogue Cloudflare seul, atteindre 100 moteurs distincts actifs est impossible : son catalogue actuel compte 55 modèles au total, toutes tâches confondues. Les quotas gratuits sont en outre partagés. Il faut donc distinguer un objectif de 100 modèles répertoriés d'un objectif de 100 modèles réellement actifs.
+Le catalogue Cloudflare seul ne permet pas d'atteindre 100 moteurs distincts actifs : il contient 55 modèles au total, toutes tâches confondues. Le quota gratuit de 10 000 Neurons/jour est partagé. Il faut donc distinguer un objectif de 100 modèles répertoriés d'un objectif de 100 modèles réellement actifs.
 
 ## Étapes suivantes
-1. Examiner chaque candidat Cloudflare dans le tableau de bord du compte existant, sans activer de facturation.
-2. Tester un seul modèle à la fois, avec une requête courte et un contrôle du compteur de Neurons.
-3. Ajouter uniquement les modèles dont le test fonctionne et dont le coût reste couvert par l'allocation gratuite.
+1. Examiner chaque candidat dans le compte Cloudflare existant, sans activer de facturation.
+2. Prioriser Qwen2.5-Coder 32B et GPT-OSS 120B pour un test de développement, puis les autres modèles généralistes.
+3. Tester un seul modèle à la fois, avec une requête courte et un contrôle du compteur de Neurons.
 4. Mettre à jour le registre avec quatre états séparés : `catalogue`, `gratuit vérifié`, `appel réussi`, `actif dans AI Universe`.
 5. Continuer la recherche de modèles ouverts pouvant être exécutés localement, si le matériel disponible le permet, sans prétendre qu'ils sont hébergés ou actifs dans le Worker.
 
