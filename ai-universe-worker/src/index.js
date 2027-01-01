@@ -59,12 +59,10 @@ async function askModel(env, model, messages) {
   }
   const options = {
     messages,
-    max_tokens: 300,
+    max_tokens: 500,
     temperature: 0.65
   };
-  if (model === MODEL_ONE) {
-    options.chat_template_kwargs = { enable_thinking: false };
-  }
+  options.chat_template_kwargs = { enable_thinking: false };
   const result = await env.AI.run(model, options);
   return extractText(result);
 }
