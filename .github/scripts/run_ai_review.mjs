@@ -55,7 +55,8 @@ function saveReport(sections, totalBatches, status, extra = "") {
   const report = [
     "# FM26 — Débat complet AI Universe",
     "",
-    "- Code actif transmis par lots à Gemma 4 et GLM-4.7-Flash.",
+    "- Conseil AI Universe : 20 sièges de spécialistes répartis sur les modèles disponibles.",
+    "- Les sièges partageant un même modèle ne sont pas 20 fournisseurs indépendants.",
     "- Lots prévus : " + totalBatches,
     "- Lots traités : " + sections.length,
     "- État : " + status,
@@ -73,6 +74,18 @@ function saveReport(sections, totalBatches, status, extra = "") {
       "#### GLM-4.7-Flash — critique de Gemma",
       "",
       item.glm || item.warning || "Aucune réponse.",
+      "",
+      "#### Contributions des 20 spécialistes",
+      "",
+      ...(item.agents || []).flatMap(agent => [
+        "##### " + agent.speaker + " — " + (agent.agentIds || []).join(", "),
+        "",
+        agent.text || agent.warning || "Aucune réponse.",
+        ""
+      ]),
+      item.agentWarnings && item.agentWarnings.length
+        ? "**Sièges non répondus :** " + item.agentWarnings.join(" ; ")
+        : "",
       "",
       "---",
       ""
@@ -132,7 +145,9 @@ for (let i = 0; i < batches.length; i++) {
       files: batches[i].map(file => file.name),
       gemma: data.gemma_proposal || "Aucune proposition reçue.",
       glm: data.glm_review || "",
-      warning: data.warning || ""
+      warning: data.warning || "",
+      agents: data.agent_contributions || [],
+      agentWarnings: data.agent_warnings || []
     });
     saveReport(sections, batches.length, i + 1 === batches.length ? "terminé" : "en cours");
     console.log("Lot " + (i + 1) + "/" + batches.length + " terminé.");
