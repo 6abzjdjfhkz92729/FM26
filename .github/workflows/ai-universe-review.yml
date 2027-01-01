@@ -35,11 +35,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ai-universe-reports/last-review.md
-          git commit -m "Save collaborative AI review of FM26" || echo "No report changes to commit"
+          cp ai-universe-reports/last-review.md /tmp/fm26-ai-review.md
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main
+            git reset --hard origin/main
+            cp /tmp/fm26-ai-review.md ai-universe-reports/last-review.md
+            git add ai-universe-reports/last-review.md
+            git commit -m "Save collaborative AI review of FM26" || echo "No report changes to commit"
             if git push; then
               exit 0
             fi
