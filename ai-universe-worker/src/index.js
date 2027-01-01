@@ -108,6 +108,91 @@ export default {
       }, 200, origin, allowedOrigin);
     }
 
+    if (request.method === "POST" && url.pathname === "/dev-review") {
+      if (!checkRateLimit(request)) {
+        return response({ ok: false, error: "Trop de demandes rapprochées. Attends une minute avant de réessayer." }, 429, origin, allowedOrigin);
+      }
+      if (!env.AI || typeof env.AI.run !== "function") {
+        return response({ ok: false, error: "Workers AI n'est pas disponible. Aucun service payant ne sera appelé." }, 503, origin, allowedOrigin);
+      }
+      let rawReview = "";
+      try {
+        rawReview = await request.text();
+        if (rawReview.length > 18_000) {
+          return response({ ok: false, error: "Le dossier de revue est trop volumineux." }, 413, origin, allowedOrigin);
+        }
+      } catch (_) {
+        return response({ ok: false, error: "Impossible de lire le dossier de revue." }, 400, origin, allowedOrigin);
+      }
+      let reviewInput;
+      try { reviewInput = JSON.parse(rawReview); }
+      catch (_) { return response({ ok: false, error: "Format de revue invalide." }, 400, origin, allowedOrigin); }
+
+      const task = cleanText(reviewInput.task, 700).trim() || "Auditer FM26 et proposer les améliorations les plus utiles.";
+      const files = Array.isArray(reviewInput.files) ? reviewInput.files.slice(0, 3).map(file => ({
+        name: cleanText(file && file.name, 100),
+        content: cleanText(file && file.content, 4500)
+      })).filter(file => file.name && file.content) : [];
+      if (!files.length) {
+        return response({ ok: false, error: "Aucun fichier de code exploitable n'a été fourni." }, 400, origin, allowedOrigin);
+      }
+      const sourceBundle = files.map(file => "FICHIER : " + file.name + "\n" + file.content).join("\n\n---\n\n");
+      const devPrompt = [
+        "Tu es Gemma 4, développeur senior chargé d'auditer le jeu de management de football FM26.",
+        "Mission : " + task,
+        "Analyse uniquement le code fourni. Cherche les bugs probables, les incohérences de simulation football, les problèmes UX et les améliorations à fort impact.",
+        "Priorise au maximum 5 points. Pour chaque point : fichier, zone ou fonction concernée, problème, proposition précise, risque de régression et test manuel à faire.",
+        "N'invente pas de tests exécutés, de fonctions absentes ou de résultats. Si une information manque, dis-le.",
+        "Réponds en français, en Markdown concis. Ne fournis pas de secret et ne demande jamais de clé API.",
+        "\\nCODE SOURCE :\\n" + sourceBundle
+      ].join("\\n");
+
+      let proposal;
+      try {
+        proposal = await askModel(env, MODEL_ONE, [
+          { role: "system", content: "Tu analyses du code de jeu. Sois précis, prudent et orienté tests." },
+          { role: "user", content: devPrompt }
+        ]);
+      } catch (error) {
+        return response({ ok: false, stage: "gemma", error: friendlyError(error) }, 503, origin, allowedOrigin);
+      }
+
+      const reviewPrompt = [
+        "Tu es GLM-4.7-Flash, relecteur indépendant du projet FM26.",
+        "Mission initiale : " + task,
+        "Code fourni :",
+        sourceBundle,
+        "Proposition de Gemma :",
+        proposal,
+        "Conteste les affirmations fragiles, repère les erreurs techniques et les risques de régression. Garde les idées utiles.",
+        "Termine par une synthèse révisée avec : Priorités, Points à vérifier, Tests recommandés. Au maximum 5 changements. Ne prétends pas avoir exécuté le code ou les tests.",
+        "Réponds en français, en Markdown concis."
+      ].join("\\n");
+
+      try {
+        const critique = await askModel(env, MODEL_TWO, [{ role: "user", content: reviewPrompt }]);
+        return response({
+          ok: true,
+          mode: "development-collaboration",
+          models: [MODEL_ONE, MODEL_TWO],
+          gemma_proposal: proposal,
+          glm_review: critique,
+          files_reviewed: files.map(file => file.name),
+          note: "Deux réponses réelles des modèles Workers AI. Les tests de code restent à exécuter séparément."
+        }, 200, origin, allowedOrigin);
+      } catch (error) {
+        return response({
+          ok: true,
+          partial: true,
+          mode: "development-collaboration",
+          models: [MODEL_ONE],
+          gemma_proposal: proposal,
+          warning: "Gemma a répondu, mais GLM n'a pas terminé : " + friendlyError(error),
+          files_reviewed: files.map(file => file.name)
+        }, 200, origin, allowedOrigin);
+      }
+    }
+
     if (request.method !== "POST" || url.pathname !== "/chat") {
       return response({ ok: false, error: "Route inconnue." }, 404, origin, allowedOrigin);
     }
