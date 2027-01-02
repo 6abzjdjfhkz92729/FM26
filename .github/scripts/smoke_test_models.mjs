@@ -9,7 +9,7 @@ const candidates = [
   { name: "GPT-OSS 120B", role: "developer-generalist" },
   { name: "Llama 4 Scout", role: "general-multimodal" },
   { name: "Gemma SEA-LION 27B", role: "multilingual" },
-  { name: "Google Gemma 3 12B", role: "general" },
+  { name: "Llama Guard 3 8B", role: "safety-classification" },
   { name: "Llama 3.2 Vision 11B (text)", role: "vision-text-chat" },
   { name: "PhoneLLM Mini Alpha 2", role: "voice-agent-text" }
 ];
