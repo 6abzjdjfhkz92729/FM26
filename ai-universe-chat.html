@@ -39,8 +39,27 @@ button{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color
 </main>
 <script>
 const endpoint="https://fm26-ai-universe.credonpourleboulot.workers.dev/chat";
+const modelSelect=document.getElementById("model");
+async function loadModelOptions(){
+  try{
+    const response=await fetch(endpoint.replace("/chat","/models"));
+    const data=await response.json();
+    if(!response.ok||!data.ok||!Array.isArray(data.selectable_chat_models)) throw new Error("Liste indisponible");
+    for(const model of data.selectable_chat_models){
+      if([...modelSelect.options].some(option=>option.value===model.id)) continue;
+      const option=document.createElement("option");
+      option.value=model.id;
+      option.textContent=model.name+" — essai non validé";
+      modelSelect.append(option);
+    }
+    statusBox.textContent="Liste des moteurs chargée. Les modèles marqués « essai non validé » sont sélectionnables pour un test individuel, mais ne sont pas déclarés actifs.";
+  }catch(_){
+    statusBox.textContent="Liste locale affichée ; impossible de récupérer les nouveaux moteurs pour le moment.";
+  }
+}
+loadModelOptions();
 const form=document.getElementById("chatForm"),promptBox=document.getElementById("prompt"),messages=document.getElementById("messages"),statusBox=document.getElementById("status"),send=document.getElementById("send");
 const history=[];
 function addMessage(speaker,text,user=false){const welcome=messages.querySelector(".welcome");if(welcome)welcome.remove();const el=document.createElement("article");el.className="msg"+(user?" user":"");const title=document.createElement("div");title.className="speaker";title.textContent=speaker;const body=document.createElement("div");body.textContent=text;el.append(title,body);messages.append(el);messages.scrollTop=messages.scrollHeight}
-form.addEventListener("submit",async e=>{e.preventDefault();const message=promptBox.value.trim();if(!message)return;addMessage("Toi",message,true);history.push({role:"user",content:message});promptBox.value="";send.disabled=true;statusBox.textContent="Les IA préparent leurs réponses…";try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,modelId:document.getElementById("model").value,thread:{name:document.getElementById("name").value.trim()||"AI Universe",role:document.getElementById("role").value},context:{project:"AI Universe / FM26"},history:history.slice(-8)})});let data;try{data=await res.json()}catch{throw new Error("Réponse illisible du serveur (HTTP "+res.status+").")}if(!res.ok||!data.ok)throw new Error(data.error||("Erreur serveur HTTP "+res.status));for(const item of (data.messages||[])){addMessage(item.speaker||"IA",item.text||"");history.push({role:"assistant",content:(item.speaker||"IA")+": "+(item.text||"")})}statusBox.textContent=data.warning||"Réponses reçues. Tu peux continuer la conversation."; }catch(err){addMessage("Erreur",err.message);statusBox.textContent="Vérifie que le service est disponible. Si le quota Cloudflare est atteint, les réponses reprendront après réinitialisation du quota."}finally{send.disabled=false;promptBox.focus()}});
+form.addEventListener("submit",async e=>{e.preventDefault();const message=promptBox.value.trim();if(!message)return;addMessage("Toi",message,true);history.push({role:"user",content:message});promptBox.value="";send.disabled=true;statusBox.textContent="Les IA préparent leurs réponses…";try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,app:"ai-universe",modelId:document.getElementById("model").value,thread:{name:document.getElementById("name").value.trim()||"AI Universe",role:document.getElementById("role").value},context:{project:"AI Universe / FM26"},history:history.slice(-8)})});let data;try{data=await res.json()}catch{throw new Error("Réponse illisible du serveur (HTTP "+res.status+").")}if(!res.ok||!data.ok)throw new Error(data.error||("Erreur serveur HTTP "+res.status));for(const item of (data.messages||[])){addMessage(item.speaker||"IA",item.text||"");history.push({role:"assistant",content:(item.speaker||"IA")+": "+(item.text||"")})}statusBox.textContent=data.warning||"Réponses reçues. Tu peux continuer la conversation."; }catch(err){addMessage("Erreur",err.message);statusBox.textContent="Vérifie que le service est disponible. Si le quota Cloudflare est atteint, les réponses reprendront après réinitialisation du quota."}finally{send.disabled=false;promptBox.focus()}});
 </script></body></html>
