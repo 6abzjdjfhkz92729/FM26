@@ -63,3 +63,30 @@ Un script de smoke test a aussi été ajouté pour quatre candidats (Qwen2.5-Cod
 - Les 4 candidats du nouveau smoke test restent en attente de résultats.
 
 Les profils spécialisés demeurent des rôles et non des moteurs distincts. Aucune facturation ou bascule payante n'a été activée.
+
+
+## Mise à jour finale du déploiement — 2 janvier 2027
+
+### Déploiement technique
+- Le Worker AI Universe a été redéployé avec succès depuis GitHub Actions.
+- La route de test privée est maintenant authentifiée avec un jeton OpenID Connect émis par GitHub Actions, vérifié par signature et limité au dépôt, à la branche `main` et au workflow de déploiement.
+- Aucun secret de test temporaire n'est conservé dans le Worker.
+- Le test passe désormais l'authentification et atteint réellement le binding Workers AI.
+
+### Résultat de test réel
+Le dernier smoke test a reçu HTTP 200 du Worker et a tenté le premier candidat :
+- Qwen2.5-Coder 32B : `blocked-quota`. Cloudflare a renvoyé le message indiquant que le quota gratuit est atteint ou momentanément indisponible.
+- GPT-OSS 120B : `not-run`, arrêté avant appel pour éviter de répéter les appels après l'erreur de quota.
+- Llama 4 Scout : `not-run`, même raison.
+- Gemma SEA-LION 27B : `not-run`, même raison.
+
+Résultat : **0/4 appels réussis**. Un appel réel a été tenté sur Qwen2.5-Coder, mais il n'a pas produit de réponse exploitable en raison du quota. Aucun service payant ni basculement de facturation n'a été utilisé.
+
+### Compteur actuel — interprétation correcte
+- **11/100 identifiants configurés dans le registre du Worker** : les 7 entrées initiales et 4 candidats supplémentaires enregistrés.
+- Parmi ces 11, les 4 nouvelles entrées sont `configured-awaiting-quota-test` et `routable: false`.
+- **0 nouveau modèle validé par un appel réussi** lors de cette session.
+- **0 nouveau modèle activé dans le routage normal**.
+- Le compteur runtime `active_verified` reste à 0 et `configured_recently_tested` reste à 0.
+
+Les 4 nouveaux identifiants figurent donc dans la configuration, mais ne doivent pas être présentés comme des moteurs IA actifs. La prochaine étape nécessite une nouvelle disponibilité du quota gratuit avant de relancer les appels, sans activer de paiement.
