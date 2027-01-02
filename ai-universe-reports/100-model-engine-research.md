@@ -1216,3 +1216,23 @@ Cette vague complète le seuil documentaire de 100 entrées. Elle ajoute deux fa
 - Objectif documentaire de 100 atteint ; l'intégration, les tests de qualité, la compatibilité et le coût d'inférence restent à faire.
 
 Ce total désigne 100 familles et modèles spécialisés documentés, pas 100 moteurs actifs, indépendants ou hébergés gratuitement. Les variantes et dérivés ne sont pas artificiellement recomptés. Aucune intégration payante ni facturation n'est autorisée.
+
+
+## Mise à jour du registre — 2 janvier 2027
+
+Trois modèles spécialisés supplémentaires ont été repérés dans le catalogue officiel Cloudflare et ajoutés au registre Worker en statut candidat, sans routage automatique ni appel d'inférence :
+
+| Modèle | Identifiant | Fonction | État |
+|---|---|---|---|
+| Moondream 3.1 9B A2B | `@cf/moondream/moondream3.1-9B-A2B` | Compréhension d'images, questions visuelles et détection | Candidat spécialisé, non testé |
+| Whisper Large V3 Turbo | `@cf/openai/whisper-large-v3-turbo` | Transcription audio et traduction vocale | Candidat spécialisé, adaptateur audio requis |
+| Qwen3 Embedding 0.6B | `@cf/qwen/qwen3-embedding-0.6b` | Embeddings pour recherche sémantique et classement | Candidat spécialisé, non conversationnel |
+
+Ces entrées ne sont pas comptées comme moteurs de chat généralistes. Aucun appel n'a été lancé et aucun statut « actif » ou « gratuit testé » n'est revendiqué. La disponibilité catalogue ne garantit ni le quota restant du compte ni une réponse réussie depuis le Worker.
+
+Sources officielles :
+- https://developers.cloudflare.com/workers-ai/models/moondream3.1-9B-A2B/
+- https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/
+- https://developers.cloudflare.com/workers-ai/models/qwen3-embedding-0.6b/
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+
