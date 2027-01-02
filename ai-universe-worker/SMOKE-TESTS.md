@@ -3,14 +3,14 @@
 The deployment workflow performs a bounded smoke-test pass after deploying the Worker.
 
 - Candidate models are tested sequentially through the Cloudflare Workers AI REST API.
-- Each candidate receives one fixed, short prompt with `max_tokens: 8`.
+- Candidates run sequentially. The two programming-priority models receive a short JavaScript function task with a 64-token cap; the other five receive an 8-token availability check.
 - Tests use the existing Cloudflare Actions token and account ID secrets; no secrets are written to the repository or logs.
 - The script records only status, HTTP code and a short response/error excerpt.
 - The script stops after a quota or permission error.
-- A successful smoke test means only that one short inference call worked. It does not automatically add the model to normal chat routing.
+- For the two programming-priority models, success also requires a minimal check that the answer contains the requested `isEven` function. A successful smoke test still does not automatically mark a model active or recently tested in the live registry.
 - Nothing in this workflow enables paid billing or paid fallback.
 
-Current candidate set: Qwen2.5-Coder 32B, GPT-OSS 120B, Llama 4 Scout and Gemma SEA-LION 27B.
+Current candidate set (programming priority first): Qwen2.5-Coder 32B, GPT-OSS 120B, Llama 4 Scout, Gemma SEA-LION 27B, Google Gemma 3 12B, Llama 3.2 Vision 11B (text adapter), and PhoneLLM Mini Alpha 2.
 
 
 ## CI execution path
