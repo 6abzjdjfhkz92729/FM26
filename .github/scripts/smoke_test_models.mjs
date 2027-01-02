@@ -5,10 +5,19 @@ const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
 const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
 const oidcAudience = "fm26-ai-universe-smoke-test";
 const candidates = [
+  { name: "Google Gemma 4 26B A4B", role: "general" },
+  { name: "Z.AI GLM-4.7-Flash", role: "general-code" },
+  { name: "Qwen 3.8 27B", role: "general-code" },
+  { name: "OpenAI GPT-OSS 20B", role: "general-code" },
+  { name: "IBM Granite 4.0 H Micro", role: "general" },
+  { name: "Meta Llama 3.3 70B", role: "general" },
+  { name: "Mistral Small 3.1 24B", role: "general" },
   { name: "Qwen2.5-Coder 32B", role: "code" },
-  { name: "GPT-OSS 120B", role: "reasoning-code" },
-  { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "OpenAI GPT-OSS 120B", role: "reasoning-code" },
+  { name: "Meta Llama 4 Scout", role: "general-multimodal" },
+  { name: "Gemma SEA-LION V4 27B", role: "multilingual" },
+  { name: "Meta Llama 3.1 8B Fast", role: "general-light" },
+  { name: "Meta Llama 3.1 70B Fast", role: "general-high" }
 ];
 const results = [];
 let endpointError = "";
