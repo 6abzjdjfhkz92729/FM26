@@ -7,6 +7,12 @@ on:
       - "ai-universe-worker/**"
       - ".github/workflows/ai-universe-worker.yml"
   workflow_dispatch:
+    inputs:
+      run_model_smoke_tests:
+        description: "Run short model calls (uses the shared free daily Neurons quota)"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: fm26-ai-universe-worker-deploy
@@ -38,10 +44,11 @@ jobs:
         run: sleep 4
       - name: Smoke-test four candidates through the Worker AI binding
         id: smoke-test
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_model_smoke_tests == true }}
         continue-on-error: true
         run: node .github/scripts/smoke_test_models.mjs
       - name: Save smoke-test report
-        if: ${{ always() }}
+        if: ${{ always() && steps.smoke-test.outcome != 'skipped' }}
         shell: bash
         run: |
           set -euo pipefail
