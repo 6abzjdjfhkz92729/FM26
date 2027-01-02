@@ -53,7 +53,6 @@ const messages=document.getElementById("messages");
 const statusBox=document.getElementById("status");
 const send=document.getElementById("send");
 const history=[];
-const verifiedRemoteModels=new Set();
 
 const LOCAL_MODELS={
   "local-webgpu-qwen-coder-05":{
@@ -159,7 +158,9 @@ async function loadLocalCoder(modelKey){
       max_tokens:120
     });
     const output=String(probe?.choices?.[0]?.message?.content||"");
-    const codeValid=/(?:function\s+isEven\s*\(\s*n\s*\)|(?:const|let|var)\s+isEven\s*=\s*(?:\(\s*n\s*\)|n)\s*=>)/.test(output);
+    const hasFunction=/(?:function\s+isEven\s*\(\s*n\s*\)|(?:const|let|var)\s+isEven\s*=\s*(?:\(\s*n\s*\)|n)\s*=>)/.test(output);
+    const hasParityLogic=/(?:%\s*2|&\s*1)/.test(output);
+    const codeValid=hasFunction&&hasParityLogic;
     if(!codeValid){
       throw new Error("Le modèle a répondu, mais le test de génération de fonction JavaScript n'a pas été validé.");
     }
@@ -239,7 +240,6 @@ form.addEventListener("submit",async event=>{
         history.push({role:"assistant",content:(item.speaker||"IA")+": "+(item.text||"")});
       }
       if(modelId!=="collaboration"&&modelId!=="council"){
-        verifiedRemoteModels.add(modelId);
         const option=[...modelSelect.options].find(item=>item.value===modelId);
         if(option)option.textContent=option.textContent.replace(" — appel non vérifié","")+" — réponse reçue sur cette session";
       }
