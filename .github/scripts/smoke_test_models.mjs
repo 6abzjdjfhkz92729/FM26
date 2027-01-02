@@ -5,10 +5,18 @@ const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
 const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
 const oidcAudience = "fm26-ai-universe-smoke-test";
 const candidates = [
+  { name: "Google Gemma 4 26B A4B", role: "general" },
+  { name: "Z.AI GLM-4.7-Flash", role: "general-code" },
+  { name: "Qwen 3.8 27B", role: "general-code" },
+  { name: "OpenAI GPT-OSS 20B", role: "general-code" },
+  { name: "IBM Granite 4.0 H Micro", role: "general" },
+  { name: "Meta Llama 3.3 70B", role: "general" },
+  { name: "Mistral Small 3.1 24B", role: "general" },
   { name: "Qwen2.5-Coder 32B", role: "code" },
   { name: "GPT-OSS 120B", role: "reasoning-code" },
   { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "Gemma SEA-LION 27B", role: "multilingual" },
+  { name: "PhoneLLM Mini Alpha 2", role: "voice-agent-text" }
 ];
 const results = [];
 let endpointError = "";
@@ -25,6 +33,13 @@ try {
   }
   const availableIds = new Set(registryData.selectable_chat_models.map(model => model.id));
   const expectedIds = [
+    "@cf/google/gemma-4-26b-a4b-it",
+    "@cf/zai-org/glm-4.7-flash",
+    "@cf/qwen/qwen3.8-27b",
+    "@cf/openai/gpt-oss-20b",
+    "@cf/ibm-granite/granite-4.0-h-micro",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/mistralai/mistral-small-3.1-24b-instruct",
     "@cf/qwen/qwen2.5-coder-32b-instruct",
     "@cf/openai/gpt-oss-120b",
     "@cf/meta/llama-4-scout-17b-16e-instruct",
@@ -33,7 +48,7 @@ try {
   ];
   const missing = expectedIds.filter(id => !availableIds.has(id));
   if (missing.length) throw new Error("Modèles manquants dans /models : " + missing.join(", "));
-  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 5 nouveaux moteurs manuels sont bien publiés.";
+  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 12 moteurs du lot de test sont bien publiés.";
   console.log("Worker registry preflight OK: " + registrySummary);
 } catch (error) {
   registrySummary = "Échec : " + String(error?.message || error).slice(0, 180);
