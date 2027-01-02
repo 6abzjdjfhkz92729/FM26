@@ -3,9 +3,9 @@ Date : 2 janvier 2027
 
 ## État réel du registre
 
-Le Worker contient 7 modèles initiaux et 7 identifiants supplémentaires déclarés routables pour une sélection individuelle, soit **14 identifiants de chat sélectionnables dans le registre**. Ce total ne correspond pas à 14 familles distinctes : GPT-OSS 120B est une variante de GPT-OSS 20B ; Llama 3.1 8B et 70B sont deux tailles de la même famille. Les familles nouvelles réellement représentées par les modèles routables sont Qwen2.5-Coder, Llama 4, SEA-LION, Llama 3.1 et PhoneLLM. Les modèles déjà présents et les variantes ne sont pas comptés deux fois.
+Le Worker contient 7 modèles initiaux et 6 identifiants supplémentaires déclarés routables pour une sélection individuelle, soit **13 identifiants de chat sélectionnables dans le registre**. Ce total ne correspond pas à 14 familles distinctes : GPT-OSS 120B est une variante de GPT-OSS 20B ; Llama 3.1 8B et 70B sont deux tailles de la même famille. Les familles nouvelles réellement représentées par les modèles routables sont Qwen2.5-Coder, Llama 4, SEA-LION, Llama 3.1 et PhoneLLM. Les modèles déjà présents et les variantes ne sont pas comptés deux fois.
 
-### Sept identifiants supplémentaires routables (non testés)
+### Six identifiants supplémentaires routables (non testés)
 
 | Modèle | Identifiant Workers AI | Famille distincte par rapport aux 7 initiaux ? | Statut |
 |---|---|---|---|
@@ -13,8 +13,7 @@ Le Worker contient 7 modèles initiaux et 7 identifiants supplémentaires décla
 | GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Non, famille GPT-OSS déjà représentée | Sélectionnable, appel réel requis |
 | Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Oui | Sélectionnable, appel réel requis |
 | Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Oui | Sélectionnable, appel réel requis |
-| Llama 3.1 8B Fast | `@cf/meta/llama-3.1-8b-instruct-fp8-fast` | Oui | Sélectionnable, appel réel requis |
-| Llama 3.1 70B Fast | `@cf/meta/llama-3.1-70b-instruct-fp8-fast` | Non, même famille Llama 3.1 que le 8B | Sélectionnable, appel réel requis |
+| Mistral 7B Instruct v0.2 LoRA | `@cf/mistral/mistral-7b-instruct-v0.2-lora` | Non, famille Mistral déjà représentée | Sélectionnable dans le registre, tarif à confirmer avant tout appel |
 | PhoneLLM Mini Alpha 2 | `@cf/daily-co/phonellm-mini-alpha-2` | Oui | Entrée texte documentée ; sélectionnable, appel réel requis |
 
 **Mistral 7B Instruct v0.2 LoRA n'est pas routable** : son prix exact n'est pas confirmé dans la documentation tarifaire consultée. Il reste dans le registre comme candidat bloqué par vérification de coût. Ne pas le compter parmi les 7 identifiants supplémentaires routables.
@@ -98,3 +97,8 @@ Cloudflare indique que ces modèles ont été dépréciés le 20 novembre 2026 e
 ## Contrôle du déploiement précédent
 
 Le déploiement Worker du commit précédent est terminé avec succès (workflow `53293637281`). Le contrôle de syntaxe du commit de registre précédent est réussi (workflow `53293656031`). Le déploiement Pages de ce commit a été annulé par GitHub Actions lors de l'arrivée d'un commit plus récent ; le déploiement Pages de la version courante doit donc être confirmé séparément.
+
+
+## Correction de cohérence du registre
+
+Une tentative précédente d'ajout de lignes de dépréciation a introduit une erreur de syntaxe dans le Worker. Le contrôle qualité l'a détectée ; le fichier source a été restauré à la dernière version validée dans le commit `7f4ab90c2afe9c9f034a4400b2505aecbe2c263d`. La liste de candidats dépréciés déjà présente dans le registre est conservée. Le nouveau déploiement doit réussir avant que la correction soit considérée publiée. Aucun test de modèle n'a été lancé.
