@@ -647,13 +647,18 @@ export default {
           results.push({ ...model, status: "call-tested", answer: answer.slice(0, 60) });
         } catch (error) {
           const raw = String(error && error.message || error);
-          const quota = /quota|neuron|limit|exceed|rate/i.test(raw);
+          const quota = /quota|neuron|limit|exceed|rate|too many requests|capacity|overloaded/i.test(raw);
+          const accessBlocked = /\\b(401|403|404|410)\\b|unauthori[sz]ed|forbidden|not found|deprecated|access denied|model.*not.*available/i.test(raw);
           results.push({
             ...model,
-            status: quota ? "blocked-quota" : "failed",
+            status: quota ? "blocked-quota" : accessBlocked ? "blocked-access" : "failed",
             detail: friendlyError(error)
           });
-          if (quota) stopReason = "Arrêt du lot : quota ou limite Workers AI.";
+          if (quota) {
+            stopReason = "Arrêt du lot : quota, capacité ou limite Workers AI.";
+          } else if (accessBlocked) {
+            stopReason = "Arrêt du lot : un moteur est inaccessible ou absent du catalogue ; aucun autre appel n'est lancé.";
+          }
         }
       }
       return response({
