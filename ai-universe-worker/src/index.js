@@ -34,8 +34,7 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/cloudflare/clef-omni", name: "Clef Omni", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur multimodal spécialisé requis." },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "audio-voice", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Compatibilité audio et tarif à vérifier." },
   { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." },
-  { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", status: "selectable-awaiting-live-test", activation_allowed: false, note: "Catalogue Cloudflare confirmé. Appel manuel uniquement ; réponse réelle à valider et quota gratuit à surveiller." },
-  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", status: "selectable-awaiting-live-test", activation_allowed: false, note: "Catalogue Cloudflare confirmé. Appel manuel uniquement ; réponse réelle à valider et quota gratuit à surveiller." }
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Licence Meta et conditions Cloudflare à accepter par le titulaire du compte avant tout appel. Ne pas sélectionner ni router avant cette validation." }
 ];
 
 // Candidate chat models are selectable only for explicit, individual manual tests.
@@ -45,8 +44,7 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "selectable-awaiting-live-test", routable: true },
-  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true },
-  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision-text-chat", status: "selectable-awaiting-live-test", routable: true }
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true }
 ];
 
 // Models selectable for explicit single-engine tests. Only established engines are eligible
@@ -591,13 +589,14 @@ export default {
       }
 
       const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code-specialist", maxTokens: 100 },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "developer-generalist", maxTokens: 100 },
-        { id: "@cf/qwen/qwen3.8-27b", name: "Qwen 3.8 27B", category: "agentic-developer-generalist", maxTokens: 100 },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", maxTokens: 8 },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", maxTokens: 8 },
-        { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", maxTokens: 8 },
-        { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B (text)", category: "vision-text-chat", maxTokens: 8 }
+        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code-specialist", maxTokens: 120 },
+        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/qwen/qwen3.8-27b", name: "Qwen 3.8 27B", category: "agentic-developer-generalist", maxTokens: 120 },
+        { id: "@cf/openai/gpt-oss-20b", name: "GPT-OSS 20B", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/zai-org/glm-4.7-flash", name: "GLM-4.7-Flash", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/ibm-granite/granite-4.0-h-micro", name: "IBM Granite 4.0 H Micro", category: "agentic-developer-generalist", maxTokens: 120 },
+        { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", name: "Llama 3.3 70B", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", name: "Mistral Small 3.1 24B", category: "developer-generalist", maxTokens: 120 }
       ];
       const results = [];
       let stopReason = "";
@@ -607,15 +606,11 @@ export default {
           continue;
         }
         try {
-          const isCodingCandidate = ["code-specialist", "developer-generalist", "agentic-developer-generalist"].includes(model.category);
-          const prompt = isCodingCandidate
-            ? "Écris uniquement une fonction JavaScript nommée isEven(n) qui retourne true si n est pair, sinon false. Pas de Markdown ni d'explication."
-            : "Réponds uniquement : OK.";
+          const prompt = "Écris uniquement une fonction JavaScript nommée isEven(n) qui retourne true si n est pair, sinon false. Sans Markdown ni explication.";
           const answer = await askModel(env, model.id, [
             { role: "user", content: prompt }
-          ], model.maxTokens || 8);
-          const codeValid = !isCodingCandidate ||
-            /function\s+isEven|const\s+isEven|isEven\s*=/.test(answer);
+          ], model.maxTokens || 120);
+          const codeValid = /function\s+isEven|const\s+isEven|isEven\s*=/.test(answer);
           results.push({
             ...model,
             status: codeValid ? "call-tested" : "failed-validation",
