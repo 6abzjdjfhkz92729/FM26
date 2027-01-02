@@ -72,3 +72,12 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 - https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
 - https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
+
+
+## Mise à jour du registre — audit de cycle de vie (2 janvier 2027)
+
+Une nouvelle vérification du changelog officiel Cloudflare confirme que plusieurs entrées qui pouvaient encore apparaître dans les anciennes listes ne doivent plus être proposées comme candidates actives. Le registre Worker les classe désormais explicitement `deprecated-excluded` : DeepSeek R1 Distill Qwen 32B, DeepSeek V4 Flash 0731, DeepSeek V4 Pro 0813, QwQ 32B, Kimi K2.6, Kimi K2.7 Code, GLM-5.2, GLM-5.3 Flash, Llama 2 7B Chat LoRA, Gemma 2B/7B LoRA, Llama 3.1 8B FP8 (ancienne variante), Llama 3.2 1B/3B et MeloTTS.
+
+Cette mise à jour est un durcissement du catalogue, pas une augmentation du nombre de moteurs sélectionnables. Les 14 identifiants de chat sélectionnables restent inchangés (7 initiaux + 7 candidats routables), et aucun nouveau moteur n'est déclaré actif-vérifié. Les variantes et les familles communes ne sont pas comptées comme familles indépendantes.
+
+Source de cycle de vie : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/ . Le changelog précise que les modèles concernés renvoient HTTP 410 après leur date de retrait. La page tarifaire confirme également que l'allocation Workers AI Free est partagée entre les modèles et que certains modèles exigent un moyen de paiement : https://developers.cloudflare.com/workers-ai/platform/pricing/ .
