@@ -43,7 +43,7 @@ jobs:
           command: deploy --config wrangler.jsonc
       - name: Allow the Worker deployment to propagate
         run: sleep 4
-      - name: Smoke-test four candidates through the Worker AI binding
+      - name: Smoke-test five selectable candidates through the Worker AI binding
         id: smoke-test
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_model_smoke_tests == true }}
         continue-on-error: true
