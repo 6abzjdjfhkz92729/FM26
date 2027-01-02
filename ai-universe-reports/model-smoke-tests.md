@@ -1,5 +1,5 @@
 # AI Universe — tests courts de modèles candidats
-- Date UTC : 2027-01-02T11:33:52.714Z
+- Date UTC : 2027-01-02T11:34:15.556Z
 - Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.
 - Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.
 - Aucun service payant ni basculement payant n'est utilisé.
