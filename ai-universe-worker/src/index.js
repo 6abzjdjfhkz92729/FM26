@@ -918,25 +918,28 @@ export default {
       }, 503, origin, allowedOrigin);
     }
 
-    const reviewerPrompt = [
-      "Le manager parle avec " + threadName + " (" + threadRole + ") dans FM26.",
-      "Contexte factuel de la carrière : " + context,
-      "Message initial du manager : " + userMessage,
-      "Première réponse de Gemma : " + firstAnswer,
-      isAiUniverseChat
-        ? "Tu es le second moteur indépendant d'AI Universe. Évalue la réponse précédente, corrige les erreurs éventuelles et apporte une analyse complémentaire utile."
-        : "Tu es le second conseiller indépendant d'AI Universe. Analyse la réponse de Gemma :",
-      isAiUniverseChat
-        ? "Réponds à la demande générale de l'utilisateur, sans te limiter au jeu FM26."
-        : "- confirme ce qui est utile et cohérent ;",
-      isAiUniverseChat
-        ? "Distingue les faits vérifiés des hypothèses et n'invente ni sources ni tests."
-        : "- signale brièvement une faiblesse ou une nuance si nécessaire ;",
-      isAiUniverseChat
-        ? "Réponds directement en français, de façon claire et concrète."
-        : "- apporte un avis complémentaire concret pour le manager.",
-      "N'invente aucun chiffre et ne prétends pas être Gemma."
-    ].join("\n");
+    const reviewerPrompt = (isAiUniverseChat
+      ? [
+          "Tu es le second moteur indépendant dans AI Universe.",
+          "Demande initiale : " + userMessage,
+          "Contexte complémentaire : " + context,
+          "Première réponse de Gemma : " + firstAnswer,
+          "Évalue la réponse précédente, confirme les points solides, corrige les erreurs éventuelles et apporte une analyse complémentaire utile.",
+          "Réponds directement à l'utilisateur en français, sans te limiter au jeu FM26.",
+          "Distingue les faits vérifiés des hypothèses et n'invente ni sources ni tests."
+        ]
+      : [
+          "Le manager parle avec " + threadName + " (" + threadRole + ") dans FM26.",
+          "Contexte factuel de la carrière : " + context,
+          "Message initial du manager : " + userMessage,
+          "Première réponse de Gemma : " + firstAnswer,
+          "Tu es le second conseiller indépendant d'AI Universe. Analyse la réponse de Gemma :",
+          "- confirme ce qui est utile et cohérent ;",
+          "- signale brièvement une faiblesse ou une nuance si nécessaire ;",
+          "- apporte un avis complémentaire concret pour le manager.",
+          "Réponds directement au manager, en français, en 2 à 4 phrases.",
+          "N'invente aucun chiffre et ne prétends pas être Gemma."
+        ]).join("\\n");
 
     try {
       const secondAnswer = await askModel(env, MODEL_TWO, [
