@@ -147,7 +147,7 @@
       catalogue.appendChild(item);
     });
     if(!seen||!Object.keys(seen).length){catalogue.textContent='Aucun candidat supplémentaire.';}
-    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement, dont quatre nouveaux candidats à tester. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
+    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
