@@ -1,6 +1,6 @@
 # AI Universe — tests courts de modèles candidats
 
-- Date UTC : 2027-01-02T10:59:51.526Z
+- Date UTC : 2027-01-02T11:00:55.806Z
 - Requêtes : une par modèle, prompt fixe très court, maximum 8 tokens en sortie.
 - Aucun basculement payant n'est configuré par ce script.
 - Réponses validées : 0/4
