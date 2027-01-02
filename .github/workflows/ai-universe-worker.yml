@@ -36,7 +36,7 @@ jobs:
           command: deploy --config wrangler.jsonc
       - name: Allow the Worker deployment to propagate
         run: sleep 4
-      - name: Smoke-test four candidates through the Worker AI binding
+      - name: Smoke-test seven candidates through the Worker AI binding
         id: smoke-test
         run: node .github/scripts/smoke_test_models.mjs
       - name: Save smoke-test report
