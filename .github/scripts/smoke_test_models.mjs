@@ -5,10 +5,14 @@ const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
 const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
 const oidcAudience = "fm26-ai-universe-smoke-test";
 const candidates = [
-  { name: "Qwen2.5-Coder 32B", role: "code" },
-  { name: "GPT-OSS 120B", role: "reasoning-code" },
-  { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "Qwen2.5-Coder 32B", role: "spécialiste code" },
+  { name: "GPT-OSS 120B", role: "généraliste raisonnement, testé en code" },
+  { name: "Qwen 3.8 27B", role: "généraliste agentique, testé en code" },
+  { name: "GPT-OSS 20B", role: "généraliste, testé en code" },
+  { name: "GLM-4.7-Flash", role: "généraliste, testé en code" },
+  { name: "IBM Granite 4.0 H Micro", role: "agentique généraliste, testé en code" },
+  { name: "Llama 3.3 70B", role: "généraliste, testé en code" },
+  { name: "Mistral Small 3.1 24B", role: "généraliste, testé en code" }
 ];
 const results = [];
 let endpointError = "";
@@ -27,13 +31,16 @@ try {
   const expectedIds = [
     "@cf/qwen/qwen2.5-coder-32b-instruct",
     "@cf/openai/gpt-oss-120b",
-    "@cf/meta/llama-4-scout-17b-16e-instruct",
-    "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
-    "@cf/daily-co/phonellm-mini-alpha-2"
+    "@cf/qwen/qwen3.8-27b",
+    "@cf/openai/gpt-oss-20b",
+    "@cf/zai-org/glm-4.7-flash",
+    "@cf/ibm-granite/granite-4.0-h-micro",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/mistralai/mistral-small-3.1-24b-instruct"
   ];
   const missing = expectedIds.filter(id => !availableIds.has(id));
   if (missing.length) throw new Error("Modèles manquants dans /models : " + missing.join(", "));
-  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 5 nouveaux moteurs manuels sont bien publiés.";
+  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 8 moteurs du contrôle code sont présents.";
   console.log("Worker registry preflight OK: " + registrySummary);
 } catch (error) {
   registrySummary = "Échec : " + String(error?.message || error).slice(0, 180);
@@ -93,10 +100,10 @@ const lines = [
   "",
   "- Date UTC : " + new Date().toISOString(),
   "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
-  "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
+  "- Requêtes : une requête séquentielle par modèle, fonction JavaScript ; 120 tokens maximum par modèle, avec arrêt sur quota ou erreur d'accès.",
   "- Prévol du registre /models : " + registrySummary,
   "- Aucun service payant ni basculement payant n'est utilisé.",
-  "- Réponses validées : " + passed + "/" + candidates.length,
+  "- Réponses avec signature JavaScript détectée : " + passed + "/" + candidates.length,
   endpointError ? "- Erreur de lancement : " + endpointError : "",
   "",
   "| Modèle | Rôle | Statut | Détail |",
