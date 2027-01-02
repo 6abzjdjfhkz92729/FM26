@@ -21,7 +21,7 @@ Consultation des fiches officielles Cloudflare Workers AI :
 
 Workers AI Free comprend une allocation globale de 10 000 Neurons par jour, partagée entre tous les modèles et les appels du compte. Au-delà, les requêtes échouent sur le plan gratuit ; elles ne doivent pas être considérées comme illimitées ni basculer vers un plan payant.
 
-À titre indicatif, en consacrant théoriquement toute l'allocation journalière à la seule sortie, les tarifs publiés correspondent à environ 110 tokens de sortie Qwen2.5-Coder ou 146 tokens de sortie GPT-OSS 120B. Les tokens entrants consomment eux aussi le quota ; le volume réel disponible pour une requête complète serait donc inférieur. Ce calcul est une estimation à partir des tarifs publiés, pas un test de consommation du compte.
+Correction de calcul : en consacrant théoriquement les 10 000 Neurons uniquement à la sortie, le tarif publié (90 909 Neurons par million de tokens de sortie pour Qwen2.5-Coder, 68 182 pour GPT-OSS 120B) correspond à environ **110 000 tokens** pour Qwen2.5-Coder ou **146 700 tokens** pour GPT-OSS 120B. Ce sont des plafonds théoriques, pas une capacité garantie : les tokens entrants utilisent aussi le quota partagé, tout comme les autres modèles et appels du compte.
 
 ## Décision de déploiement
 
@@ -41,3 +41,25 @@ Aucun nouveau moteur n'est déclaré installé ou actif par cette vérification.
 - GPT-OSS 120B : https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
 - Tarification et allocation gratuite : https://developers.cloudflare.com/workers-ai/platform/pricing/
 - Erreurs de quota et de disponibilité : https://developers.cloudflare.com/workers-ai/platform/errors/
+
+
+## Tentative réelle et préparation des tests — 2 janvier 2027
+
+Le workflow automatique de revue du dépôt (run GitHub Actions #27) s'est exécuté le 2 janvier à 05:55 UTC. Les journaux montrent :
+
+- 37 fichiers actifs identifiés, découpés en 236 morceaux et 79 lots prévus.
+- Le premier lot a immédiatement reçu HTTP 503 du Worker, avec le message « quota gratuit Cloudflare atteint ou momentanément indisponible ».
+- Aucun lot n'a été traité et aucune réponse de modèle n'a été obtenue.
+- GitHub a néanmoins affiché le job comme réussi, car le script arrêtait la boucle sans renvoyer un code d'échec. Ce défaut a été corrigé : le script renvoie désormais un statut non nul après une erreur de modèle.
+
+Un script de smoke test a aussi été ajouté pour quatre candidats (Qwen2.5-Coder 32B, GPT-OSS 120B, Llama 4 Scout et Gemma SEA-LION 27B). Il envoie au maximum une courte requête de huit tokens de sortie par modèle, l'une après l'autre, et arrête le lot si le quota est épuisé ou si le jeton du déploiement n'a pas la permission Workers AI. Le workflow et le script sont commités, mais **aucune exécution réussie de ce nouveau lot de tests n'est confirmée** au moment de ce rapport.
+
+### Compteur corrigé
+
+- 7 moteurs présents/configurés dans le Worker.
+- 0 moteur récemment validé par un appel réussi depuis le Worker selon le registre publié.
+- 0 nouveau candidat testé avec succès lors de cette session.
+- 0 nouveau moteur activé dans le routage de production.
+- Les 4 candidats du nouveau smoke test restent en attente de résultats.
+
+Les profils spécialisés demeurent des rôles et non des moteurs distincts. Aucune facturation ou bascule payante n'a été activée.
