@@ -670,7 +670,7 @@ export default {
       );
       return response({
         ok: true,
-        registry_version: 4,
+        registry_version: 5,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
@@ -703,13 +703,18 @@ export default {
         },
         external_models: [],
         models: [MODEL_ONE, MODEL_TWO],
-        chat_models: DIRECT_CHAT_MODELS.map(model => ({
-          id: model.id,
-          name: model.name,
-          category: "general",
-          status: "configured-not-recently-tested",
-          selectable: true
-        })),
+        chat_models: DIRECT_CHAT_MODELS.map(model => {
+          const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
+          return {
+            id: model.id,
+            name: model.name,
+            category: registryEntry ? registryEntry.category : "general",
+            status: model.status || (registryEntry && registryEntry.status) || "configured-not-recently-tested",
+            selectable: true,
+            fallback_allowed: Boolean(model.fallbackAllowed),
+            active_verified: false
+          };
+        }),
         extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
           id: model.id,
           speaker: model.speaker,
