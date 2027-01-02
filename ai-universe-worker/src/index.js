@@ -700,7 +700,7 @@ export default {
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
         blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
-        note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Les spécialistes sont catalogués séparément et ne sont pas des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre tous les modèles."
+        note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Le catalogue contient 100 références fournisseur-modèle ; seules les entrées explicitement configurées dans le Worker sont intégrées et les autres restent non appelables. Les spécialistes sont séparés des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre les modèles Cloudflare."
       }, 200, origin, allowedOrigin);
     }
 
