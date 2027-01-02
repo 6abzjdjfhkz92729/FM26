@@ -99,7 +99,8 @@
     if(status==='configured-not-recently-tested')return 'Configuré · test récent absent';
     if(status==='configured-awaiting-quota-test')return 'En attente de test · non sélectionnable';
     if(status==='selectable-awaiting-live-test')return 'Sélectionnable · test réel en attente';
-    if(status==='specialist-adapter-pending')return 'Spécialiste · adaptateur à créer';
+    if(status==='specialist-adapter-pending')return 'Spécialiste · adaptateur dédié à tester';
+    if(status==='specialist-preview')return 'Spécialiste · aperçu à valider';
     if(status==='catalogue-status-recheck')return 'Cycle de vie à revérifier';
     if(status==='paid-required-excluded')return 'Exclu · paiement obligatoire';
     if(status==='deprecated')return 'Déprécié · non intégrable';
@@ -147,7 +148,7 @@
       catalogue.appendChild(item);
     });
     if(!seen||!Object.keys(seen).length){catalogue.textContent='Aucun candidat supplémentaire.';}
-    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement, dont quatre nouveaux candidats à tester. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
+    $('engineHint').textContent=selectable.length+' moteurs de chat sont sélectionnables individuellement. '+specialists.length+' modèles spécialisés sont répertoriés séparément (mémoire vectorielle, classement, extraction, décision, traduction, vision, audio et images) et ne sont pas encore routés. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
