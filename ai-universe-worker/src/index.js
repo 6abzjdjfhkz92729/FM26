@@ -58,6 +58,9 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", family: "GPT-OSS", status: "selectable-awaiting-live-test", routable: true, reason: "Variante 120B de la famille GPT-OSS déjà représentée par GPT-OSS 20B." },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", family: "Llama 4", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte disponible ; capacités vision non exposées par le formulaire texte actuel." },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", family: "SEA-LION", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte multilingue ; quota gratuit partagé." },
+  { id: "@cf/meta/llama-3.1-8b-instruct-fp8-fast", name: "Meta Llama 3.1 8B Instruct FP8 Fast", category: "general-chat", family: "Llama 3.1", status: "selectable-awaiting-live-test", routable: true, reason: "Variante -fast répertoriée par Cloudflare ; sélection individuelle uniquement, sous réserve de disponibilité et du quota gratuit." },
+  { id: "@cf/meta/llama-3.1-70b-instruct-fp8-fast", name: "Meta Llama 3.1 70B Instruct FP8 Fast", category: "general-chat", family: "Llama 3.1", status: "selectable-awaiting-live-test", routable: true, reason: "Variante -fast répertoriée par Cloudflare ; sélection individuelle uniquement, sous réserve de disponibilité et du quota gratuit." },
+
   { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "general-chat", family: "Mistral", status: "pricing-unverified", routable: false, reason: "Modèle texte documenté, mais coût exact non confirmé ; bloqué pour respecter le budget 0 €." },
   { id: "@cf/thinkingmachines/inkling-2-small", name: "Inkling 2 Small", category: "general-multimodal-reasoning", family: "Inkling", status: "paid-required-excluded", routable: false, reason: "Exclu : Cloudflare exige le plan Paid ou des crédits prépayés ; ne pas appeler avec le budget 0 €." },
 
@@ -628,13 +631,11 @@ export default {
         return response({ ok: false, error: "Workers AI n'est pas disponible." }, 503, origin, allowedOrigin);
       }
 
-      const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" },
-        { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "text-chat-voice-agent" }
-      ];
+      const smokeModels = DIRECT_CHAT_MODELS.map(model => ({
+        id: model.id,
+        name: model.name,
+        category: model.family || "general"
+      }));
       const results = [];
       let stopReason = "";
       for (const model of smokeModels) {
@@ -672,18 +673,18 @@ export default {
       const selectableFamilies = new Set(DIRECT_CHAT_MODELS.map(model => model.family).filter(Boolean));
       const activeVerified = 0;
       const pendingLiveTest = Math.max(0, DIRECT_CHAT_MODELS.length - activeVerified);
-      const targetChatFamilies = 100;
+      const targetChatModels = 100;
       return response({
         ok: true,
-        registry_version: 6,
+        registry_version: 7,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
           selectable_chat: DIRECT_CHAT_MODELS.length,
           selectable_chat_families: selectableFamilies.size,
           pending_live_test: pendingLiveTest,
-          target_chat_families: targetChatFamilies,
-          missing_chat_families: Math.max(0, targetChatFamilies - selectableFamilies.size),
+          target_chat_models: targetChatModels,
+          missing_chat_models: Math.max(0, targetChatModels - DIRECT_CHAT_MODELS.length),
           specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
           active_verified: activeVerified
