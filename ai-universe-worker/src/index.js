@@ -637,8 +637,8 @@ export default {
             { role: "user", content: prompt }
           ], model.maxTokens || 8);
           const codeValid = !isCodeModel ||
-            /function\\s+isEven|const\\s+isEven|isEven\\s*=/.test(answer);
-          const safetyValid = !isGuardModel || /^\\s*safe\\b/i.test(answer);
+            /function\s+isEven|const\s+isEven|isEven\s*=/.test(answer);
+          const safetyValid = !isGuardModel || /^\s*safe\b/i.test(answer);
           const valid = codeValid && safetyValid;
           results.push({
             ...model,
