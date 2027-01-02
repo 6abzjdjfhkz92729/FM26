@@ -19,49 +19,49 @@ const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
 ];
 
-// Explicitly selectable conversational engines. Registration does not imply a successful live call.
-const DIRECT_CHAT_MODELS = [
-  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B" },
-  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash" },
-  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.speaker }))
+// Direct chat engines. A model is selectable only when its Cloudflare model ID is live in the catalog.
+// Selectable does not mean recently tested; only the smoke-test route can change that status.
+const ADDITIONAL_CHAT_MODELS = [
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-live-test", routable: true, quota_profile: "high", note: "Spécialisé programmation ; test réel encore nécessaire." },
+  { id: "@cf/openai/gpt-oss-120b", name: "OpenAI GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-live-test", routable: true, quota_profile: "high", note: "Raisonnement et développement ; modèle volumineux." },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Meta Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-live-test", routable: true, quota_profile: "high", note: "Texte et vision ; l'interface actuelle envoie du texte uniquement." },
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION V4 27B", category: "multilingual", status: "configured-awaiting-live-test", routable: true, quota_profile: "high", note: "Modèle multilingue orienté langues d'Asie du Sud-Est." },
+  { id: "@cf/meta/llama-3.1-8b-instruct-fast", name: "Meta Llama 3.1 8B Fast", category: "general-light", status: "configured-awaiting-live-test", routable: true, quota_profile: "low", note: "Moteur léger et rapide ; variante -fast maintenue dans le catalogue." },
+  { id: "@cf/meta/llama-3.1-70b-instruct-fp8-fast", name: "Meta Llama 3.1 70B Fast", category: "general-high", status: "configured-awaiting-live-test", routable: true, quota_profile: "high", note: "Modèle volumineux ; peut consommer davantage de quota partagé." }
 ];
+
+const RESTRICTED_CLOUDFLARE_MODELS = [
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Meta Llama 3.2 Vision 11B", category: "vision", status: "requires-model-agreement", routable: false, note: "Cloudflare demande l'acceptation de la licence Meta et de l'AUP dans le compte avant le premier appel. AI Universe ne valide pas ces conditions à ta place." },
+  { id: "@cf/google/gemma-3-12b-it", name: "Google Gemma 3 12B", category: "general", status: "deprecated-do-not-use", routable: false, note: "Cloudflare a annoncé sa dépréciation au 30 mai 2026 ; non ajouté au routage." }
+];
+
+const CORE_CHAT_MODELS = [
+  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", category: "general", status: "configured-not-recently-tested", routable: true },
+  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", category: "general-code", status: "configured-not-recently-tested", routable: true },
+  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
+    id: model.id, name: model.speaker, category: "general-code",
+    status: "configured-not-recently-tested", routable: true
+  }))
+];
+
+const DIRECT_CHAT_MODELS = [...CORE_CHAT_MODELS, ...ADDITIONAL_CHAT_MODELS];
 
 const CANDIDATE_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
-  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
-  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et format d'entrée." },
-  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Adaptateur vision requis." },
-  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et langues utiles." },
-  { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Classificateur de sécurité, pas un chatbot." },
-  { id: "@cf/cloudflare/clairic", name: "Clairic", category: "structured-decision", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil spécialisé ; schéma et accès preview à valider." },
-  { id: "@cf/cloudflare/clairic-flash", name: "Clairic Flash", category: "structured-decision", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil spécialisé ; schéma et accès preview à valider." },
-  { id: "@cf/cloudflare/clef", name: "Clef", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
-  { id: "@cf/cloudflare/clef-2", name: "Clef 2", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
-  { id: "@cf/cloudflare/clef-flash", name: "Clef Flash", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
-  { id: "@cf/cloudflare/clef-omni", name: "Clef Omni", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur multimodal spécialisé requis." },
-  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "audio-voice", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Compatibilité audio et tarif à vérifier." },
-  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." }
-];
-
-// Candidate chat models staged in the registry. They are available for private smoke tests
-// but deliberately excluded from normal chat routing until a real call is validated.
-const STAGED_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-quota-test", routable: false }
+  { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Classificateur de sécurité ; adaptateur de classification requis, pas un chatbot." },
+  { id: "@cf/cloudflare/clairic", name: "Clairic", category: "structured-extraction", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil d'extraction structurée ; schéma spécialisé requis." },
+  { id: "@cf/cloudflare/clairic-flash", name: "Clairic Flash", category: "structured-extraction", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil d'extraction structurée ; schéma spécialisé requis." },
+  { id: "@cf/cloudflare/clef", name: "Clef", category: "structured-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle de décision ; adaptateur dédié requis." },
+  { id: "@cf/cloudflare/clef-2", name: "Clef 2", category: "structured-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle de décision ; adaptateur dédié requis." },
+  { id: "@cf/cloudflare/clef-flash", name: "Clef Flash", category: "structured-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle de décision ; adaptateur dédié requis." },
+  { id: "@cf/cloudflare/clef-omni", name: "Clef Omni", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle de décision multimodal ; adaptateur dédié requis." },
+  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "embedding", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle de vectorisation ; endpoint embeddings et stockage de recherche à implémenter." },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "audio-voice", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle vocal ; adaptateur audio et tarif à contrôler." },
+  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat-lora", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Variante LoRA ; ne pas appeler comme un modèle chat standard sans adaptateur dédié." }
 ];
 
 const CONFIGURED_MODEL_REGISTRY = [
-  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", category: "general", status: "configured-not-recently-tested" },
-  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", category: "general-code", status: "configured-not-recently-tested" },
-  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
-    id: model.id,
-    name: model.speaker,
-    category: "general-code",
-    status: "configured-not-recently-tested"
-  })),
-  ...STAGED_CLOUDFLARE_MODELS
+  ...DIRECT_CHAT_MODELS,
+  ...RESTRICTED_CLOUDFLARE_MODELS
 ];
 
 const AI_UNIVERSE_AGENTS = [
@@ -601,12 +601,11 @@ export default {
         return response({ ok: false, error: "Workers AI n'est pas disponible." }, 503, origin, allowedOrigin);
       }
 
-      const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
-      ];
+      const smokeModels = DIRECT_CHAT_MODELS.map(model => ({
+        id: model.id,
+        name: model.name,
+        category: model.category
+      }));
       const results = [];
       let stopReason = "";
       for (const model of smokeModels) {
@@ -643,17 +642,28 @@ export default {
       );
       return response({
         ok: true,
-        registry_version: 2,
+        registry_version: 3,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
+          routable_configured: DIRECT_CHAT_MODELS.length,
+          restricted: RESTRICTED_CLOUDFLARE_MODELS.length,
           configured_recently_tested: 0,
           candidates: unconfiguredCandidates.length,
           active_verified: 0
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: "configured-not-recently-tested" })),
+        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({
+          id: model.id,
+          name: model.name,
+          category: model.category,
+          status: model.status,
+          routable: true,
+          quota_profile: model.quota_profile || "standard",
+          note: model.note || ""
+        })),
+        restricted_models: RESTRICTED_CLOUDFLARE_MODELS,
         candidates: unconfiguredCandidates,
-        note: "Configured means registered in Worker code. Staged candidates remain unroutable until a real call is validated; configured is not the same as active."
+        note: "Routable means selectable for an individual call. It does not mean tested or active. Restricted and deprecated models are never routed; active_verified remains zero until a real successful response is recorded."
       }, 200, origin, allowedOrigin);
     }
 
@@ -671,6 +681,10 @@ export default {
         },
         external_models: enabledProviderNames(external),
         models: [MODEL_ONE, MODEL_TWO],
+        chat_models: DIRECT_CHAT_MODELS.map(model => ({
+          id: model.id, name: model.name, category: model.category, status: model.status
+        })),
+        restricted_models: RESTRICTED_CLOUDFLARE_MODELS,
         extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
           id: model.id,
           speaker: model.speaker,
@@ -680,7 +694,7 @@ export default {
         ai_universe_agent_seats: AI_UNIVERSE_AGENTS.length,
         ai_universe_programming_specialists: AI_UNIVERSE_AGENTS.filter(agent => agent.specialty === "code").length,
         ai_universe_agents: AI_UNIVERSE_AGENTS,
-        configured_cloudflare_backends: 2 + EXTRA_CLOUDFLARE_MODELS.length,
+        configured_cloudflare_backends: DIRECT_CHAT_MODELS.length,
         specialist_seats_per_backend: { gemma: CORE_AGENT_IDS.gemma.length, glm: CORE_AGENT_IDS.glm.length, qwen: EXTRA_CLOUDFLARE_MODELS[0].agentIds.length, gpt_oss: EXTRA_CLOUDFLARE_MODELS[1].agentIds.length, granite: EXTRA_CLOUDFLARE_MODELS[2].agentIds.length, llama: EXTRA_CLOUDFLARE_MODELS[3].agentIds.length, mistral: EXTRA_CLOUDFLARE_MODELS[4].agentIds.length },
         mode: "paid-providers-disabled-unless-explicitly-approved"
       }, 200, origin, allowedOrigin);
@@ -856,8 +870,12 @@ export default {
       content: cleanText(item && item.content, 900)
     })).filter(item => item.content) : [];
 
+    const requestedMode = cleanText(input.aiMode, 24).trim() || "collaboration";
+    if (!["collaboration", "council"].includes(requestedMode)) {
+      return response({ ok: false, error: "Mode AI Universe inconnu." }, 400, origin, allowedOrigin);
+    }
     const requestedModelId = cleanText(input.modelId, 160).trim();
-    const selectedModel = requestedModelId && requestedModelId !== "collaboration"
+    const selectedModel = requestedModelId && requestedModelId !== "collaboration" && requestedModelId !== "council"
       ? DIRECT_CHAT_MODELS.find(model => model.id === requestedModelId)
       : null;
     if (requestedModelId && requestedModelId !== "collaboration" && !selectedModel) {
@@ -958,22 +976,24 @@ export default {
       ], 400);
       const optionalMessages = optionalResults.filter(item => item.text);
       const optionalWarnings = optionalResults.filter(item => item.warning).map(item => item.warning);
-      const extraResults = await askExtraCloudflareModels(env, [
-        { role: "system", content: isAiUniverseChat
-          ? "Tu es un moteur IA généraliste indépendant d'AI Universe. Réponds en français, vérifie les faits et apporte un angle utile sans répétition."
-          : "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français, vérifie les faits et évite les répétitions." },
-        { role: "user", content: [
-          reviewerPrompt,
-          "Avis complémentaire de GLM :",
-          secondAnswer,
-          "Apporte un avis indépendant et concret au manager."
-        ].join("\n") }
-      ], 400);
+      const extraResults = requestedMode === "council"
+        ? await askExtraCloudflareModels(env, [
+            { role: "system", content: isAiUniverseChat
+              ? "Tu es un moteur IA généraliste indépendant d'AI Universe. Réponds en français, vérifie les faits et apporte un angle utile sans répétition."
+              : "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français, vérifie les faits et évite les répétitions." },
+            { role: "user", content: [
+              reviewerPrompt,
+              "Avis complémentaire de GLM :",
+              secondAnswer,
+              "Apporte un avis indépendant et concret au manager."
+            ].join("\n") }
+          ], 400)
+        : { results: [], warnings: [] };
       const allOptionalMessages = optionalMessages.concat(extraResults.results);
       const allWarnings = optionalWarnings.concat(extraResults.warnings);
       return response({
         ok: true,
-        mode: "collaboration",
+        mode: requestedMode,
         models: [MODEL_ONE, MODEL_TWO].concat(allOptionalMessages.map(item => item.speaker)),
         messages: [
           { speaker: "Google Gemma 4", text: firstAnswer },
