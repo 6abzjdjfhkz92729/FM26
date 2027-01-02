@@ -19,3 +19,5 @@ jobs:
         run: python3 .github/scripts/validate_fm26.py
       - name: Validate JavaScript, screens and all league calendars
         run: node scripts/validate.mjs
+      - name: Validate AI Universe Worker JavaScript syntax
+        run: node --check ai-universe-worker/src/index.js
