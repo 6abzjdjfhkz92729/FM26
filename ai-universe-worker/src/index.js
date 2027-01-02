@@ -58,9 +58,11 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", family: "GPT-OSS", status: "selectable-awaiting-live-test", routable: true, reason: "Variante 120B de la famille GPT-OSS déjà représentée par GPT-OSS 20B." },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", family: "Llama 4", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte disponible ; capacités vision non exposées par le formulaire texte actuel." },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", family: "SEA-LION", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte multilingue ; quota gratuit partagé." },
-  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "general-chat", family: "Mistral", status: "selectable-awaiting-live-test", routable: true, reason: "Modèle texte documenté par Cloudflare ; coût à contrôler lors du test réel." },
+  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "general-chat", family: "Mistral", status: "pricing-unverified", routable: false, reason: "Cloudflare confirme que la variante LoRA reste active, mais son tarif actuel n'est pas publié dans la grille consultée ; exclu du chat tant que le coût n'est pas vérifié." },
   { id: "@cf/thinkingmachines/inkling-2-small", name: "Inkling 2 Small", category: "general-multimodal-reasoning", family: "Inkling", status: "paid-required-excluded", routable: false, reason: "Exclu : Cloudflare exige le plan Paid ou des crédits prépayés ; ne pas appeler avec le budget 0 €." },
 
+  { id: "@cf/meta/llama-3.1-8b-instruct-fp8-fast", name: "Llama 3.1 8B Fast", category: "general-chat-code", family: "Llama 3.1", status: "selectable-awaiting-live-test", routable: true, reason: "Modèle texte léger ; tarif listé et variante rapide active selon la documentation Cloudflare. Appel réel requis." },
+  { id: "@cf/meta/llama-3.1-70b-instruct-fp8-fast", name: "Llama 3.1 70B Fast", category: "general-chat-code", family: "Llama 3.1", status: "selectable-awaiting-live-test", routable: true, reason: "Modèle texte 70B ; tarif listé et identifiant rapide présent dans la grille. Appel réel requis ; consommation potentiellement élevée." },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "general-chat-voice-agent", family: "PhoneLLM", status: "selectable-awaiting-live-test", routable: true, reason: "Cloudflare documente aussi une entrée messages en texte ; l’interface actuelle ne demande pas de modalité audio." },
   { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", family: "Llama Guard", status: "specialist-adapter-pending", routable: false, reason: "Classe les prompts et réponses ; ne remplace pas un assistant conversationnel." },
   { id: "@cf/cloudflare/clairic", name: "Clairic", category: "structured-extraction-decision", family: "Clairic", status: "specialist-preview", routable: false, reason: "Extraction, calcul et prévision à sortie typée ; nécessite un adaptateur de schéma." },
@@ -670,7 +672,7 @@ export default {
       );
       return response({
         ok: true,
-        registry_version: 4,
+        registry_version: 5,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
