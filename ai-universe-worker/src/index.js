@@ -499,6 +499,72 @@ function friendlyError(error) {
   return "Le modèle IA est momentanément indisponible. Aucun service payant ne sera appelé.";
 }
 
+
+const GITHUB_OIDC_ISSUER = "https://token.actions.githubusercontent.com";
+const GITHUB_OIDC_AUDIENCE = "fm26-ai-universe-smoke-test";
+const GITHUB_OIDC_WORKFLOW_REF =
+  "6abzjdjfhkz92729/FM26/.github/workflows/ai-universe-worker.yml@refs/heads/main";
+
+function decodeBase64UrlBytes(value) {
+  const normalized = String(value).replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, character => character.charCodeAt(0));
+}
+
+function decodeJwtJson(value) {
+  return JSON.parse(new TextDecoder().decode(decodeBase64UrlBytes(value)));
+}
+
+async function verifyGithubActionsSmokeToken(token) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return false;
+
+    const header = decodeJwtJson(parts[0]);
+    const claims = decodeJwtJson(parts[1]);
+    if (header.alg !== "RS256" || !header.kid) return false;
+
+    const now = Math.floor(Date.now() / 1000);
+    const audienceOk = claims.aud === GITHUB_OIDC_AUDIENCE ||
+      (Array.isArray(claims.aud) && claims.aud.includes(GITHUB_OIDC_AUDIENCE));
+    if (
+      claims.iss !== GITHUB_OIDC_ISSUER ||
+      !audienceOk ||
+      claims.repository !== "6abzjdjfhkz92729/FM26" ||
+      claims.ref !== "refs/heads/main" ||
+      claims.workflow_ref !== GITHUB_OIDC_WORKFLOW_REF ||
+      !Number.isFinite(claims.exp) ||
+      claims.exp <= now ||
+      (Number.isFinite(claims.nbf) && claims.nbf > now + 30)
+    ) return false;
+
+    const response = await fetch(GITHUB_OIDC_ISSUER + "/.well-known/jwks");
+    if (!response.ok) return false;
+    const jwks = await response.json();
+    const jwk = Array.isArray(jwks.keys)
+      ? jwks.keys.find(key => key.kid === header.kid && key.kty === "RSA")
+      : null;
+    if (!jwk) return false;
+
+    const publicKey = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    return await crypto.subtle.verify(
+      { name: "RSASSA-PKCS1-v1_5" },
+      publicKey,
+      decodeBase64UrlBytes(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1])
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -515,24 +581,12 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === "POST" && url.pathname === "/internal/smoke-test") {
-      const expectedToken = String(env.AI_SMOKE_TEST_TOKEN || "");
-      const suppliedToken = String(
-        request.headers.get("X-AI-Smoke-Test-Token") ||
-        request.headers.get("Authorization") || ""
-      );
-      const tokenMatches = suppliedToken === expectedToken ||
-        suppliedToken === "Bearer " + expectedToken;
-      if (!expectedToken || !tokenMatches) {
-        return response({
-          ok: false,
-          error: "Smoke-test authorization rejected.",
-          diagnostics: {
-            workerSecretPresent: Boolean(expectedToken),
-            suppliedTokenPresent: Boolean(suppliedToken),
-            customHeaderPresent: request.headers.has("X-AI-Smoke-Test-Token"),
-            authorizationHeaderPresent: request.headers.has("Authorization")
-          }
-        }, 404, origin, allowedOrigin);
+      const authorization = String(request.headers.get("Authorization") || "");
+      const githubToken = authorization.startsWith("Bearer ")
+        ? authorization.slice(7).trim()
+        : "";
+      if (!githubToken || !(await verifyGithubActionsSmokeToken(githubToken))) {
+        return response({ ok: false, error: "GitHub Actions identity rejected." }, 404, origin, allowedOrigin);
       }
       if (!checkRateLimit(request)) {
         return response({ ok: false, error: "Trop de demandes rapprochées." }, 429, origin, allowedOrigin);
