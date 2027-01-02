@@ -668,7 +668,7 @@ export default {
       }, 200, origin, allowedOrigin);
     }
     if (request.method === "GET" && url.pathname === "/test-readiness") {
-      const readiness = getModelTestReadinessSummary(env);
+      const readiness = getModelTestReadinessSummary(env, CONFIGURED_MODEL_REGISTRY);
       return response({
         ok: true,
         mode: "preflight-only",
