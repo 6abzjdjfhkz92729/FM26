@@ -36,12 +36,12 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." }
 ];
 
-// Candidate chat models staged in the registry. They are available for private smoke tests
-// but deliberately excluded from normal chat routing until a real call is validated.
+// Candidate chat models are selectable only for explicit, individual manual tests.
+// They are excluded from collaborative/automatic routing and remain unverified until a real call succeeds.
 const STAGED_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-quota-test", routable: false },
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "selectable-awaiting-live-test", routable: false },
+  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "selectable-awaiting-live-test", routable: false },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "selectable-awaiting-live-test", routable: true },
   { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "multimodal-text-chat", status: "selectable-awaiting-live-test", routable: true },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true }
