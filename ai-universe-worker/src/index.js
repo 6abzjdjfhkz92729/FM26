@@ -631,7 +631,7 @@ export default {
             { role: "user", content: prompt }
           ], model.maxTokens || 8);
           const codeValid = !["code", "reasoning-code"].includes(model.category) ||
-            /function\\s+isEven|const\\s+isEven|isEven\\s*=/.test(answer);
+            /function\s+isEven|const\s+isEven|isEven\s*=/.test(answer);
           results.push({
             ...model,
             status: codeValid ? "call-tested" : "failed-validation",
