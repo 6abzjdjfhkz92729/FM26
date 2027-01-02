@@ -12,7 +12,7 @@
     header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#845cf5,#3c8acb);display:grid;place-items:center;font-size:23px;font-weight:800;box-shadow:0 10px 35px #7654db44}
     .eyebrow{margin:0;color:#b9a7f7;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.brand h1{font-size:22px;margin:2px 0 0}.header-links{display:flex;gap:15px;flex-wrap:wrap;font-size:13px}
     .intro{margin:20px 0 24px}.intro h2{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:7px 0}.intro p{max-width:760px;color:var(--muted);margin:0}
-    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(180deg,#1b1b31,#131321);border:1px solid var(--line);border-radius:16px}.stat{padding:14px 16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:26px;letter-spacing:-.03em}.stat span{color:var(--muted);font-size:11px;display:block}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(180deg,#1b1b31,#131321);border:1px solid var(--line);border-radius:16px}.stat{padding:14px 16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:26px;letter-spacing:-.03em}.stat span{color:var(--muted);font-size:11px;display:block}
     .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}.panel{padding:18px}.panel h3{margin:0 0 13px;font-size:16px}
     .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.field label{display:block;color:#c7c4d7;font-weight:650;font-size:12px;margin-bottom:7px}
     select,textarea{width:100%;border:1px solid #ffffff24;background:#0e0e1b;color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}select:focus,textarea:focus{border-color:var(--violet)}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}
@@ -27,7 +27,7 @@
     .note{padding:12px;border:1px solid #f1c87844;background:#342b1a55;border-radius:11px;color:#e6d5aa;font-size:12px;margin-top:14px}.muted{color:var(--muted)}.status{font-size:12px;color:var(--muted)}.status strong{color:#ddd5ff}
     footer{margin-top:22px;color:var(--muted);font-size:11px;text-align:center}
     @media(max-width:850px){.layout{grid-template-columns:1fr}.side{order:2}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}}
-    @media(max-width:560px){.shell{padding:16px 12px 30px}header{align-items:flex-start;flex-direction:column}.controls{grid-template-columns:1fr}.controls button{width:100%}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.composer{flex-direction:column;align-items:stretch}.composer button{width:100%}.bubble{max-width:96%}}
+    @media(max-width:560px){.shell{padding:16px 12px 30px}header{align-items:flex-start;flex-direction:column}.controls{grid-template-columns:1fr}.controls button{width:100%}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:auto}.composer{flex-direction:column;align-items:stretch}.composer button{width:100%}.bubble{max-width:96%}}
   </style>
 </head>
 <body>
@@ -43,8 +43,9 @@
     </section>
     <section class="stats" aria-label="État des moteurs">
       <div class="stat"><small>Moteurs sélectionnables</small><strong id="selectableCount">—</strong><span>Enregistrés dans le routage du Worker</span></div>
-      <div class="stat"><small>Moteurs configurés</small><strong id="configuredCount">—</strong><span>Modèles et candidats enregistrés</span></div>
-      <div class="stat"><small>Appels validés récemment</small><strong id="verifiedCount">—</strong><span>Succès confirmés par le registre</span></div>
+      <div class="stat"><small>Entrées du registre</small><strong id="configuredCount">—</strong><span>Moteurs et candidats catalogués</span></div>
+      <div class="stat"><small>Appels réellement vérifiés</small><strong id="verifiedCount">—</strong><span>Réponses confirmées par un appel réussi</span></div>
+      <div class="stat"><small>Moteurs à tester</small><strong id="pendingTestCount">—</strong><span>Sélectionnables sans appel réussi confirmé</span></div>
     </section>
     <div class="layout">
       <main>
@@ -118,6 +119,7 @@
     $('selectableCount').textContent=String(selectable.length);
     $('configuredCount').textContent=String(data.counts&&data.counts.configured!=null?data.counts.configured:configured.length);
     $('verifiedCount').textContent=String(data.counts&&data.counts.active_verified!=null?data.counts.active_verified:0);
+    $('pendingTestCount').textContent=String(waitingCount);
     var select=$('engine');select.innerHTML='';
     var collective=document.createElement('option');collective.value='collaboration';collective.textContent='Collaboration · plusieurs moteurs';select.appendChild(collective);
     var council=document.createElement('option');council.value='council';council.textContent='Conseil des 7 · avis de tous les moteurs (quota élevé)';select.appendChild(council);
