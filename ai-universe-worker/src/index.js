@@ -516,9 +516,23 @@ export default {
     const url = new URL(request.url);
     if (request.method === "POST" && url.pathname === "/internal/smoke-test") {
       const expectedToken = String(env.AI_SMOKE_TEST_TOKEN || "");
-      const suppliedToken = String(request.headers.get("Authorization") || "");
-      if (!expectedToken || suppliedToken !== "Bearer " + expectedToken) {
-        return response({ ok: false, error: "Not found." }, 404, origin, allowedOrigin);
+      const suppliedToken = String(
+        request.headers.get("X-AI-Smoke-Test-Token") ||
+        request.headers.get("Authorization") || ""
+      );
+      const tokenMatches = suppliedToken === expectedToken ||
+        suppliedToken === "Bearer " + expectedToken;
+      if (!expectedToken || !tokenMatches) {
+        return response({
+          ok: false,
+          error: "Smoke-test authorization rejected.",
+          diagnostics: {
+            workerSecretPresent: Boolean(expectedToken),
+            suppliedTokenPresent: Boolean(suppliedToken),
+            customHeaderPresent: request.headers.has("X-AI-Smoke-Test-Token"),
+            authorizationHeaderPresent: request.headers.has("Authorization")
+          }
+        }, 404, origin, allowedOrigin);
       }
       if (!checkRateLimit(request)) {
         return response({ ok: false, error: "Trop de demandes rapprochées." }, 429, origin, allowedOrigin);
