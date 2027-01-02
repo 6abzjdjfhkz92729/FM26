@@ -5,10 +5,13 @@ const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
 const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
 const oidcAudience = "fm26-ai-universe-smoke-test";
 const candidates = [
-  { name: "Qwen2.5-Coder 32B", role: "code" },
-  { name: "GPT-OSS 120B", role: "reasoning-code" },
+  { name: "Qwen2.5-Coder 32B", role: "code-specialist" },
+  { name: "GPT-OSS 120B", role: "developer-generalist" },
   { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "Gemma SEA-LION 27B", role: "multilingual" },
+  { name: "Google Gemma 3 12B", role: "general" },
+  { name: "Llama 3.2 Vision 11B (text)", role: "vision-text-chat" },
+  { name: "PhoneLLM Mini Alpha 2", role: "voice-agent-text" }
 ];
 const results = [];
 let endpointError = "";
@@ -65,7 +68,7 @@ const lines = [
   "",
   "- Date UTC : " + new Date().toISOString(),
   "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
-  "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
+  "- Requêtes : une requête séquentielle par moteur ; 64 tokens maximum pour le test de code des deux premiers, 8 pour les autres.",
   "- Aucun service payant ni basculement payant n'est utilisé.",
   "- Réponses validées : " + passed + "/" + candidates.length,
   endpointError ? "- Erreur de lancement : " + endpointError : "",
