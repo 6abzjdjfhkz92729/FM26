@@ -754,7 +754,7 @@ export default {
       );
       return response({
         ok: true,
-        registry_version: 5,
+        registry_version: 6,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
@@ -795,7 +795,12 @@ export default {
           groq: external.groq,
           cohere: external.cohere
         },
-        external_models: [],
+        external_models: EXTERNAL_CHAT_MODELS.map(model => ({
+          id: model.id, name: model.name, provider: model.provider,
+          status: model.status,
+          credentials_configured: Boolean(external[model.provider]),
+          active_verified: false
+        })),
         models: DIRECT_CHAT_MODELS.map(model => model.id),
         chat_models: DIRECT_CHAT_MODELS.map(model => {
           const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
@@ -805,6 +810,8 @@ export default {
             category: registryEntry ? registryEntry.category : "general",
             status: model.status || (registryEntry && registryEntry.status) || "configured-not-recently-tested",
             selectable: true,
+            provider: model.provider || "cloudflare",
+            credentials_configured: model.provider ? Boolean(external[model.provider]) : ready,
             fallback_allowed: Boolean(model.fallbackAllowed),
             active_verified: false
           };
