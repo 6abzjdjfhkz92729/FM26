@@ -33,7 +33,9 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/cloudflare/clef-flash", name: "Clef Flash", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur spécialisé requis." },
   { id: "@cf/cloudflare/clef-omni", name: "Clef Omni", category: "multimodal-decision", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Adaptateur multimodal spécialisé requis." },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "audio-voice", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Compatibilité audio et tarif à vérifier." },
-  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." }
+  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." },
+  { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", status: "selectable-awaiting-live-test", activation_allowed: false, note: "Catalogue Cloudflare confirmé. Appel manuel uniquement ; réponse réelle à valider et quota gratuit à surveiller." },
+  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", status: "selectable-awaiting-live-test", activation_allowed: false, note: "Catalogue Cloudflare confirmé. Appel manuel uniquement ; réponse réelle à valider et quota gratuit à surveiller." }
 ];
 
 // Candidate chat models are selectable only for explicit, individual manual tests.
@@ -43,7 +45,9 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "selectable-awaiting-live-test", routable: true },
-  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true }
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true },
+  { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", status: "selectable-awaiting-live-test", routable: false },
+  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", status: "selectable-awaiting-live-test", routable: false }
 ];
 
 // Models selectable for explicit single-engine tests. Only established engines are eligible
@@ -52,7 +56,7 @@ const DIRECT_CHAT_MODELS = [
   { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", status: "configured-not-recently-tested", fallbackAllowed: true },
   { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", status: "configured-not-recently-tested", fallbackAllowed: true },
   ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
-    id: model.id, name: model.speaker, status: "configured-not-recently-tested", fallbackAllowed: true
+    id: model.id, name: model.speaker, status: "configured-not-recently-tested", fallbackAllowed: false
   })),
   ...STAGED_CLOUDFLARE_MODELS.map(model => ({
     id: model.id, name: model.name, status: model.status, fallbackAllowed: false
@@ -296,26 +300,28 @@ async function askExtraCloudflareModels(env, messages, maxTokens = 400) {
   if (!extraCloudflareModelsEnabled(env)) {
     return { results: [], warnings: [] };
   }
-  const settled = await Promise.all(EXTRA_CLOUDFLARE_MODELS.map(async model => {
+  // Run opt-in Council seats sequentially. If the shared free quota is exhausted,
+  // stop immediately instead of launching the remaining model calls in parallel.
+  const results = [];
+  const warnings = [];
+  for (const model of EXTRA_CLOUDFLARE_MODELS) {
     try {
       const assignedMessages = [
-        { role: "system", content: "Tu es une petite cellule d'experts d'AI Universe. Fais parler séparément chaque spécialiste ci-dessous, avec un avis concret et non répétitif. N'invente ni test ni fait.\n" + agentBrief(model.agentIds) },
+        { role: "system", content: "Tu es une petite cellule d'experts d'AI Universe. Fais parler séparément chaque spécialiste ci-dessous, avec un avis concret et non répétitif. N'invente ni test ni fait.\\n" + agentBrief(model.agentIds) },
         ...messages
       ];
       const answer = await askModel(env, model.id, assignedMessages, maxTokens);
-      return { speaker: model.speaker, agentIds: model.agentIds, text: answer };
-    } catch (_) {
-      return {
-        speaker: model.speaker,
-        agentIds: model.agentIds,
-        warning: model.speaker + " n'a pas répondu. Le modèle ou le quota Cloudflare est momentanément indisponible."
-      };
+      results.push({ speaker: model.speaker, agentIds: model.agentIds, text: answer });
+    } catch (error) {
+      warnings.push(model.speaker + " n'a pas répondu. Le modèle ou le quota Cloudflare est momentanément indisponible.");
+      const detail = String(error && error.message || error);
+      if (/quota|neuron|rate.?limit|too many requests|exceed|limit/i.test(detail)) {
+        warnings.push("Conseil interrompu pour préserver le quota gratuit : les autres moteurs n'ont pas été appelés.");
+        break;
+      }
     }
-  }));
-  return {
-    results: settled.filter(item => item.text),
-    warnings: settled.filter(item => item.warning).map(item => item.warning)
-  };
+  }
+  return { results, warnings };
 }
 
 function response(data, status, origin, allowedOrigin) {
