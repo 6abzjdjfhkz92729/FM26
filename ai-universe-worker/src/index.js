@@ -666,14 +666,16 @@ export default {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
           selectable_chat: DIRECT_CHAT_MODELS.length,
-          specialists: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable).length,
+          specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
           active_verified: 0
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
+        catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
         selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
-        specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable),
+        specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
+        blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
         note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Les spécialistes sont catalogués séparément et ne sont pas des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre tous les modèles."
       }, 200, origin, allowedOrigin);
     }
