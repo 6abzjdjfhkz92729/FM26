@@ -1236,3 +1236,49 @@ Sources officielles :
 - https://developers.cloudflare.com/workers-ai/models/qwen3-embedding-0.6b/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
 
+
+
+## Mise à jour de veille — 2 janvier 2027 : fournisseurs externes et comptage
+
+### Catalogue externe : signal de recherche, pas preuve d'intégrabilité
+
+Un annuaire tiers de veille, vérifié le 1er janvier 2027, recense 53 fournisseurs et 386 références de modèles. Sa catégorie « gratuit » mélange plusieurs réalités : quota gratuit récurrent, promotion temporaire, crédits d'essai, accès conditionné à une carte bancaire, compte fournisseur ou clé API. Ces références ne sont donc pas ajoutées automatiquement au compteur AI Universe.
+
+Décision :
+- ne pas intégrer une entrée uniquement parce qu'un annuaire l'étiquette « free » ;
+- écarter les crédits d'essai, promotions temporaires et offres nécessitant une carte bancaire du socle durable à 0 € ;
+- exiger une documentation officielle du fournisseur, les limites et conditions applicables, l'accès autorisé, un adaptateur compatible et un test réel réussi ;
+- ne demander aucune clé API, aucun jeton ni secret dans le chat ;
+- ne pas créer de compte fournisseur externe ni activer un service payant pour ce travail.
+
+Sources de veille :
+- https://freeinference.dev/
+- https://freeinference.dev/free-inference-api/
+- https://github.com/surendranb/free-inference
+
+### Confirmation du candidat de programmation prioritaire
+
+La fiche officielle Cloudflare confirme que `@cf/qwen/qwen2.5-coder-32b-instruct` est un modèle de génération de texte orienté code, hébergé sur Cloudflare Workers AI. La tarification publiée est de 0,66 $ par million de tokens en entrée et 1,00 $ par million de tokens en sortie. Il peut consommer l'allocation gratuite quotidienne de 10 000 Neurons, mais ce n'est pas un accès illimité ni une absence de consommation de quota.
+
+Le modèle reste donc candidat sélectionnable, mais non testé depuis AI Universe. Aucun appel n'est lancé dans cette mise à jour afin de préserver le quota.
+
+Sources officielles :
+- https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+
+### Correction du périmètre de l'inventaire
+
+Les trois modèles spécialisés ajoutés au registre le 2 janvier (Moondream 3.1, Whisper Large V3 Turbo et Qwen3 Embedding 0.6B) portent le total documentaire de 100 à **103 entrées** selon la convention de l'inventaire :
+- 7 moteurs initiaux configurés ;
+- 70 familles/candidats supplémentaires documentés ;
+- 26 outils spécialisés documentés (23 précédents + 3 ajouts du 2 janvier).
+
+Ce total est un inventaire de recherche, pas un nombre de moteurs gratuits, hébergés, connectés ou actifs. Les 3 ajouts du 2 janvier sont des spécialistes, pas trois nouveaux chatbots généralistes. Le jalon documentaire initial de 100 est donc dépassé, mais l'objectif de 100 moteurs conversationnels indépendants et opérationnels n'est pas atteint.
+
+### État opérationnel conservé
+
+- 7 identifiants initiaux dans le groupe de moteurs de base.
+- 5 identifiants supplémentaires routables en sélection manuelle, en attente d'un appel réel réussi.
+- 12 identifiants sélectionnables au total ; GPT-OSS 120B est une variante de la famille GPT-OSS déjà représentée par le 20B.
+- 0 nouveau candidat déclaré actif-vérifié.
+- Aucun test d'inférence, achat, abonnement ou changement de facturation dans cette mise à jour.
