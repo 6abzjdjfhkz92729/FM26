@@ -31,9 +31,10 @@
       offline: 'Serveur IA indisponible'
     };
     const activeNames = Array.isArray(window.FM26AIProviderNames) ? window.FM26AIProviderNames : [];
-    badge.textContent = connectionState === 'ready'
+    const badgeText = connectionState === 'ready'
       ? 'AI Universe connecté · ' + activeNames.length + ' moteurs configurés'
       : (labels[connectionState] || labels.offline);
+    if (badge.textContent !== badgeText) badge.textContent = badgeText;
     badge.title = connectionState === 'ready'
       ? 'Moteurs configurés ; tests récents à confirmer : ' + activeNames.join(', ')
       : 'Les conversations locales restent disponibles.';
