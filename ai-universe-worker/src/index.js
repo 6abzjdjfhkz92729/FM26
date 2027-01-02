@@ -1,4 +1,5 @@
 import { MODEL_CATALOG } from "./model-catalog.js";
+import { getModelTestReadinessSummary } from "./model-test-readiness.js";
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 6;
 const recentRequests = new Map();
@@ -666,6 +667,16 @@ export default {
         note: "Un test réussi confirme un appel court, pas encore l'activation dans le routage normal."
       }, 200, origin, allowedOrigin);
     }
+    if (request.method === "GET" && url.pathname === "/test-readiness") {
+      const readiness = getModelTestReadinessSummary(env);
+      return response({
+        ok: true,
+        mode: "preflight-only",
+        ...readiness,
+        note: "Cette route prépare et décrit les tests sans appeler de modèle. Un moteur n'est exécutable que si son adaptateur, son accès fournisseur et un plafond de coût nul sont confirmés. Les modèles payants, non autorisés ou dépréciés restent exclus."
+      }, 200, origin, allowedOrigin);
+    }
+
     if (request.method === "GET" && url.pathname === "/models") {
       const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
         candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
