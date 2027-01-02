@@ -641,7 +641,7 @@ export default {
           const answer = await askModel(env, model.id, [
             { role: "user", content: prompt }
           ], model.maxTokens || 120);
-          const codeValid = /(?:function\\s+isEven\\s*\\(\\s*n\\s*\\)|(?:const|let|var)\\s+isEven\\s*=\\s*(?:\\(\\s*n\\s*\\)|n)\\s*=>)/.test(answer);
+          const codeValid = /(?:function\s+isEven\s*\(\s*n\s*\)|(?:const|let|var)\s+isEven\s*=\s*(?:\(\s*n\s*\)|n)\s*=>)/.test(answer);
           results.push({
             ...model,
             status: codeValid ? "call-tested" : "failed-validation",
