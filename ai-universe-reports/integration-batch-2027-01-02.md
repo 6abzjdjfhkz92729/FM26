@@ -81,3 +81,20 @@ Une nouvelle vérification du changelog officiel Cloudflare confirme que plusieu
 Cette mise à jour est un durcissement du catalogue, pas une augmentation du nombre de moteurs sélectionnables. Les 14 identifiants de chat sélectionnables restent inchangés (7 initiaux + 7 candidats routables), et aucun nouveau moteur n'est déclaré actif-vérifié. Les variantes et les familles communes ne sont pas comptées comme familles indépendantes.
 
 Source de cycle de vie : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/ . Le changelog précise que les modèles concernés renvoient HTTP 410 après leur date de retrait. La page tarifaire confirme également que l'allocation Workers AI Free est partagée entre les modèles et que certains modèles exigent un moyen de paiement : https://developers.cloudflare.com/workers-ai/platform/pricing/ .
+
+
+## Audit complémentaire — modèles retirés du catalogue
+
+Le registre du Worker documente désormais explicitement les anciennes références ci-dessous comme exclues, afin qu'elles ne soient pas réintroduites par erreur :
+
+- GLM-5.2 et GLM-5.3 Flash
+- Kimi K2.6 et Kimi K2.7 Code
+- DeepSeek R1 Distill Qwen 32B
+- QwQ 32B
+- DeepSeek V4 Flash 0731 et DeepSeek V4 Pro 0813
+
+Cloudflare indique que ces modèles ont été dépréciés le 20 novembre 2026 et que les requêtes ne doivent plus être utilisées. Certains étaient également soumis à un accès Workers Paid avant leur retrait. Ils ne sont ni comptés comme modèles actifs ni proposés au routage. Référence : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/ et https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/
+
+## Contrôle du déploiement précédent
+
+Le déploiement Worker du commit précédent est terminé avec succès (workflow `53293637281`). Le contrôle de syntaxe du commit de registre précédent est réussi (workflow `53293656031`). Le déploiement Pages de ce commit a été annulé par GitHub Actions lors de l'arrivée d'un commit plus récent ; le déploiement Pages de la version courante doit donc être confirmé séparément.
