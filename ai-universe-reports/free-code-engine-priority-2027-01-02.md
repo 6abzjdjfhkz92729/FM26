@@ -65,3 +65,11 @@ Les modèles uniquement téléchargeables ne sont pas intégrés comme moteurs o
 - Tarification Workers AI et liste des modèles exigeant un plan payant : https://developers.cloudflare.com/workers-ai/platform/pricing/
 - Dépréciations Cloudflare du 20 novembre 2026 : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
 - Fiche GLM-5.3 et statut d'accès : https://developers.cloudflare.com/changelog/product/workers-ai/
+
+## Mise à jour complémentaire — moteur spécialisé
+
+- Ajout de Llama Guard 3 8B (@cf/meta/llama-guard-3-8b) comme moteur spécialisé de classification de sécurité, et non comme assistant de programmation.
+- Le modèle est sélectionnable individuellement avec une consigne de classification ; il reste configured-awaiting-live-test jusqu’à une réponse réelle contrôlée.
+- Le modèle est dans le catalogue officiel Cloudflare. Son coût est imputé au quota Workers AI commun ; il n’est pas annoncé comme illimité ni actif.
+- Retrait de Gemma 3 12B de la sélection et du smoke test : il n’apparaît plus dans le catalogue courant des modèles, même si une ancienne ligne tarifaire existe encore.
+- Aucun nouveau modèle de programmation spécialisé supplémentaire n’est confirmé dans le catalogue courant : Qwen2.5-Coder 32B reste le candidat spécialisé principal. GPT-OSS 120B, GPT-OSS 20B, Qwen 3.8 27B, Granite et Llama 3.3 sont des modèles généralistes utilisables pour aider au développement.

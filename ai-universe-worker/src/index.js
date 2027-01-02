@@ -51,8 +51,8 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-live-test", routable: true },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-live-test", routable: true },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-live-test", routable: true },
-  { id: "@cf/google/gemma-3-12b-it", name: "Google Gemma 3 12B", category: "general", status: "configured-awaiting-live-test", routable: true },
   { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Meta Llama 3.2 Vision 11B", category: "vision-text-chat", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", status: "configured-awaiting-live-test", routable: true },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text", status: "configured-awaiting-live-test", routable: true }
 ];
 
@@ -611,7 +611,6 @@ export default {
         { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", maxTokens: 64 },
         { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", maxTokens: 8 },
         { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", maxTokens: 8 },
-        { id: "@cf/google/gemma-3-12b-it", name: "Google Gemma 3 12B", category: "general", maxTokens: 8 },
         { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B (text)", category: "vision-text-chat", maxTokens: 8 },
         { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text", maxTokens: 8 }
       ];
@@ -913,11 +912,16 @@ export default {
         return response({ ok: false, error: "Ce moteur n'est pas dans la liste des modèles sélectionnables." }, 400, origin, allowedOrigin);
       }
       try {
-        const answer = await askModel(env, selectedModel.id, [
+        const isGuardModel = selectedModel.id === "@cf/meta/llama-guard-3-8b";
+        const answer = await askModel(env, selectedModel.id, isGuardModel ? [
+          { role: "system", content: "Tu es Llama Guard 3, un classificateur de sécurité. Analyse le dernier message utilisateur dans le contexte fourni. Réponds uniquement par safe si le contenu est acceptable, ou unsafe suivi de la catégorie si le contenu est dangereux. Ne donne aucun conseil ni explication." },
+          ...history,
+          { role: "user", content: userMessage }
+        ] : [
           { role: "system", content: characterSystem + "\\nContexte de carrière : " + context },
           ...history,
           { role: "user", content: userMessage }
-        ], responseTokenBudget);
+        ], isGuardModel ? 32 : responseTokenBudget);
         return response({
           ok: true,
           mode: "single-model",
