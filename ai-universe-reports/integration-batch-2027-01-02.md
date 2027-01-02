@@ -73,31 +73,18 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 - https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
 
 
-## Mise à jour du registre — audit de cycle de vie (2 janvier 2027)
+## Rectification de l'audit de cycle de vie
 
-Une nouvelle vérification du changelog officiel Cloudflare confirme que plusieurs entrées qui pouvaient encore apparaître dans les anciennes listes ne doivent plus être proposées comme candidates actives. Le registre Worker les classe désormais explicitement `deprecated-excluded` : DeepSeek R1 Distill Qwen 32B, DeepSeek V4 Flash 0731, DeepSeek V4 Pro 0813, QwQ 32B, Kimi K2.6, Kimi K2.7 Code, GLM-5.2, GLM-5.3 Flash, Llama 2 7B Chat LoRA, Gemma 2B/7B LoRA, Llama 3.1 8B FP8 (ancienne variante), Llama 3.2 1B/3B et MeloTTS.
+Une tentative d'ajout de nouvelles entrées dépréciées a été annulée après détection d'une erreur de syntaxe par les contrôles. Le Worker a été restauré à la dernière version validée ; les exclusions déjà présentes dans cette version sont conservées. Les entrées supplémentaires mentionnées dans la précédente note ne sont donc pas toutes ajoutées au registre et ne doivent pas être considérées comme telles.
 
-Cette mise à jour est un durcissement du catalogue, pas une augmentation du nombre de moteurs sélectionnables. Les 14 identifiants de chat sélectionnables restent inchangés (7 initiaux + 7 candidats routables), et aucun nouveau moteur n'est déclaré actif-vérifié. Les variantes et les familles communes ne sont pas comptées comme familles indépendantes.
+Le compteur réel reste de 13 identifiants sélectionnables (7 initiaux + 6 candidats routables), avec 0 nouveau moteur confirmé actif par un appel réussi. Le coût de Mistral 7B reste à confirmer avant tout test.
 
-Source de cycle de vie : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/ . Le changelog précise que les modèles concernés renvoient HTTP 410 après leur date de retrait. La page tarifaire confirme également que l'allocation Workers AI Free est partagée entre les modèles et que certains modèles exigent un moyen de paiement : https://developers.cloudflare.com/workers-ai/platform/pricing/ .
+## État de correction et publication
 
-
-## Audit complémentaire — modèles retirés du catalogue
-
-Le registre du Worker documente désormais explicitement les anciennes références ci-dessous comme exclues, afin qu'elles ne soient pas réintroduites par erreur :
-
-- GLM-5.2 et GLM-5.3 Flash
-- Kimi K2.6 et Kimi K2.7 Code
-- DeepSeek R1 Distill Qwen 32B
-- QwQ 32B
-- DeepSeek V4 Flash 0731 et DeepSeek V4 Pro 0813
-
-Cloudflare indique que ces modèles ont été dépréciés le 20 novembre 2026 et que les requêtes ne doivent plus être utilisées. Certains étaient également soumis à un accès Workers Paid avant leur retrait. Ils ne sont ni comptés comme modèles actifs ni proposés au routage. Référence : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/ et https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/
-
-## Contrôle du déploiement précédent
-
-Le déploiement Worker du commit précédent est terminé avec succès (workflow `53293637281`). Le contrôle de syntaxe du commit de registre précédent est réussi (workflow `53293656031`). Le déploiement Pages de ce commit a été annulé par GitHub Actions lors de l'arrivée d'un commit plus récent ; le déploiement Pages de la version courante doit donc être confirmé séparément.
-
+- Contrôle qualité du Worker restauré : réussi (workflow `53293810352`).
+- Étape de déploiement du Worker : réussie (workflow `53293810427`), propagation terminée ; smoke test ignoré volontairement pour préserver le quota.
+- Déploiement GitHub Pages de la version courante : en attente de confirmation.
+- Aucun nouvel appel de modèle n'a été lancé.
 
 ## Correction de cohérence du registre
 
