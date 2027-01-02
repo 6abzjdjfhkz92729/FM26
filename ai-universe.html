@@ -94,7 +94,9 @@
   function setStatus(message){$('chatStatus').textContent=message;}
   function statusLabel(status){
     if(status==='configured-not-recently-tested')return 'Configuré · test récent absent';
-    if(status==='configured-awaiting-quota-test')return 'En attente de test · non sélectionnable';
+    if(status==='configured-awaiting-live-test')return 'Sélectionnable · appel réel à confirmer';
+    if(status==='requires-model-agreement')return 'Bloqué · accord du fournisseur requis';
+    if(status==='deprecated-do-not-use')return 'Déprécié · non utilisable';
     if(status==='active-verified')return 'Actif · appel vérifié';
     return String(status||'Statut à vérifier');
   }
@@ -106,7 +108,8 @@
     $('configuredCount').textContent=String(data.counts&&data.counts.configured!=null?data.counts.configured:configured.length);
     $('verifiedCount').textContent=String(data.counts&&data.counts.active_verified!=null?data.counts.active_verified:0);
     var select=$('engine');select.innerHTML='';
-    var collective=document.createElement('option');collective.value='collaboration';collective.textContent='Collaboration · plusieurs moteurs';select.appendChild(collective);
+    var collective=document.createElement('option');collective.value='collaboration';collective.textContent='Collaboration · Gemma 4 + GLM-4.7 (2 moteurs)';select.appendChild(collective);
+    var council=document.createElement('option');council.value='council';council.textContent='Conseil des 7 · avis de toute l’équipe (quota supérieur)';select.appendChild(council);
     selectable.forEach(function(model){
       var option=document.createElement('option');option.value=model.id;option.textContent=model.name+' · '+statusLabel(model.status);select.appendChild(option);
     });
@@ -116,6 +119,7 @@
       var item=document.createElement('div');item.className='model';
       var title=document.createElement('b');title.textContent=model.name||model.id;item.appendChild(title);
       var meta=document.createElement('small');meta.innerHTML='<span class="dot'+(model.status==='active-verified'?' good':'')+'"></span>'+statusLabel(model.status);item.appendChild(meta);
+      if(model.note){var note=document.createElement('small');note.className='muted';note.textContent=model.note;item.appendChild(note);}
       list.appendChild(item);
     });
     if(!configured.length){list.textContent='Aucun modèle n’est renvoyé par le registre.';}
@@ -139,7 +143,9 @@
   }
   async function sendMessage(message){
     if(state.busy||!message)return;
-    var modelId=$('engine').value||'collaboration';
+    var selection=$('engine').value||'collaboration';
+    var useCouncil=selection==='council';
+    var modelId=useCouncil?'collaboration':selection;
     var history=state.history.slice(-8);
     state.busy=true;$('send').disabled=true;$('prompt').disabled=true;
     bubble('user','Vous',message);
@@ -151,6 +157,7 @@
         body:JSON.stringify({
           app:'ai-universe',
           modelId:modelId,
+          aiMode:useCouncil?'council':'collaboration',
           thread:{name:'AI Universe',role:'assistant généraliste'},
           message:message,
           history:history,
@@ -170,7 +177,7 @@
         });
         if(data.warning)bubble('system','Avertissement',String(data.warning));
         state.history=state.history.slice(-8);
-        setStatus(data.partial?'Réponse partielle · un moteur secondaire n’a pas répondu.':(data.mode==='collaboration'?'Analyse collective terminée.':'Réponse du moteur reçue.'));
+        setStatus(data.partial?'Réponse partielle · un moteur secondaire n’a pas répondu.':(data.mode==='council'?'Conseil des 7 terminé.':(data.mode==='collaboration'?'Collaboration des 2 moteurs terminée.':'Réponse du moteur reçue.')));
       }
     }catch(error){
       bubble('system','Connexion',String(error.message||'Connexion impossible. Réessaie plus tard.'));
