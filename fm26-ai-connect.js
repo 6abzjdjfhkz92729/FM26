@@ -88,7 +88,8 @@
       }
       select.replaceChildren(...options);
       select.dataset.catalogSignature = signature;
-      if (!options.some(option => option.value === aiSelection)) aiSelection = 'collaboration';
+      const availableValues = Array.from(select.options).map(option => option.value);
+      if (!availableValues.includes(aiSelection)) aiSelection = 'collaboration';
     }
     select.value = aiSelection;
   }
