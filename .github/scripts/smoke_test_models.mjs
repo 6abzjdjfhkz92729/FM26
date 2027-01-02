@@ -18,7 +18,7 @@ if (!token) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + token,
+        "X-AI-Smoke-Test-Token": token,
         "Origin": "https://6abzjdjfhkz92729.github.io",
         "Content-Type": "application/json"
       },
@@ -27,7 +27,7 @@ if (!token) {
     });
     const data = await response.json().catch(() => ({}));
     if (Array.isArray(data.results)) results.push(...data.results);
-    if (!response.ok) endpointError = "Le Worker a répondu HTTP " + response.status + ".";
+    if (!response.ok) endpointError = "Le Worker a répondu HTTP " + response.status + " — " + String(data.error || "erreur inconnue") + (data.diagnostics ? " (" + JSON.stringify(data.diagnostics) + ")" : "") + ".";
     else if (!Array.isArray(data.results)) endpointError = String(data.error || "Réponse de test invalide.");
   } catch (error) {
     endpointError = String(error?.message || error).slice(0, 220);
