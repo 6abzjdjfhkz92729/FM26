@@ -607,10 +607,13 @@ export default {
       }
 
       const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
+        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", maxTokens: 64 },
+        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", maxTokens: 64 },
+        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", maxTokens: 8 },
+        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", maxTokens: 8 },
+        { id: "@cf/google/gemma-3-12b-it", name: "Google Gemma 3 12B", category: "general", maxTokens: 8 },
+        { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B (text)", category: "vision-text-chat", maxTokens: 8 },
+        { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text", maxTokens: 8 }
       ];
       const results = [];
       let stopReason = "";
@@ -620,13 +623,24 @@ export default {
           continue;
         }
         try {
+          const codePrompt = "Écris uniquement une fonction JavaScript isEven(n) qui retourne true si n est pair, sinon false. Pas de texte autour.";
+          const prompt = ["code", "reasoning-code"].includes(model.category)
+            ? codePrompt
+            : "Réponds uniquement : OK.";
           const answer = await askModel(env, model.id, [
-            { role: "user", content: "Réponds uniquement : OK." }
-          ], 8);
-          results.push({ ...model, status: "call-tested", answer: answer.slice(0, 60) });
+            { role: "user", content: prompt }
+          ], model.maxTokens || 8);
+          const codeValid = !["code", "reasoning-code"].includes(model.category) ||
+            /function\\s+isEven|const\\s+isEven|isEven\\s*=/.test(answer);
+          results.push({
+            ...model,
+            status: codeValid ? "call-tested" : "failed-validation",
+            answer: answer.slice(0, 120),
+            detail: codeValid ? undefined : "Réponse reçue, mais la vérification minimale du code isEven a échoué."
+          });
         } catch (error) {
           const raw = String(error && error.message || error);
-          const quota = /quota|neuron|limit|exceed|rate/i.test(raw);
+          const quota = /quota|neuron|limit|exceed|rate|permission|forbidden|unauthori[sz]ed|http.?40[13]|5035/i.test(raw);
           results.push({
             ...model,
             status: quota ? "blocked-quota" : "failed",
