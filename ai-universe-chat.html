@@ -33,6 +33,7 @@ button{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color
 </div>
 <div id="messages" aria-live="polite"><div class="welcome">Pose une question à AI Universe. Choisis un moteur pour lui parler individuellement, ou sélectionne l’équipe pour une réponse collaborative.</div></div>
 <form id="chatForm"><textarea id="prompt" placeholder="Écris ton message…" maxlength="1200" required></textarea><button id="send" type="submit">Envoyer</button></form>
+<div id="registryStats" style="padding:0 16px 8px;color:var(--muted);font-size:12px">Chargement du catalogue des moteurs…</div>
 <div id="status">Connexion au Worker Cloudflare. Aucun compte ou clé API à saisir.</div>
 </section>
 <p style="margin-top:16px"><a class="back" href="./">← Retour à FM26</a></p>
@@ -40,6 +41,7 @@ button{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color
 <script>
 const endpoint="https://fm26-ai-universe.credonpourleboulot.workers.dev/chat";
 const modelSelect=document.getElementById("model");
+const registryStats=document.getElementById("registryStats");
 async function loadModelOptions(){
   try{
     const response=await fetch(endpoint.replace("/chat","/models"));
@@ -50,8 +52,10 @@ async function loadModelOptions(){
       if(!option){option=document.createElement("option");option.value=model.id;modelSelect.append(option);}
       option.textContent=model.name+(model.status==="call-tested"?" — testé":" — test non validé");
     }
-    statusBox.textContent="Liste des moteurs chargée. Les modèles marqués « essai non validé » sont sélectionnables pour un test individuel, mais ne sont pas déclarés actifs.";
+    registryStats.textContent=(data.counts?.selectable_chat??data.selectable_chat_models.length)+" moteurs de discussion • "+(data.counts?.specialists??data.specialist_models?.length??0)+" outils spécialisés • "+(data.counts?.active_verified??0)+" actifs vérifiés";
+    statusBox.textContent="Catalogue synchronisé. Les moteurs non testés sont disponibles pour des essais individuels, sans être déclarés actifs.";
   }catch(_){
+    registryStats.textContent="Catalogue distant indisponible.";
     statusBox.textContent="Liste locale affichée ; impossible de récupérer les nouveaux moteurs pour le moment.";
   }
 }
