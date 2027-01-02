@@ -19,13 +19,6 @@ const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
 ];
 
-// Explicitly selectable conversational engines. Registration does not imply a successful live call.
-const DIRECT_CHAT_MODELS = [
-  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B" },
-  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash" },
-  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.speaker }))
-];
-
 const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
@@ -49,7 +42,22 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-quota-test", routable: false },
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-quota-test", routable: false },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-quota-test", routable: false }
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "selectable-awaiting-live-test", routable: true },
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "multimodal-text-chat", status: "selectable-awaiting-live-test", routable: true },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true }
+];
+
+// Models selectable for explicit single-engine tests. Only established engines are eligible
+// for automatic fallback; staged models never receive traffic unless the user selects them.
+const DIRECT_CHAT_MODELS = [
+  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", status: "configured-not-recently-tested", fallbackAllowed: true },
+  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", status: "configured-not-recently-tested", fallbackAllowed: true },
+  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
+    id: model.id, name: model.speaker, status: "configured-not-recently-tested", fallbackAllowed: true
+  })),
+  ...STAGED_CLOUDFLARE_MODELS.map(model => ({
+    id: model.id, name: model.name, status: model.status, fallbackAllowed: false
+  }))
 ];
 
 const CONFIGURED_MODEL_REGISTRY = [
@@ -620,7 +628,7 @@ export default {
       );
       return response({
         ok: true,
-        registry_version: 2,
+        registry_version: 3,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
@@ -628,9 +636,9 @@ export default {
           active_verified: 0
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: "configured-not-recently-tested" })),
+        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
-        note: "Configured means registered in Worker code. Staged candidates remain unroutable until a real call is validated; configured is not the same as active."
+        note: "Configured means registered in Worker code. Selectable staged models are manual-test only and are not active-verified; configured is not the same as active."
       }, 200, origin, allowedOrigin);
     }
 
@@ -906,7 +914,7 @@ export default {
     } catch (gemmaError) {
       // Fail over to another already-configured Cloudflare engine if Gemma is unavailable.
       // Stop immediately on a shared quota/rate-limit error to avoid wasting requests.
-      const fallbackModels = DIRECT_CHAT_MODELS.filter(model => model.id !== MODEL_ONE);
+      const fallbackModels = DIRECT_CHAT_MODELS.filter(model => model.id !== MODEL_ONE && model.fallbackAllowed === true);
       const fallbackMessages = [];
       let fallbackError = gemmaError;
       for (const model of fallbackModels) {
