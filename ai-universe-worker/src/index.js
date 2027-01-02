@@ -620,10 +620,14 @@ export default {
       }
 
       const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
+        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code-specialist", maxTokens: 120 },
+        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/qwen/qwen3.8-27b", name: "Qwen 3.8 27B", category: "agentic-generalist", maxTokens: 120 },
+        { id: "@cf/openai/gpt-oss-20b", name: "GPT-OSS 20B", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/zai-org/glm-4.7-flash", name: "GLM-4.7-Flash", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/ibm-granite/granite-4.0-h-micro", name: "IBM Granite 4.0 H Micro", category: "agentic-generalist", maxTokens: 120 },
+        { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", name: "Llama 3.3 70B", category: "developer-generalist", maxTokens: 120 },
+        { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", name: "Mistral Small 3.1 24B", category: "developer-generalist", maxTokens: 120 }
       ];
       const results = [];
       let stopReason = "";
@@ -633,13 +637,20 @@ export default {
           continue;
         }
         try {
+          const prompt = "Écris uniquement une fonction JavaScript nommée isEven(n) qui retourne true si n est pair, sinon false. Sans Markdown ni explication.";
           const answer = await askModel(env, model.id, [
-            { role: "user", content: "Réponds uniquement : OK." }
-          ], 8);
-          results.push({ ...model, status: "call-tested", answer: answer.slice(0, 60) });
+            { role: "user", content: prompt }
+          ], model.maxTokens || 120);
+          const codeValid = /function\\s+isEven|const\\s+isEven|isEven\\s*=/.test(answer);
+          results.push({
+            ...model,
+            status: codeValid ? "call-tested" : "failed-validation",
+            answer: answer.slice(0, 120),
+            detail: codeValid ? undefined : "Réponse reçue, mais la génération JavaScript minimale n'a pas passé la vérification."
+          });
         } catch (error) {
           const raw = String(error && error.message || error);
-          const quota = /quota|neuron|limit|exceed|rate/i.test(raw);
+          const quota = /quota|neuron|limit|exceed|rate|permission|forbidden|unauthori[sz]ed|http.?40[13]/i.test(raw);
           results.push({
             ...model,
             status: quota ? "blocked-quota" : "failed",
@@ -925,14 +936,27 @@ export default {
     const contextLabel = isAiUniverseChat
       ? "\nContexte complémentaire : "
       : "\nContexte de carrière : ";
+    const isCodingRole = isAiUniverseChat && /développeur logiciel|expert programmation/i.test(threadRole);
+    const codingSystem = isCodingRole
+      ? [
+          "Tu es un ingénieur logiciel senior qui aide à développer AI Universe et FM26.",
+          "Réponds en français avec des solutions techniques exactes et directement exploitables.",
+          "Pour une demande de code, fournis un bloc complet et cohérent, pas un fragment incomplet.",
+          "Explique où intégrer le code et comment le vérifier.",
+          "Signale les hypothèses, limites de compatibilité et risques de sécurité pertinents.",
+          "N'invente ni API, ni fichier, ni test, ni résultat.",
+          "Ne prétends jamais avoir modifié le dépôt, déployé ou exécuté du code si cela n'a pas été réellement fait."
+        ].join(" ")
+      : "";
+    const responseTokenBudget = isCodingRole ? 1600 : 500;
 
     if (selectedModel) {
       try {
         const answer = await askModel(env, selectedModel.id, [
-          { role: "system", content: characterSystem + contextLabel + context },
+          { role: "system", content: characterSystem + codingSystem + contextLabel + context },
           ...history,
           { role: "user", content: userMessage }
-        ], 500);
+        ], responseTokenBudget);
         return response({
           ok: true,
           mode: "single-model",
@@ -948,7 +972,7 @@ export default {
     try {
       firstAnswer = await askModel(env, MODEL_ONE, [
         { role: "system", content: characterSystem + contextLabel + context }
-      ].concat(history, [{ role: "user", content: userMessage }]));
+      ].concat(history, [{ role: "user", content: userMessage }]), responseTokenBudget);
     } catch (gemmaError) {
       // Fail over to another already-configured Cloudflare engine if Gemma is unavailable.
       // Stop immediately on a shared quota/rate-limit error to avoid wasting requests.
@@ -961,7 +985,7 @@ export default {
             { role: "system", content: characterSystem + contextLabel + context },
             ...history,
             { role: "user", content: userMessage }
-          ], 500);
+          ], responseTokenBudget);
           fallbackMessages.push({ speaker: model.name, text: answer });
           return response({
             ok: true,
@@ -983,7 +1007,16 @@ export default {
       }, 503, origin, allowedOrigin);
     }
 
-    const reviewerPrompt = (isAiUniverseChat
+    const reviewerPrompt = (isCodingRole
+      ? [
+          "Tu es le second relecteur technique d'AI Universe pour le projet FM26.",
+          "Demande du développeur : " + userMessage,
+          "Première réponse proposée : " + firstAnswer,
+          "Vérifie l'exactitude, la cohérence avec le code connu, la sécurité, les cas limites et la compatibilité.",
+          "Signale précisément les défauts et propose une correction complète si nécessaire.",
+          "Ajoute une méthode de test réaliste. N'affirme pas que tu as exécuté le code ou modifié le dépôt."
+        ]
+      : isAiUniverseChat
       ? [
           "Tu es le second moteur indépendant dans AI Universe.",
           "Demande initiale : " + userMessage,
@@ -1009,7 +1042,7 @@ export default {
     try {
       const secondAnswer = await askModel(env, MODEL_TWO, [
         { role: "user", content: reviewerPrompt }
-      ]);
+      ], isCodingRole ? 900 : 500);
       // Collaboration mode uses the two core engines only.
       // The five extra engines are called only when the user explicitly selects Council of 7.
       const extraResults = requestedMode === "council"
