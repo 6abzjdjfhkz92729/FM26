@@ -1,3 +1,5 @@
+import { MODEL_CATALOG } from "./model-catalog.js";
+import { getModelTestReadinessSummary } from "./model-test-readiness.js";
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 6;
 const recentRequests = new Map();
@@ -665,6 +667,16 @@ export default {
         note: "Un test réussi confirme un appel court, pas encore l'activation dans le routage normal."
       }, 200, origin, allowedOrigin);
     }
+    if (request.method === "GET" && url.pathname === "/test-readiness") {
+      const readiness = getModelTestReadinessSummary(env, CONFIGURED_MODEL_REGISTRY);
+      return response({
+        ok: true,
+        mode: "preflight-only",
+        ...readiness,
+        note: "Cette route prépare et décrit les tests sans appeler de modèle. Un moteur n'est exécutable que si son adaptateur, son accès fournisseur et un plafond de coût nul sont confirmés. Les modèles payants, non autorisés ou dépréciés restent exclus."
+      }, 200, origin, allowedOrigin);
+    }
+
     if (request.method === "GET" && url.pathname === "/models") {
       const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
         candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
@@ -672,29 +684,34 @@ export default {
       const selectableFamilies = new Set(DIRECT_CHAT_MODELS.map(model => model.family).filter(Boolean));
       const activeVerified = 0;
       const pendingLiveTest = Math.max(0, DIRECT_CHAT_MODELS.length - activeVerified);
-      const targetChatFamilies = 100;
+      const integratedCatalogEntries = MODEL_CATALOG.filter(model => model.integrationStatus === "worker-configured-awaiting-live-test").length;
+      const catalogueOnlyEntries = MODEL_CATALOG.length - integratedCatalogEntries;
       return response({
         ok: true,
-        registry_version: 6,
+        registry_version: 7,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
+          catalogued_total: MODEL_CATALOG.length,
+          worker_integrated: integratedCatalogEntries,
+          catalogue_only: catalogueOnlyEntries,
           selectable_chat: DIRECT_CHAT_MODELS.length,
           selectable_chat_families: selectableFamilies.size,
           pending_live_test: pendingLiveTest,
-          target_chat_families: targetChatFamilies,
-          missing_chat_families: Math.max(0, targetChatFamilies - selectableFamilies.size),
+          target_models: 100,
+          missing_integrations: catalogueOnlyEntries,
           specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
           active_verified: activeVerified
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
+        catalogue_entries: MODEL_CATALOG.length,
+        model_catalog: MODEL_CATALOG,
         selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, family: model.family, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
         blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
-        note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Les spécialistes sont catalogués séparément et ne sont pas des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre tous les modèles."
+        note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Le catalogue contient 100 références fournisseur-modèle ; seules les entrées explicitement configurées dans le Worker sont intégrées et les autres restent non appelables. Les spécialistes sont séparés des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre les modèles Cloudflare."
       }, 200, origin, allowedOrigin);
     }
 
