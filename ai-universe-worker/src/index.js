@@ -40,7 +40,9 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/google/gemma-3-12b-it", name: "Gemma 3 12B", category: "general-multimodal", status: "deprecated", activation_allowed: false, note: "Modèle déprécié par Cloudflare le 30 mai 2026 ; ne pas intégrer au routage." },
   { id: "@cf/moondream/moondream3.1-9B-A2B", name: "Moondream 3.1 9B A2B", category: "vision-image-understanding", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle vision spécialisé (questions sur image, légendes, détection et coordonnées) ; ne remplace pas un chatbot texte. Appel réel et quota à vérifier." },
   { id: "@cf/openai/whisper-large-v3-turbo", name: "Whisper Large V3 Turbo", category: "audio-transcription", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Transcription audio et traduction vocale ; adaptateur audio nécessaire, non sélectionnable dans le chat texte actuel." },
-  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "text-embeddings", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle d'embeddings pour recherche sémantique et classement ; ne génère pas de réponses conversationnelles." }
+  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "text-embeddings", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle d'embeddings pour recherche sémantique et classement ; ne génère pas de réponses conversationnelles." },
+  { id: "@cf/zai-org/glm-5.3", name: "Z.AI GLM-5.3", category: "agentic-coding", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare indique que Workers Free ne permet pas ce modèle ; exclu du budget 0 €." },
+  { id: "@cf/deepseek-ai/deepseek-v4.1-flash-1214", name: "DeepSeek V4.1 Flash", category: "multimodal-reasoning", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare exige le plan Paid ou des crédits prépayés ; exclu du budget 0 €." }
 ];
 
 // Candidate chat models are selectable only for explicit, individual manual tests.
@@ -619,12 +621,11 @@ export default {
         return response({ ok: false, error: "Workers AI n'est pas disponible." }, 503, origin, allowedOrigin);
       }
 
-      const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
-      ];
+      const smokeModels = DIRECT_CHAT_MODELS.map(model => ({
+        id: model.id,
+        name: model.name,
+        category: model.category || "general"
+      }));
       const results = [];
       let stopReason = "";
       for (const model of smokeModels) {
