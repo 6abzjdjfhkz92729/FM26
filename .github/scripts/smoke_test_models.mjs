@@ -8,7 +8,8 @@ const candidates = [
   { name: "Qwen2.5-Coder 32B", role: "code" },
   { name: "GPT-OSS 120B", role: "reasoning-code" },
   { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "Gemma SEA-LION 27B", role: "multilingual" },
+  { name: "PhoneLLM Mini Alpha 2", role: "voice-agent-text" }
 ];
 const results = [];
 let endpointError = "";
@@ -93,10 +94,10 @@ const lines = [
   "",
   "- Date UTC : " + new Date().toISOString(),
   "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
-  "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
+  "- Requêtes : une requête séquentielle par moteur ; 64 tokens maximum pour le test de code des deux premiers, 8 pour les autres.",
   "- Prévol du registre /models : " + registrySummary,
   "- Aucun service payant ni basculement payant n'est utilisé.",
-  "- Réponses validées : " + passed + "/" + candidates.length,
+  "- Réponses validées (avec contrôle de code pour les deux premiers) : " + passed + "/" + candidates.length,
   endpointError ? "- Erreur de lancement : " + endpointError : "",
   "",
   "| Modèle | Rôle | Statut | Détail |",
