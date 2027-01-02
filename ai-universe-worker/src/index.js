@@ -670,19 +670,24 @@ export default {
       const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
         candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
       );
+      const catalogueEntries = CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length;
+      const modelEngineGoal = 100;
       return response({
         ok: true,
-        registry_version: 5,
+        registry_version: 6,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
           selectable_chat: DIRECT_CHAT_MODELS.length,
           specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
-          active_verified: 0
+          active_verified: 0,
+          catalogue_entries: catalogueEntries,
+          model_engine_goal: modelEngineGoal,
+          remaining_to_goal: Math.max(0, modelEngineGoal - catalogueEntries)
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
+        catalogue_entries: catalogueEntries,
         selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
