@@ -9,7 +9,25 @@ Date : 2 janvier 2027
 - **0 nouveau modèle déclaré actif-vérifié** : les nouveaux candidats attendent un appel réel réussi.
 - Les identifiants ne sont pas équivalents à des familles indépendantes. GPT-OSS 120B est une variante de GPT-OSS 20B ; les deux appartiennent à la même famille.
 
-### Cinq identifiants supplémentaires sélectionnables (tests en attente)
+#
+
+## Correction du compteur — objectif 100 familles distinctes
+
+Après inspection du registre Worker actuel et de ses routes de sélection :
+
+- **12 identifiants de chat sélectionnables** sont enregistrés.
+- Ils représentent **11 familles distinctes** : Gemma, GLM, Qwen, GPT-OSS, Granite, Llama 3, Mistral Small, Qwen2.5-Coder, Llama 4, SEA-LION et PhoneLLM.
+- GPT-OSS 120B et GPT-OSS 20B sont deux tailles de la même famille ; ils ne comptent qu'une fois pour l'objectif des 100 familles.
+- **0/12 appels validés** dans le statut de registre actuel. Les 7 moteurs initiaux sont marqués `configured-not-recently-tested` et les 5 routes ajoutées sont marquées `selectable-awaiting-live-test`. « Sélectionnable » veut dire que le routage existe, pas que l'appel a réussi.
+- Pour atteindre **100 familles distinctes**, il manque donc **89 familles** (100 − 11). Si l'on comptait seulement des identifiants de modèle sans dédupliquer les variantes, il manquerait 88 identifiants ; ce n'est pas le bon compteur pour l'objectif de familles indépendantes.
+- Les spécialistes (Whisper, embeddings, vision, traduction, etc.) restent dans un compteur séparé et ne sont pas ajoutés aux familles de chat généralistes.
+
+Le Worker expose maintenant `selectable_chat_families`, `pending_live_test`, `target_chat_families` et `missing_chat_families`. L'interface affiche les familles distinctes, les moteurs sans test validé et les appels validés séparément. Ces champs évitent de confondre les modèles répertoriés, sélectionnables et réellement testés.
+
+**Important :** aucun appel d'inférence n'a été lancé pendant cette mise à jour ; le quota gratuit est préservé. Le compteur « actif vérifié » reste à zéro jusqu'à un appel réel réussi.
+
+
+## Cinq identifiants supplémentaires sélectionnables (tests en attente)
 
 | Modèle | Identifiant Workers AI | Note |
 |---|---|---|
