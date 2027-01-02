@@ -19,6 +19,23 @@ const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
 ];
 
+// External chat engines. Keys are read only from Worker secrets; these models are
+// selectable individually but are never used as automatic fallbacks or council seats.
+const EXTERNAL_CHAT_MODELS = [
+  { id: "groq:openai/gpt-oss-120b", name: "Groq · GPT-OSS 120B", provider: "groq", model: "openai/gpt-oss-120b", category: "reasoning-code", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "groq:openai/gpt-oss-20b", name: "Groq · GPT-OSS 20B", provider: "groq", model: "openai/gpt-oss-20b", category: "general-code", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "groq:qwen/qwen3.8-27b", name: "Groq · Qwen 3.8 27B", provider: "groq", model: "qwen/qwen3.8-27b", category: "reasoning-code", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-a-plus-05-2026", name: "Cohere · Command A+", provider: "cohere", model: "command-a-plus-05-2026", category: "general-reasoning", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-a-reasoning-08-2025", name: "Cohere · Command A Reasoning", provider: "cohere", model: "command-a-reasoning-08-2025", category: "reasoning", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-a-translate-08-2025", name: "Cohere · Command A Translate", provider: "cohere", model: "command-a-translate-08-2025", category: "translation", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-a-vision-07-2025", name: "Cohere · Command A Vision", provider: "cohere", model: "command-a-vision-07-2025", category: "vision", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-a-03-2025", name: "Cohere · Command A", provider: "cohere", model: "command-a-03-2025", category: "general", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-r-plus-08-2024", name: "Cohere · Command R+", provider: "cohere", model: "command-r-plus-08-2024", category: "rag-reasoning", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-r-08-2024", name: "Cohere · Command R", provider: "cohere", model: "command-r-08-2024", category: "rag", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:command-r7b-12-2024", name: "Cohere · Command R7B", provider: "cohere", model: "command-r7b-12-2024", category: "lightweight", status: "integrated-awaiting-test", fallbackAllowed: false },
+  { id: "cohere:north-mini-code-1.0", name: "Cohere · North Mini Code", provider: "cohere", model: "north-mini-code-1.0", category: "code", status: "integrated-awaiting-test", fallbackAllowed: false }
+];
+
 const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
@@ -97,7 +114,8 @@ const DIRECT_CHAT_MODELS = [
   })),
   ...STAGED_CLOUDFLARE_MODELS.filter(model => model.routable).map(model => ({
     id: model.id, name: model.name, status: model.status, fallbackAllowed: false
-  }))
+  })),
+  ...EXTERNAL_CHAT_MODELS
 ];
 
 const CONFIGURED_MODEL_REGISTRY = [
@@ -109,7 +127,11 @@ const CONFIGURED_MODEL_REGISTRY = [
     category: "general-code",
     status: "configured-not-recently-tested"
   })),
-  ...STAGED_CLOUDFLARE_MODELS
+  ...STAGED_CLOUDFLARE_MODELS,
+  ...EXTERNAL_CHAT_MODELS.map(model => ({
+    id: model.id, name: model.name, category: model.category,
+    status: model.status, provider: model.provider
+  }))
 ];
 
 const AI_UNIVERSE_AGENTS = [
@@ -424,8 +446,69 @@ async function askModel(env, model, messages, maxTokens = 500) {
 }
 
 // AI Universe uses Workers AI only in the strict zero-euro configuration.
-function providerState(_env) {
-  return { gemini: false, mistral: false, openai: false };
+function providerState(env) {
+  return {
+    gemini: false,
+    mistral: false,
+    openai: false,
+    groq: Boolean(env.GROQ_API_KEY),
+    cohere: Boolean(env.COHERE_API_KEY)
+  };
+}
+
+function extractCohereText(result) {
+  const content = result && result.message && result.message.content;
+  const text = Array.isArray(content)
+    ? content.map(part => part && typeof part.text === "string" ? part.text : "").join("\n").trim()
+    : "";
+  if (!text) throw new Error("COHERE_EMPTY_RESPONSE");
+  return text.slice(0, 6500);
+}
+
+async function askExternalChatModel(env, model, messages, maxTokens = 500) {
+  const provider = model.provider;
+  if (provider === "groq") {
+    if (!env.GROQ_API_KEY) throw new Error("GROQ_API_KEY_MISSING");
+    const data = await postProviderJson(
+      "https://api.groq.com/openai/v1/chat/completions",
+      { "Content-Type": "application/json", Authorization: "Bearer " + env.GROQ_API_KEY },
+      {
+        model: model.model,
+        messages: messages.map(item => ({
+          role: item.role === "assistant" ? "assistant" : item.role === "system" ? "system" : "user",
+          content: cleanText(item.content, 5000)
+        })),
+        max_tokens: maxTokens,
+        temperature: 0.65
+      },
+      "GROQ"
+    );
+    return extractText(data);
+  }
+  if (provider === "cohere") {
+    if (!env.COHERE_API_KEY) throw new Error("COHERE_API_KEY_MISSING");
+    const data = await postProviderJson(
+      "https://api.cohere.com/v2/chat",
+      { "Content-Type": "application/json", Authorization: "Bearer " + env.COHERE_API_KEY },
+      {
+        model: model.model,
+        messages: messages.map(item => ({
+          role: item.role === "assistant" ? "assistant" : item.role === "system" ? "system" : "user",
+          content: cleanText(item.content, 5000)
+        })),
+        max_tokens: maxTokens,
+        temperature: 0.65
+      },
+      "COHERE"
+    );
+    return extractCohereText(data);
+  }
+  throw new Error("EXTERNAL_PROVIDER_UNSUPPORTED");
+}
+
+async function askSelectedModel(env, model, messages, maxTokens = 500) {
+  if (model.provider) return askExternalChatModel(env, model, messages, maxTokens);
+  return askModel(env, model.id, messages, maxTokens);
 }
 
 function enabledProviderNames(states) {
@@ -700,10 +783,12 @@ export default {
           cloudflare_workers_ai: ready,
           gemini: external.gemini,
           mistral: external.mistral,
-          openai: external.openai
+          openai: external.openai,
+          groq: external.groq,
+          cohere: external.cohere
         },
         external_models: [],
-        models: [MODEL_ONE, MODEL_TWO],
+        models: DIRECT_CHAT_MODELS.map(model => model.id),
         chat_models: DIRECT_CHAT_MODELS.map(model => {
           const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
           return {
@@ -955,7 +1040,7 @@ export default {
 
     if (selectedModel) {
       try {
-        const answer = await askModel(env, selectedModel.id, [
+        const answer = await askSelectedModel(env, selectedModel, [
           { role: "system", content: characterSystem + contextLabel + context },
           ...history,
           { role: "user", content: userMessage }
