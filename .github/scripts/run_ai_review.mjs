@@ -174,3 +174,4 @@ if (lastError) {
   );
 }
 console.log("Rapport écrit : ai-universe-reports/last-review.md");
+if (lastError) process.exitCode = 1;
