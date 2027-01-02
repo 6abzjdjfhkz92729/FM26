@@ -11,3 +11,8 @@ The deployment workflow performs a bounded smoke-test pass after deploying the W
 - Nothing in this workflow enables paid billing or paid fallback.
 
 Current candidate set: Qwen2.5-Coder 32B, GPT-OSS 120B, Llama 4 Scout and Gemma SEA-LION 27B.
+
+
+## CI execution path
+
+The CI smoke-test job deploys this Worker, sets a random temporary `AI_SMOKE_TEST_TOKEN` secret, invokes the protected `/internal/smoke-test` endpoint through the Worker's built-in `env.AI` binding, writes the result report, then deletes the temporary secret. The API token used by Wrangler is not reused as a Workers AI inference credential.
