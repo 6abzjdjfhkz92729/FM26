@@ -52,7 +52,8 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-live-test", routable: true },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-live-test", routable: true },
   { id: "@cf/google/gemma-3-12b-it", name: "Google Gemma 3 12B", category: "general", status: "configured-awaiting-live-test", routable: true },
-  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Meta Llama 3.2 Vision 11B", category: "vision-text-chat", status: "configured-awaiting-live-test", routable: true }
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Meta Llama 3.2 Vision 11B", category: "vision-text-chat", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text", status: "configured-awaiting-live-test", routable: true }
 ];
 
 const CONFIGURED_MODEL_REGISTRY = [
@@ -370,7 +371,7 @@ async function askModel(env, model, messages, maxTokens = 500) {
   const options = {
     messages,
     max_tokens: maxTokens,
-    temperature: 0.65
+    temperature: model === "@cf/daily-co/phonellm-mini-alpha-2" ? 0 : 0.65
   };
   options.chat_template_kwargs = { enable_thinking: false };
   const result = await env.AI.run(model, options);
