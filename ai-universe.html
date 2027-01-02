@@ -151,8 +151,9 @@
     if(!seen||!Object.keys(seen).length){catalogue.textContent='Aucun candidat supplémentaire.';}
     var waitingCount=selectable.filter(function(model){return model.status==='selectable-awaiting-live-test';}).length;
     var familyCount=Number(data.counts&&data.counts.selectable_chat_families||0);
-    var missingFamilies=Number(data.counts&&data.counts.missing_chat_families||0);
-    $('engineHint').textContent=selectable.length+' identifiants sélectionnables couvrent '+familyCount+' familles distinctes ; '+missingFamilies+' familles manquent pour atteindre l’objectif de 100. '+(data.counts&&data.counts.pending_live_test||0)+' identifiants n’ont pas encore de test réel validé. Les variantes d’une même famille ne sont pas comptées deux fois. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
+    var missingModels=Number(data.counts&&data.counts.missing_chat_models||0);
+    var pendingLive=Number(data.counts&&data.counts.pending_live_test||0);
+    $('engineHint').textContent=selectable.length+'/100 moteurs de chat distincts référencés comme sélectionnables ; '+missingModels+' moteurs restent à intégrer. '+familyCount+' familles représentées. '+pendingLive+' moteur(s) attend(ent) encore un appel réel réussi ; '+Number(data.counts&&data.counts.active_verified||0)+' appel(s) réussi(s) confirmé(s). Les modèles spécialisés restent séparés du chat texte. Les nouveaux modèles sont proposés en sélection individuelle et ne rejoignent pas le routage automatique.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
