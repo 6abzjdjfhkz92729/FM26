@@ -14,7 +14,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -29,24 +29,40 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: ai-universe-worker
           command: deploy --config wrangler.jsonc
-      - name: Smoke-test four new model candidates
+      - name: Create temporary smoke-test token
+        id: smoke-token
         if: ${{ env.CF_API_TOKEN != '' && env.CF_ACCOUNT_ID != '' }}
+        working-directory: ai-universe-worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
+          echo "::add-mask::$token"
+          printf '%s' "$token" | npx wrangler secret put AI_SMOKE_TEST_TOKEN --config wrangler.jsonc
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+      - name: Smoke-test four candidates through the Worker AI binding
+        id: smoke-test
+        if: ${{ steps.smoke-token.outcome == 'success' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AI_SMOKE_TEST_TOKEN: ${{ steps.smoke-token.outputs.token }}
         run: node .github/scripts/smoke_test_models.mjs
       - name: Save smoke-test report
         if: ${{ always() }}
         run: |
           if [ ! -f ai-universe-reports/model-smoke-tests.md ]; then
-            echo "No smoke-test report was generated."
-            exit 0
+            echo "No smoke-test report was generated." > ai-universe-reports/model-smoke-tests.md
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ai-universe-reports/model-smoke-tests.md
           git commit -m "docs(ai-universe): save candidate model smoke tests" || exit 0
           git push
+      - name: Remove temporary smoke-test token
+        if: ${{ always() && steps.smoke-token.outcome == 'success' }}
+        working-directory: ai-universe-worker
+        shell: bash
+        run: |
+          printf 'y\n' | npx wrangler secret delete AI_SMOKE_TEST_TOKEN --config wrangler.jsonc --name fm26-ai-universe
       - name: Explain skipped deployment
         if: ${{ env.CF_API_TOKEN == '' || env.CF_ACCOUNT_ID == '' }}
         run: echo "Worker deployment and smoke tests skipped because deployment secrets are unavailable."
