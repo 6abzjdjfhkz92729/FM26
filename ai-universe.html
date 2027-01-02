@@ -69,6 +69,8 @@
       <aside class="panel side">
         <h3>Registre des moteurs</h3>
         <div id="inventory" class="inventory"><p class="muted">Chargement…</p></div>
+        <h3 style="margin-top:20px">Spécialistes et candidats</h3>
+        <div id="candidateInventory" class="inventory"><p class="muted">Chargement…</p></div>
         <div class="note">Important : « configuré » ne signifie pas « testé avec succès ». Le quota gratuit Cloudflare peut bloquer un appel. AI Universe n’utilise aucun basculement payant.</div>
         <p id="serverStatus" class="status" style="margin:13px 0 0">Vérification du serveur…</p>
       </aside>
@@ -96,6 +98,13 @@
   function statusLabel(status){
     if(status==='configured-not-recently-tested')return 'Configuré · test récent absent';
     if(status==='configured-awaiting-quota-test')return 'En attente de test · non sélectionnable';
+    if(status==='selectable-awaiting-live-test')return 'Sélectionnable · test réel en attente';
+    if(status==='specialist-adapter-pending')return 'Spécialiste · adaptateur à créer';
+    if(status==='catalogue-status-recheck')return 'Cycle de vie à revérifier';
+    if(status==='catalogue-candidate-not-tested')return 'Catalogue · non intégré au chat';
+    if(status==='specialist-candidate-not-tested')return 'Spécialiste · adaptateur requis';
+    if(status==='preview-candidate-not-tested')return 'Aperçu · accès à confirmer';
+    if(status==='pricing-unverified')return 'Tarif à confirmer · bloqué';
     if(status==='active-verified')return 'Actif · appel vérifié';
     return String(status||'Statut à vérifier');
   }
@@ -118,10 +127,24 @@
       var item=document.createElement('div');item.className='model';
       var title=document.createElement('b');title.textContent=model.name||model.id;item.appendChild(title);
       var meta=document.createElement('small');meta.innerHTML='<span class="dot'+(model.status==='active-verified'?' good':'')+'"></span>'+statusLabel(model.status);item.appendChild(meta);
+      if(model.reason){var reason=document.createElement('small');reason.textContent=model.reason;item.appendChild(reason);}
       list.appendChild(item);
     });
     if(!configured.length){list.textContent='Aucun modèle n’est renvoyé par le registre.';}
-    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 appelle les sept moteurs et consomme davantage de quota.';
+    var candidates=Array.isArray(data.candidates)?data.candidates:[];
+    var specialists=Array.isArray(data.specialist_models)?data.specialist_models:[];
+    var catalogue=$('candidateInventory');catalogue.innerHTML='';
+    var seen={};
+    candidates.concat(specialists).forEach(function(model){
+      if(!model||!model.id||seen[model.id])return;seen[model.id]=true;
+      var item=document.createElement('div');item.className='model';
+      var title=document.createElement('b');title.textContent=model.name||model.id;item.appendChild(title);
+      var meta=document.createElement('small');meta.textContent=statusLabel(model.status);item.appendChild(meta);
+      if(model.note||model.reason){var reason=document.createElement('small');reason.textContent=model.note||model.reason;item.appendChild(reason);}
+      catalogue.appendChild(item);
+    });
+    if(!seen||!Object.keys(seen).length){catalogue.textContent='Aucun candidat supplémentaire.';}
+    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement, dont quatre nouveaux candidats à tester. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
