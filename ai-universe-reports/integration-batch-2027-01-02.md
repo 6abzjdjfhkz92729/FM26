@@ -3,7 +3,7 @@ Date : 2 janvier 2027
 
 ## Ce qui a été intégré au routage de chat
 
-Quatre nouveaux modèles textuels sont maintenant déclarés sélectionnables pour des tests individuels depuis l'interface AI Universe :
+Six nouveaux modèles textuels sont maintenant déclarés sélectionnables pour des tests individuels depuis l'interface AI Universe :
 
 | Modèle | Identifiant Workers AI | Famille distincte ? | Statut |
 |---|---|---|---|
@@ -11,8 +11,10 @@ Quatre nouveaux modèles textuels sont maintenant déclarés sélectionnables po
 | GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Non, variante de GPT-OSS déjà représenté par 20B | Sélectionnable, appel réel à tester |
 | Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Oui | Sélectionnable, appel réel à tester |
 | Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Oui | Sélectionnable, appel réel à tester |
+| PhoneLLM Mini Alpha 2 | `@cf/daily-co/phonellm-mini-alpha-2` | Oui | Chat texte documenté, sélectionnable, appel réel à tester |
+| Mistral 7B Instruct v0.2 LoRA | `@cf/mistral/mistral-7b-instruct-v0.2-lora` | Non, famille Mistral déjà représentée par Mistral Small 3.1 | Sélectionnable, prix exact à vérifier avant test |
 
-Les cinq sont des modèles texte hébergés dans Workers AI. Le Worker les route uniquement lorsqu'ils sont explicitement choisis ; ils ne sont pas ajoutés au fallback automatique ni au Conseil des 7. Leurs réponses n'ont pas encore été testées.
+Les six sont déclarés dans le registre du Worker pour sélection individuelle. GPT-OSS 120B et Mistral 7B sont des variantes de familles déjà représentées ; PhoneLLM est documenté avec une entrée texte, malgré son orientation agent vocal. Le Worker les route uniquement lorsqu'ils sont explicitement choisis ; ils ne sont pas ajoutés au fallback automatique ni au Conseil des 7. Leurs réponses n'ont pas encore été testées.
 
 ## Entrées classées séparément
 
@@ -41,8 +43,9 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 ## Validation
 
 - Modifications de code enregistrées dans le dépôt.
-- Déploiement Worker et GitHub Pages à confirmer via les workflows.
-- Aucun test d'inférence n'a été lancé dans cette intégration, conformément à la demande de réserver les tests à la prochaine session et au quota précédemment épuisé.
+- Déploiement Worker terminé avec succès (workflow `53293369118`, étape Deploy Worker réussie et propagation terminée). GitHub Pages déployé avec succès (workflow `53293369084`).
+- Le smoke test automatique a été explicitement ignoré dans le workflow ; aucun appel d'inférence n'a été exécuté.
+- Aucun test d'inférence n'a été lancé dans cette intégration, conformément à la demande de réserver les tests à la prochaine session et au quota précédemment épuisé. Le Worker est déployé, mais les six modèles supplémentaires restent non vérifiés.
 - Aucun nouveau modèle n'est déclaré actif-vérifié.
 
 ## Références officielles consultées
@@ -51,6 +54,8 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 - https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
 - https://developers.cloudflare.com/workers-ai/models/llama-4-scout-17b-16e-instruct/
 - https://developers.cloudflare.com/workers-ai/models/gemma-sea-lion-v4-27b-it/
+- https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/
+- https://developers.cloudflare.com/workers-ai/models/mistral-7b-instruct-v0.2-lora/
 - https://developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct/
 - https://developers.cloudflare.com/workers-ai/models/inkling-2-small/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
