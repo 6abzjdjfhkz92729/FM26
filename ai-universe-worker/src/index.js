@@ -23,7 +23,8 @@ const EXTRA_CLOUDFLARE_MODELS = [
 const DIRECT_CHAT_MODELS = [
   { id: MODEL_ONE, name: "Google Gemma 4 26B A4B" },
   { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash" },
-  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.speaker }))
+  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.speaker })),
+  ...STAGED_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.name }))
 ];
 
 const CANDIDATE_CLOUDFLARE_MODELS = [
@@ -43,23 +44,27 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." }
 ];
 
-// Candidate chat models staged in the registry. They are available for private smoke tests
-// but deliberately excluded from normal chat routing until a real call is validated.
+// Additional chat engines exposed through the explicit model selector.
+// They are callable, but remain unverified until a real Worker response is checked.
 const STAGED_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-quota-test", routable: false },
-  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-quota-test", routable: false }
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/google/gemma-3-12b-it", name: "Google Gemma 3 12B", category: "general", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Meta Llama 3.2 Vision 11B", category: "vision-text-chat", status: "configured-awaiting-live-test", routable: true },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text", status: "configured-awaiting-live-test", routable: true }
 ];
 
 const CONFIGURED_MODEL_REGISTRY = [
-  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", category: "general", status: "configured-not-recently-tested" },
-  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", category: "general-code", status: "configured-not-recently-tested" },
+  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", category: "general", status: "configured-not-recently-tested", routable: true },
+  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", category: "general-code", status: "configured-not-recently-tested", routable: true },
   ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
     id: model.id,
     name: model.speaker,
     category: "general-code",
-    status: "configured-not-recently-tested"
+    status: "configured-not-recently-tested",
+    routable: true
   })),
   ...STAGED_CLOUDFLARE_MODELS
 ];
@@ -366,7 +371,7 @@ async function askModel(env, model, messages, maxTokens = 500) {
   const options = {
     messages,
     max_tokens: maxTokens,
-    temperature: 0.65
+    temperature: model === "@cf/daily-co/phonellm-mini-alpha-2" ? 0 : 0.65
   };
   options.chat_template_kwargs = { enable_thinking: false };
   const result = await env.AI.run(model, options);
@@ -651,9 +656,17 @@ export default {
           active_verified: 0
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: "configured-not-recently-tested" })),
+        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => {
+          const configured = CONFIGURED_MODEL_REGISTRY.find(item => item.id === model.id);
+          return {
+            id: model.id,
+            name: model.name,
+            status: configured ? configured.status : "configured-not-recently-tested",
+            routable: Boolean(configured && configured.routable)
+          };
+        }),
         candidates: unconfiguredCandidates,
-        note: "Configured means registered in Worker code. Staged candidates remain unroutable until a real call is validated; configured is not the same as active."
+        note: "Configured means registered in Worker code. Routable means available for explicit selection; active_verified remains zero until a real response is tested. Configured is not the same as verified."
       }, 200, origin, allowedOrigin);
     }
 
