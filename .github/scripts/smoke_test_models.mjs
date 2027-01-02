@@ -5,10 +5,13 @@ const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
 const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
 const oidcAudience = "fm26-ai-universe-smoke-test";
 const candidates = [
-  { name: "Qwen2.5-Coder 32B", role: "code" },
-  { name: "GPT-OSS 120B", role: "reasoning-code" },
+  { name: "Qwen2.5-Coder 32B", role: "code-specialist" },
+  { name: "GPT-OSS 120B", role: "developer-generalist" },
+  { name: "Qwen 3.8 27B", role: "agentic-developer-generalist" },
   { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "Gemma SEA-LION 27B", role: "multilingual" },
+  { name: "PhoneLLM Mini Alpha 2", role: "voice-agent-text-chat" },
+  { name: "Llama 3.2 Vision 11B (text)", role: "vision-text-chat" }
 ];
 const results = [];
 let endpointError = "";
@@ -27,13 +30,15 @@ try {
   const expectedIds = [
     "@cf/qwen/qwen2.5-coder-32b-instruct",
     "@cf/openai/gpt-oss-120b",
+    "@cf/qwen/qwen3.8-27b",
     "@cf/meta/llama-4-scout-17b-16e-instruct",
     "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
-    "@cf/daily-co/phonellm-mini-alpha-2"
+    "@cf/daily-co/phonellm-mini-alpha-2",
+    "@cf/meta/llama-3.2-11b-vision-instruct"
   ];
   const missing = expectedIds.filter(id => !availableIds.has(id));
   if (missing.length) throw new Error("Modèles manquants dans /models : " + missing.join(", "));
-  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 5 nouveaux moteurs manuels sont bien publiés.";
+  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 6 candidats manuels attendus sont publiés.";
   console.log("Worker registry preflight OK: " + registrySummary);
 } catch (error) {
   registrySummary = "Échec : " + String(error?.message || error).slice(0, 180);
@@ -93,10 +98,10 @@ const lines = [
   "",
   "- Date UTC : " + new Date().toISOString(),
   "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
-  "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
+  "- Requêtes : une requête séquentielle par modèle ; 100 tokens maximum pour les trois contrôles de génération de code, 8 pour les autres.",
   "- Prévol du registre /models : " + registrySummary,
   "- Aucun service payant ni basculement payant n'est utilisé.",
-  "- Réponses validées : " + passed + "/" + candidates.length,
+  "- Réponses validées (dont génération minimale de code pour les trois premiers) : " + passed + "/" + candidates.length,
   endpointError ? "- Erreur de lancement : " + endpointError : "",
   "",
   "| Modèle | Rôle | Statut | Détail |",
