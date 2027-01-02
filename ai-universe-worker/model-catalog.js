@@ -307,9 +307,9 @@ export const MODEL_CATALOG = [
     "modelId": "phonellm-mini-alpha-2",
     "task": "assistant vocal / texte",
     "accessStatus": "catalogue-a-verifier",
-    "integrationStatus": "catalogue-only",
+    "integrationStatus": "worker-configured-awaiting-live-test",
     "testStatus": "not-tested",
-    "selectable": false,
+    "selectable": true,
     "modelType": "chat-or-language"
   },
   {
