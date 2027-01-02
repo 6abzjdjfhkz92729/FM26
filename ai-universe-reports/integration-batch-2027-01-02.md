@@ -12,7 +12,7 @@ Quatre nouveaux modèles textuels sont maintenant déclarés sélectionnables po
 | Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Oui | Sélectionnable, appel réel à tester |
 | Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Oui | Sélectionnable, appel réel à tester |
 
-Les quatre sont des modèles texte hébergés dans Workers AI. Le Worker les route uniquement lorsqu'ils sont explicitement choisis ; ils ne sont pas ajoutés au fallback automatique ni au Conseil des 7. Leurs réponses n'ont pas encore été testées.
+Les cinq sont des modèles texte hébergés dans Workers AI. Le Worker les route uniquement lorsqu'ils sont explicitement choisis ; ils ne sont pas ajoutés au fallback automatique ni au Conseil des 7. Leurs réponses n'ont pas encore été testées.
 
 ## Entrées classées séparément
 
