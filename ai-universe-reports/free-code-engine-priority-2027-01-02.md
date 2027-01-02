@@ -32,7 +32,7 @@ Seul Qwen2.5-Coder 32B est décrit comme spécialiste code dans ce groupe. Les s
 
 Le Worker possède maintenant un contrôle manuel de huit modèles. Chaque moteur reçoit la même consigne de générer une fonction JavaScript `isEven(n)`, avec une limite de 120 tokens. Un résultat n'est `call-tested` que si :
 - l'appel réel `env.AI.run` réussit ;
-- la réponse contient une déclaration de fonction `isEven(n)` ou une fonction fléchée correspondante.
+- la réponse contient une déclaration de fonction `isEven(n)` (ou une fonction fléchée correspondante) et une expression de parité (`% 2` ou `& 1`).
 
 Les tests sont séquentiels. Une erreur de quota, de limite, de paiement requis ou d'autorisation arrête immédiatement le lot. La CI des pull requests ne déploie pas le Worker et ne déclenche pas ce test ; le workflow de déploiement conserve un déclenchement manuel et opt-in pour les inférences.
 
@@ -51,7 +51,7 @@ Quatre variantes quantifiées sont intégrées dans le sélecteur AI Universe :
 
 Ces variantes tournent sur l'appareil via WebGPU. Elles ne font pas d'appel au Worker Cloudflare et ne consomment donc pas son quota Neurons. Le navigateur doit prendre en charge WebGPU et disposer d'assez de mémoire GPU. Le premier usage, après sélection explicite et envoi d'un message, télécharge le modèle ; le cache du navigateur peut accélérer les usages suivants.
 
-Chaque variante passe un test réel local : elle doit générer la fonction JavaScript demandée avant que l'interface affiche « test réussi sur cet appareil ». Ce résultat local n'est pas inscrit dans le registre Worker et ne change pas `active_verified`.
+Chaque variante passe un test réel local : elle doit générer la fonction JavaScript demandée et une expression de parité avant que l'interface affiche « test réussi sur cet appareil ». Ce résultat local n'est pas inscrit dans le registre Worker et ne change pas `active_verified`.
 
 ## Coût et exclusions
 
