@@ -12,6 +12,34 @@ const candidates = [
 ];
 const results = [];
 let endpointError = "";
+let registrySummary = "Non vérifié.";
+
+try {
+  const registryResponse = await fetch(endpoint.replace("/internal/smoke-test", "/models"), {
+    headers: { "Origin": "https://6abzjdjfhkz92729.github.io" },
+    signal: AbortSignal.timeout(30000)
+  });
+  const registryData = await registryResponse.json().catch(() => ({}));
+  if (!registryResponse.ok || !Array.isArray(registryData.selectable_chat_models)) {
+    throw new Error("Prévol /models impossible (HTTP " + registryResponse.status + ").");
+  }
+  const availableIds = new Set(registryData.selectable_chat_models.map(model => model.id));
+  const expectedIds = [
+    "@cf/qwen/qwen2.5-coder-32b-instruct",
+    "@cf/openai/gpt-oss-120b",
+    "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+    "@cf/daily-co/phonellm-mini-alpha-2"
+  ];
+  const missing = expectedIds.filter(id => !availableIds.has(id));
+  if (missing.length) throw new Error("Modèles manquants dans /models : " + missing.join(", "));
+  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 5 nouveaux moteurs manuels sont bien publiés.";
+  console.log("Worker registry preflight OK: " + registrySummary);
+} catch (error) {
+  registrySummary = "Échec : " + String(error?.message || error).slice(0, 180);
+  endpointError = registrySummary;
+  console.error("Worker registry preflight failed: " + registrySummary);
+}
 
 if (!oidcRequestUrl || !oidcRequestToken) {
   endpointError = "L'identité OpenID Connect de GitHub Actions n'est pas disponible.";
@@ -66,6 +94,7 @@ const lines = [
   "- Date UTC : " + new Date().toISOString(),
   "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
   "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
+  "- Prévol du registre /models : " + registrySummary,
   "- Aucun service payant ni basculement payant n'est utilisé.",
   "- Réponses validées : " + passed + "/" + candidates.length,
   endpointError ? "- Erreur de lancement : " + endpointError : "",
