@@ -1,15 +1,13 @@
 # AI Universe — tests courts de modèles candidats
-
-- Date UTC : 2027-01-02T11:00:55.806Z
-- Requêtes : une par modèle, prompt fixe très court, maximum 8 tokens en sortie.
-- Aucun basculement payant n'est configuré par ce script.
+- Date UTC : 2027-01-02T11:10:47.314Z
+- Transport : binding Workers AI du Worker, sans appel API REST direct.
+- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.
+- Aucun service payant ni basculement payant n'est utilisé.
 - Réponses validées : 0/4
-
-| Modèle | Rôle | Statut | HTTP | Détail |
-|---|---|---|---:|---|
-| Qwen2.5-Coder 32B | coding | blocked-permission | 401 | Authentication error |
-| GPT-OSS 120B | reasoning-and-code | not-run | — | Arrêt du lot : le jeton du déploiement n'a pas la permission Workers AI requise. |
-| Llama 4 Scout | general-multimodal | not-run | — | Arrêt du lot : le jeton du déploiement n'a pas la permission Workers AI requise. |
-| Gemma SEA-LION 27B | multilingual | not-run | — | Arrêt du lot : le jeton du déploiement n'a pas la permission Workers AI requise. |
-
-Un statut `call-tested` prouve uniquement qu'un appel court a réussi ; il ne signifie pas que le modèle est déjà routé dans l'application. L'activation en production doit être effectuée séparément après vérification de la compatibilité et du quota.
+| Modèle | Rôle | Statut | Détail |
+|---|---|---|---|
+| Qwen2.5-Coder 32B | code | blocked-quota | Le quota gratuit Cloudflare est atteint ou momentanément indisponible. Aucun service payant ne sera utilisé. Réessaie plus tard. |
+| GPT-OSS 120B | reasoning-code | not-run | Arrêt du lot : quota ou limite Workers AI. |
+| Llama 4 Scout | general-multimodal | not-run | Arrêt du lot : quota ou limite Workers AI. |
+| Gemma SEA-LION 27B | multilingual | not-run | Arrêt du lot : quota ou limite Workers AI. |
+Un statut `call-tested` prouve uniquement qu'un appel court a réussi ; il ne signifie pas que le modèle est déjà activé dans le routage normal d'AI Universe.
