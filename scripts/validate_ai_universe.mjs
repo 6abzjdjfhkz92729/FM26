@@ -28,4 +28,10 @@ for (const id of [
   "@cf/daily-co/phonellm-mini-alpha-2"
 ]) assert.ok(smokeHandler.includes(id), "manual smoke-test batch must include " + id);
 
-console.log("AI Universe coding-route contract OK (static checks only; no model inference performed).");
+const specialistRoute = worker.slice(worker.indexOf('url.pathname === "/specialists/rerank"'), worker.indexOf('if (request.method === "GET" && url.pathname === "/health")'));
+assert.ok(specialistRoute.includes('"@cf/baai/bge-reranker-base"'), "BGE reranker adapter must call the exact model ID");
+assert.ok(specialistRoute.includes('contexts.slice(0, 12)'), "reranker input must cap document count");
+assert.ok(specialistRoute.includes('top_k: topK'), "reranker must support bounded top-k results");
+assert.ok(worker.includes('status: "specialist-adapter-ready-awaiting-live-test"'), "specialist must remain unverified until a real call succeeds");
+
+console.log("AI Universe coding and BGE reranker contracts OK (static checks only; no model inference performed).");
