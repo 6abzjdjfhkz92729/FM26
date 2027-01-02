@@ -56,9 +56,10 @@ Chaque variante passe un test réel local : elle doit générer la fonction Java
 ## Coût et exclusions
 
 - Workers AI Free fournit une allocation de 10 000 Neurons par jour, partagée entre les modèles du compte. Le dépassement bloque les appels Free ; AI Universe ne doit pas activer un plan payant ou contourner une limite.
-- GLM 5.3 et Kimi K2.7 Code sont exclus lorsqu'un plan payant ou des crédits prépayés sont requis.
+- GLM-5.3, DeepSeek V4.1 Flash et Kimi K2.7 Code sont exclus lorsqu'un plan payant ou des crédits prépayés sont requis.
 - Qwen3 30B A3B et NVIDIA Nemotron 3 120B sont indiqués comme dépréciés dans les données du projet ; ils ne sont pas routés.
 - Llama 3.2 Vision reste soumis à une acceptation explicite des conditions de licence Meta et de l'AUP Cloudflare par le titulaire du compte ; il n'est pas ajouté à la sélection avant cela.
+- Mistral 7B Instruct v0.2 LoRA reste non sélectionnable tant que son coût exact n'est pas confirmé ; une fiche catalogue ne garantit pas un coût de 0 €.
 - Swiss AI Apertus et EuroLLM restent à part tant que l'accès sur demande n'est pas accordé et vérifié pour le compte.
 - Les modèles ouverts sans endpoint hébergé nécessitent un runtime local/serveur dédié ; ils ne sont pas comptés comme moteurs Cloudflare gratuits disponibles.
 
