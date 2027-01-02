@@ -107,6 +107,7 @@
     $('verifiedCount').textContent=String(data.counts&&data.counts.active_verified!=null?data.counts.active_verified:0);
     var select=$('engine');select.innerHTML='';
     var collective=document.createElement('option');collective.value='collaboration';collective.textContent='Collaboration · plusieurs moteurs';select.appendChild(collective);
+    var council=document.createElement('option');council.value='council';council.textContent='Conseil des 7 · avis de tous les moteurs (quota élevé)';select.appendChild(council);
     selectable.forEach(function(model){
       var option=document.createElement('option');option.value=model.id;option.textContent=model.name+' · '+statusLabel(model.status);select.appendChild(option);
     });
@@ -119,7 +120,7 @@
       list.appendChild(item);
     });
     if(!configured.length){list.textContent='Aucun modèle n’est renvoyé par le registre.';}
-    $('engineHint').textContent=selectable.length+' moteurs peuvent être sélectionnés dans le Worker. Les statuts ne garantissent pas la disponibilité du quota au moment de l’appel.';
+    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 appelle les sept moteurs et consomme davantage de quota.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
@@ -150,7 +151,8 @@
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({
           app:'ai-universe',
-          modelId:modelId,
+          modelId:modelId==='council'?'collaboration':modelId,
+          aiMode:modelId==='council'?'council':'collaboration',
           thread:{name:'AI Universe',role:'assistant généraliste'},
           message:message,
           history:history,
@@ -170,7 +172,7 @@
         });
         if(data.warning)bubble('system','Avertissement',String(data.warning));
         state.history=state.history.slice(-8);
-        setStatus(data.partial?'Réponse partielle · un moteur secondaire n’a pas répondu.':(data.mode==='collaboration'?'Analyse collective terminée.':'Réponse du moteur reçue.'));
+        setStatus(data.partial?'Réponse partielle · un moteur secondaire n’a pas répondu.':(data.mode==='council'?'Conseil des 7 terminé.':(data.mode==='collaboration'?'Collaboration Gemma + GLM terminée.':'Réponse du moteur reçue.')));
       }
     }catch(error){
       bubble('system','Connexion',String(error.message||'Connexion impossible. Réessaie plus tard.'));
