@@ -19,4 +19,13 @@ assert.match(chat, /<option value="Développeur logiciel">/,
 assert.match(chat, /role:\s*document\.getElementById\("role"\)\.value/,
   "the selected role must be sent to the Worker");
 
+const smokeHandler = worker.slice(worker.indexOf('const smokeModels = ['), worker.indexOf('const results = [];', worker.indexOf('const smokeModels = [')));
+for (const id of [
+  "@cf/qwen/qwen2.5-coder-32b-instruct",
+  "@cf/openai/gpt-oss-120b",
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+  "@cf/daily-co/phonellm-mini-alpha-2"
+]) assert.ok(smokeHandler.includes(id), "manual smoke-test batch must include " + id);
+
 console.log("AI Universe coding-route contract OK (static checks only; no model inference performed).");
