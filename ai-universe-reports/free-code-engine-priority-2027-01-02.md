@@ -73,3 +73,12 @@ Les modèles uniquement téléchargeables ne sont pas intégrés comme moteurs o
 - Le modèle est dans le catalogue officiel Cloudflare. Son coût est imputé au quota Workers AI commun ; il n’est pas annoncé comme illimité ni actif.
 - Retrait de Gemma 3 12B de la sélection et du smoke test : il n’apparaît plus dans le catalogue courant des modèles, même si une ancienne ligne tarifaire existe encore.
 - Aucun nouveau modèle de programmation spécialisé supplémentaire n’est confirmé dans le catalogue courant : Qwen2.5-Coder 32B reste le candidat spécialisé principal. GPT-OSS 120B, GPT-OSS 20B, Qwen 3.8 27B, Granite et Llama 3.3 sont des modèles généralistes utilisables pour aider au développement.
+
+## Modèles à accès restreint — non comptés comme disponibles
+
+Cloudflare indique que les deux modèles ci-dessous nécessitent de remplir un formulaire de demande d'accès. Ils ne sont donc pas exposés dans le sélecteur ni comptés parmi les moteurs immédiatement accessibles :
+
+- `@cf/swiss-ai/apertus-v1.5-8b` — Swiss AI Apertus 1.5 8B.
+- `@cf/utter-project/eurollm-9b-it` — EuroLLM 9B.
+
+Ils restent dans le registre des candidats avec le statut `access-request-required`. Aucun accès n'est supposé accordé. Sources officielles : https://developers.cloudflare.com/workers-ai/models/apertus-v1.5-8b/ et https://developers.cloudflare.com/workers-ai/models/eurollm-9b-it/.
