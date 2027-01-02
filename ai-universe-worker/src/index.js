@@ -900,7 +900,7 @@ export default {
       return response({ ok: false, error: "Mode AI Universe inconnu." }, 400, origin, allowedOrigin);
     }
     const modelMessages = [
-      { role: "system", content: characterSystem + "\\nContexte de carrière : " + context }
+      { role: "system", content: characterSystem + "\nContexte de carrière : " + context }
     ].concat(history, [{ role: "user", content: userMessage }]);
 
     if (requestedMode === "single") {
@@ -975,7 +975,7 @@ export default {
       const allWarnings = extraResults.warnings;
       return response({
         ok: true,
-        mode: "collaboration",
+        mode: requestedMode,
         models: [MODEL_ONE, MODEL_TWO].concat(allOptionalMessages.map(item => item.speaker)),
         messages: [
           { speaker: "Google Gemma 4", text: firstAnswer },
