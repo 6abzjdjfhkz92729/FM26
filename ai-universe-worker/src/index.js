@@ -23,7 +23,8 @@ const EXTRA_CLOUDFLARE_MODELS = [
 const DIRECT_CHAT_MODELS = [
   { id: MODEL_ONE, name: "Google Gemma 4 26B A4B" },
   { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash" },
-  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.speaker }))
+  ...EXTRA_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.speaker })),
+  ...STAGED_CLOUDFLARE_MODELS.map(model => ({ id: model.id, name: model.name }))
 ];
 
 const CANDIDATE_CLOUDFLARE_MODELS = [
@@ -61,7 +62,7 @@ const CONFIGURED_MODEL_REGISTRY = [
     category: "general-code",
     status: "configured-not-recently-tested"
   })),
-  ...STAGED_CLOUDFLARE_MODELS
+  ...STAGED_CLOUDFLARE_MODELS.map(model => ({ ...model, status: "configured-awaiting-live-test", routable: true }))
 ];
 
 const AI_UNIVERSE_AGENTS = [
