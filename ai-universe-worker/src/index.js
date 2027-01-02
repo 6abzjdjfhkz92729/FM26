@@ -40,7 +40,9 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/google/gemma-3-12b-it", name: "Gemma 3 12B", category: "general-multimodal", status: "deprecated", activation_allowed: false, note: "Modèle déprécié par Cloudflare le 30 mai 2026 ; ne pas intégrer au routage." },
   { id: "@cf/moondream/moondream3.1-9B-A2B", name: "Moondream 3.1 9B A2B", category: "vision-image-understanding", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle vision spécialisé (questions sur image, légendes, détection et coordonnées) ; ne remplace pas un chatbot texte. Appel réel et quota à vérifier." },
   { id: "@cf/openai/whisper-large-v3-turbo", name: "Whisper Large V3 Turbo", category: "audio-transcription", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Transcription audio et traduction vocale ; adaptateur audio nécessaire, non sélectionnable dans le chat texte actuel." },
-  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "text-embeddings", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle d'embeddings pour recherche sémantique et classement ; ne génère pas de réponses conversationnelles." }
+  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "text-embeddings", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle d'embeddings pour recherche sémantique et classement ; ne génère pas de réponses conversationnelles." },
+  { id: "@cf/zai-org/glm-5.3", name: "Z.AI GLM-5.3", category: "agentic-coding", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare indique que Workers Free ne permet pas ce modèle ; exclu du budget 0 €." },
+  { id: "@cf/deepseek-ai/deepseek-v4.1-flash-1214", name: "DeepSeek V4.1 Flash", category: "multimodal-reasoning", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare exige le plan Paid ou des crédits prépayés ; exclu du budget 0 €." }
 ];
 
 // Candidate chat models are selectable only for explicit, individual manual tests.
@@ -54,7 +56,33 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "general-chat", family: "Mistral", status: "pricing-unverified", routable: false, reason: "Modèle documenté mais absent de la grille tarifaire actuelle ; ne pas appeler tant que le coût exact n’est pas confirmé." },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "general-chat-voice-agent", family: "PhoneLLM", status: "selectable-awaiting-live-test", routable: true, reason: "Cloudflare documente aussi une entrée messages en texte ; l’interface actuelle ne demande pas de modalité audio." },
   { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", family: "Qwen3", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", family: "Nemotron", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." }
+  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", family: "Nemotron", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
+  // Spécialistes Cloudflare du catalogue officiel : pas des moteurs de chat.
+  // Non routables jusqu'à l'ajout d'un adaptateur dédié et d'un test de tâche.
+  { id: "@cf/meta/llama-guard-3-8b", name: "Meta Llama Guard 3 8B", category: "safety-classification", family: "Llama Guard", status: "specialist-adapter-pending", routable: false, reason: "Classification de sécurité des prompts et réponses ; adaptateur de modération requis." },
+  { id: "@cf/cloudflare/clairic", name: "Cloudflare Clairic", category: "structured-extraction", family: "Clairic", status: "preview-candidate-not-tested", routable: false, reason: "Extraction de valeurs typées en preview ; schéma d'extraction et accès à valider." },
+  { id: "@cf/cloudflare/clairic-flash", name: "Cloudflare Clairic Flash", category: "structured-extraction", family: "Clairic", status: "preview-candidate-not-tested", routable: false, reason: "Extraction structurée en preview ; schéma et accès à valider." },
+  { id: "@cf/cloudflare/clef", name: "Cloudflare Clef", category: "structured-decision", family: "Clef", status: "specialist-adapter-pending", routable: false, reason: "Décisions à partir d'un schéma d'options ; adaptateur décisionnel requis." },
+  { id: "@cf/cloudflare/clef-2", name: "Cloudflare Clef 2", category: "structured-decision", family: "Clef", status: "specialist-adapter-pending", routable: false, reason: "Décisions multimodales structurées ; adaptateur décisionnel requis." },
+  { id: "@cf/cloudflare/clef-flash", name: "Cloudflare Clef Flash", category: "structured-decision", family: "Clef", status: "specialist-adapter-pending", routable: false, reason: "Décisions rapides structurées ; adaptateur décisionnel requis." },
+  { id: "@cf/cloudflare/clef-omni", name: "Cloudflare Clef Omni", category: "multimodal-decision", family: "Clef", status: "specialist-adapter-pending", routable: false, reason: "Décision multimodale texte/image/audio/vidéo ; adaptateur dédié requis." },
+  { id: "@cf/baai/bge-base-en-v1.5", name: "BAAI BGE Base EN v1.5", category: "embedding", family: "BGE", status: "specialist-adapter-pending", routable: false, reason: "Vectorisation anglaise pour mémoire et recherche ; index vectoriel requis." },
+  { id: "@cf/baai/bge-small-en-v1.5", name: "BAAI BGE Small EN v1.5", category: "embedding", family: "BGE", status: "specialist-adapter-pending", routable: false, reason: "Vectorisation anglaise légère ; index vectoriel requis." },
+  { id: "@cf/baai/bge-m3", name: "BAAI BGE-M3", category: "multilingual-embedding", family: "BGE", status: "specialist-adapter-pending", routable: false, reason: "Embeddings multilingues ; candidat pour mémoire et recherche sémantique." },
+  { id: "@cf/baai/bge-reranker-base", name: "BAAI BGE Reranker Base", category: "reranking", family: "BGE", status: "specialist-adapter-pending", routable: false, reason: "Classement de documents pertinents ; adaptateur query/contexts requis." },
+  { id: "@cf/baai/bge-reranker-base-v2", name: "BAAI BGE Reranker Base v2", category: "reranking", family: "BGE", status: "specialist-adapter-pending", routable: false, reason: "Reclassement des résultats ; adaptateur query/contexts requis." },
+  { id: "@cf/google/embeddinggemma-2", name: "Google EmbeddingGemma 2", category: "multimodal-embedding", family: "Gemma", status: "specialist-adapter-pending", routable: false, reason: "Embeddings texte/code/image/audio/vidéo ; stockage vectoriel requis." },
+  { id: "@cf/pfnet/plamo-embedding-1b", name: "PFN PLaMo Embedding 1B", category: "embedding", family: "PLaMo", status: "specialist-adapter-pending", routable: false, reason: "Embeddings orientés japonais ; pipeline de recherche requis." },
+  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "embedding", family: "Qwen", status: "specialist-adapter-pending", routable: false, reason: "Embeddings texte ; pipeline de recherche sémantique requis." },
+  { id: "@cf/meta/m2m100-1.2b", name: "Meta M2M100 1.2B", category: "translation", family: "M2M100", status: "specialist-adapter-pending", routable: false, reason: "Traduction multilingue ; route dédiée source_lang/target_lang requise." },
+  { id: "@cf/openai/whisper", name: "OpenAI Whisper", category: "speech-to-text", family: "Whisper", status: "specialist-adapter-pending", routable: false, reason: "Transcription audio multilingue ; réception de fichiers audio requise." },
+  { id: "@cf/openai/whisper-large-v3-turbo", name: "OpenAI Whisper Large v3 Turbo", category: "speech-to-text", family: "Whisper", status: "specialist-adapter-pending", routable: false, reason: "Transcription et sous-titres WebVTT ; route audio dédiée requise." },
+  { id: "@cf/deepgram/nova-3", name: "Deepgram Nova 3", category: "speech-to-text", family: "Nova", status: "specialist-adapter-pending", routable: false, reason: "Transcription audio ; route audio dédiée requise." },
+  { id: "@cf/deepgram/flux", name: "Deepgram Flux", category: "realtime-speech-to-text", family: "Flux", status: "specialist-adapter-pending", routable: false, reason: "Reconnaissance vocale temps réel ; transport WebSocket audio requis." },
+  { id: "@cf/deepgram/aura-2-en", name: "Deepgram Aura 2 English", category: "text-to-speech", family: "Aura", status: "specialist-adapter-pending", routable: false, reason: "Synthèse vocale anglaise ; sortie audio dédiée requise." },
+  { id: "@cf/deepgram/aura-2-es", name: "Deepgram Aura 2 Spanish", category: "text-to-speech", family: "Aura", status: "specialist-adapter-pending", routable: false, reason: "Synthèse vocale espagnole ; sortie audio dédiée requise." },
+  { id: "@cf/moondream/moondream3.1-9B-A2B", name: "Moondream 3.1 9B A2B", category: "vision", family: "Moondream", status: "specialist-adapter-pending", routable: false, reason: "Analyse d'images, OCR et détection ; entrée image dédiée requise." },
+  { id: "@cf/black-forest-labs/flux-2-klein-4b", name: "Black Forest Labs FLUX.2 Klein 4B", category: "image-generation", family: "FLUX", status: "specialist-adapter-pending", routable: false, reason: "Génération et édition d'images ; interface image dédiée et contrôle du quota requis." }
 ];
 
 // Models selectable for explicit single-engine tests. Only established engines are eligible
@@ -598,12 +626,11 @@ export default {
         return response({ ok: false, error: "Workers AI n'est pas disponible." }, 503, origin, allowedOrigin);
       }
 
-      const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
-      ];
+      const smokeModels = DIRECT_CHAT_MODELS.map(model => ({
+        id: model.id,
+        name: model.name,
+        category: model.category || "general"
+      }));
       const results = [];
       let stopReason = "";
       for (const model of smokeModels) {
@@ -645,13 +672,15 @@ export default {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
           candidates: unconfiguredCandidates.length,
-          active_verified: 0
+          active_verified: 0,
+          selectable_chat: DIRECT_CHAT_MODELS.length,
+          specialist_registered: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable).length
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
         selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable),
-        note: "Configured means registered in Worker code. Four added text-chat candidates are selectable for explicit individual tests only; none is active-verified. Specialist and lifecycle-unverified entries are visible but not routed."
+        note: "Configured means registered in Worker code. All selectable chat engines are available for explicit individual tests; none is active-verified until a real response succeeds. Specialist models are registered separately and remain non-routable until task-specific adapters are implemented."
       }, 200, origin, allowedOrigin);
     }
 
@@ -686,6 +715,8 @@ export default {
         ai_universe_programming_specialists: AI_UNIVERSE_AGENTS.filter(agent => agent.specialty === "code").length,
         ai_universe_agents: AI_UNIVERSE_AGENTS,
         configured_cloudflare_backends: 2 + EXTRA_CLOUDFLARE_MODELS.length,
+        selectable_chat_models_count: DIRECT_CHAT_MODELS.length,
+        specialist_catalogue_models_count: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable).length,
         specialist_seats_per_backend: { gemma: CORE_AGENT_IDS.gemma.length, glm: CORE_AGENT_IDS.glm.length, qwen: EXTRA_CLOUDFLARE_MODELS[0].agentIds.length, gpt_oss: EXTRA_CLOUDFLARE_MODELS[1].agentIds.length, granite: EXTRA_CLOUDFLARE_MODELS[2].agentIds.length, llama: EXTRA_CLOUDFLARE_MODELS[3].agentIds.length, mistral: EXTRA_CLOUDFLARE_MODELS[4].agentIds.length },
         mode: "paid-providers-disabled-unless-explicitly-approved"
       }, 200, origin, allowedOrigin);
