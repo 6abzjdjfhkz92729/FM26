@@ -14,6 +14,7 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   deploy:
@@ -25,18 +26,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Create temporary smoke-test token
-        id: smoke-token
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
-        working-directory: ai-universe-worker
-        shell: bash
-        run: |
-          set -euo pipefail
-          token="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
-          echo "::add-mask::$token"
-          printf '%s' "$token" | npx wrangler secret put AI_SMOKE_TEST_TOKEN --config wrangler.jsonc
-          npx wrangler secret list --config wrangler.jsonc
-          echo "token=$token" >> "$GITHUB_OUTPUT"
       - name: Deploy Worker
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
         uses: cloudflare/wrangler-action@v3
@@ -47,9 +36,6 @@ jobs:
           command: deploy --config wrangler.jsonc
       - name: Smoke-test four candidates through the Worker AI binding
         id: smoke-test
-        if: ${{ steps.smoke-token.outcome == 'success' }}
-        env:
-          AI_SMOKE_TEST_TOKEN: ${{ steps.smoke-token.outputs.token }}
         run: node .github/scripts/smoke_test_models.mjs
       - name: Save smoke-test report
         if: ${{ always() }}
@@ -77,12 +63,6 @@ jobs:
           done
           echo "Unable to save the model smoke-test report after three attempts."
           exit 1
-      - name: Remove temporary smoke-test token
-        if: ${{ always() && steps.smoke-token.outcome == 'success' }}
-        working-directory: ai-universe-worker
-        shell: bash
-        run: |
-          printf 'y\n' | npx wrangler secret delete AI_SMOKE_TEST_TOKEN --config wrangler.jsonc --name fm26-ai-universe
       - name: Explain skipped deployment
         if: ${{ env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' }}
         run: echo "Worker deployment and smoke tests skipped because deployment secrets are unavailable."
