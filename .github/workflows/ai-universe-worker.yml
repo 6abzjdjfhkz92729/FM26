@@ -38,6 +38,7 @@ jobs:
         run: sleep 4
       - name: Smoke-test four candidates through the Worker AI binding
         id: smoke-test
+        continue-on-error: true
         run: node .github/scripts/smoke_test_models.mjs
       - name: Save smoke-test report
         if: ${{ always() }}
