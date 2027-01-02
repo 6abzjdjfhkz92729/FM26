@@ -517,6 +517,8 @@ function providerState(env) {
 function enabledProviderNames(states) {
   const names = [];
   if (states.gemini) names.push("Google Gemini");
+  if (states.groq) names.push("Groq");
+  if (states.cohere) names.push("Cohere");
   if (states.mistral) names.push("Mistral");
   if (states.openai) names.push("ChatGPT via OpenAI API");
   return names;
@@ -755,7 +757,13 @@ export default {
       const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
         candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
       );
-      const selectableFamilies = new Set(getDirectChatModels(env).map(model => model.family).filter(Boolean));
+      const selectableModels = getDirectChatModels(env);
+      const configuredExternalModels = selectableModels.filter(model => Boolean(model.provider));
+      const configuredModels = CONFIGURED_MODEL_REGISTRY.concat(configuredExternalModels.map(model => {
+        const candidate = EXTERNAL_CHAT_MODELS.find(item => item.id === model.id);
+        return { id: model.id, name: model.name, category: candidate ? candidate.category : "general", status: model.status };
+      }));
+      const selectableFamilies = new Set(selectableModels.map(model => model.family).filter(Boolean));
       const activeVerified = 0;
       const pendingLiveTest = Math.max(0, getDirectChatModels(env).length - activeVerified);
       const targetChatFamilies = 100;
@@ -763,7 +771,7 @@ export default {
         ok: true,
         registry_version: 7,
         counts: {
-          configured: CONFIGURED_MODEL_REGISTRY.length,
+          configured: configuredModels.length,
           configured_recently_tested: 0,
           selectable_chat: getDirectChatModels(env).length,
           selectable_chat_families: selectableFamilies.size,
@@ -776,8 +784,8 @@ export default {
           external_provider_selectable: EXTERNAL_CHAT_MODELS.filter(model => getDirectChatModels(env).some(item => item.id === model.id)).length,
           active_verified: activeVerified
         },
-        configured_models: CONFIGURED_MODEL_REGISTRY,
-        catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
+        configured_models: configuredModels,
+        catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length + EXTERNAL_CHAT_MODELS.length,
         selectable_chat_models: getDirectChatModels(env).map(model => ({ id: model.id, name: model.name, family: model.family, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
         external_provider_candidates: EXTERNAL_CHAT_MODELS.map(model => ({
@@ -813,10 +821,11 @@ export default {
         models: [MODEL_ONE, MODEL_TWO],
         chat_models: getDirectChatModels(env).map(model => {
           const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
+          const externalEntry = EXTERNAL_CHAT_MODELS.find(entry => entry.id === model.id);
           return {
             id: model.id,
             name: model.name,
-            category: registryEntry ? registryEntry.category : "general",
+            category: registryEntry ? registryEntry.category : (externalEntry ? externalEntry.category : "general"),
             status: model.status || (registryEntry && registryEntry.status) || "configured-not-recently-tested",
             selectable: true,
             fallback_allowed: Boolean(model.fallbackAllowed),
