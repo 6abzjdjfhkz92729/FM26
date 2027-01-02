@@ -1282,3 +1282,18 @@ Ce total est un inventaire de recherche, pas un nombre de moteurs gratuits, héb
 - 12 identifiants sélectionnables au total ; GPT-OSS 120B est une variante de la famille GPT-OSS déjà représentée par le 20B.
 - 0 nouveau candidat déclaré actif-vérifié.
 - Aucun test d'inférence, achat, abonnement ou changement de facturation dans cette mise à jour.
+
+
+## Mise à jour conformité — endpoints d'essai NVIDIA (2 janvier 2027)
+
+Le catalogue NVIDIA affiche certains modèles de programmation avec la mention « Free Endpoint », dont MiniMax M3.1 Flash, Nemotron 3.5 Super VL et Laguna XS 2.1. Ce statut ne signifie ni accès sans condition, ni autorisation de servir une application publique en production.
+
+Les conditions officielles NVIDIA API Trial Terms réservent l'acceptation de l'accord aux personnes majeures selon la loi du pays d'utilisation. La FAQ NVIDIA précise que l'accès Developer Program est destiné au prototypage, à la recherche, au développement et aux tests ; l'utilisation en production qui sert des utilisateurs finaux requiert une licence NVIDIA AI Enterprise.
+
+Conséquence : ces endpoints restent uniquement dans la veille documentaire et sont exclus du routage AI Universe. Aucun compte d'essai, aucune clé API et aucun appel NVIDIA ne sont créés ou demandés.
+
+Sources :
+- Conditions officielles : https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf
+- FAQ officielle NIM : https://docs.api.nvidia.com/nim/docs/product
+- Catalogue NVIDIA des modèles de programmation : https://build.nvidia.com/models?q=coding
+
