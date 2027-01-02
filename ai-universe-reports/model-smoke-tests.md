@@ -1,5 +1,5 @@
 # AI Universe — tests courts de modèles candidats
-- Date UTC : 2027-01-02T11:13:52.111Z
+- Date UTC : 2027-01-02T11:15:32.782Z
 - Transport : binding Workers AI du Worker, sans appel API REST direct.
 - Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.
 - Aucun service payant ni basculement payant n'est utilisé.
