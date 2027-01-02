@@ -74,13 +74,14 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 
 ## Validation et déploiement
 
-- Registre Worker actuel : commit `1b0e64c3fe1810bf26d7686816f40dc528bc069f`.
-- Déploiement Worker : réussi, run `53293961989`; étape de propagation réussie.
-- Smoke tests des quatre candidats : volontairement ignorés (`skipped`) pour préserver le quota gratuit ; aucun nouvel appel d'inférence n'est revendiqué.
-- Contrôles qualité sur le code Worker : réussis, run `53293962049` pour le commit `1b0e64c3fe1810bf26d7686816f40dc528bc069f`. Les contrôles incluent la syntaxe du Worker et le contrat de la route de programmation.
-- Déploiement GitHub Pages : réussi, run `53293963533`, commit `7defc0fcea129cf03d73302a489305f8b007409b`. La mise à jour documentaire actuelle ne change pas le code du site.
-- Dernière mise à jour du rapport de recherche : commit `ec10d20f7289858ee25dce95048d22a98adedd22`.
-- Aucun nouveau candidat n'est déclaré actif-vérifié. Le quota gratuit est préservé.
+- Registre Worker mis à jour : commit `cad8ed8e6ea96b2fdc6342c86911ca37f23dfe73`.
+- Déploiement Worker : réussi, run `53295011483`; propagation réussie.
+- Contrôles qualité Worker : réussis, run `53295011469`.
+- Les smoke tests de modèles ont été ignorés (`skipped`) : aucun appel d'inférence n'a été lancé et aucun modèle n'est présenté comme testé.
+- Interface de comptage : commit `7cf2303cefd1ce2adef667b7cc96ba7ccfb4c9ec`, inclus dans le commit courant.
+- Contrôles qualité du commit courant `c9ac5ab7126f77b63d98f8f644e5640e07520381` : réussis, run `53295061599`.
+- Déploiement GitHub Pages du commit courant : réussi, run `53295061548`.
+- État du registre après modification : 12 identifiants sélectionnables, 11 familles distinctes, 12 sans test validé, 0 appel validé.
 - Aucun paiement, crédit prépayé, abonnement ou fournisseur externe n'a été activé.
 
 ## Sources officielles
