@@ -39,16 +39,7 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/thinkingmachines/inkling-2-small", name: "Inkling 2 Small", category: "general-multimodal-reasoning", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare indique explicitement que le plan Paid ou des crédits prépayés sont requis ; exclu du budget 0 €." },
   { id: "@cf/google/gemma-3-12b-it", name: "Gemma 3 12B", category: "general-multimodal", status: "deprecated", activation_allowed: false, note: "Modèle déprécié par Cloudflare le 30 mai 2026 ; ne pas intégrer au routage." },
   { id: "@cf/deepseek-ai/deepseek-v4.1-flash-1017", name: "DeepSeek V4.1 Flash", category: "general-multimodal-reasoning", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare indique explicitement Paid ou crédits AI Gateway prépayés requis ; exclu du budget 0 €." },
-  { id: "@cf/deepseek-ai/deepseek-v4.1-flash-1214", name: "DeepSeek V4.1 Flash 1214", category: "general-multimodal-reasoning-agentic-code", status: "paid-required-excluded", activation_allowed: false, note: "Version actuelle remplaçant 1017 ; Cloudflare exige Workers Paid ou des crédits AI Gateway prépayés. Exclu du budget 0 €." },
   { id: "@cf/zai-org/glm-5.3", name: "GLM-5.3", category: "agentic-coding", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare indique explicitement Workers Paid ou crédits prépayés requis ; exclu du budget 0 €." },
-  { id: "@cf/zai-org/glm-5.2", name: "GLM-5.2", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; également soumis à Workers Paid avant son retrait. Ne pas router." },
-  { id: "@cf/zai-org/glm-5.3-flash", name: "GLM-5.3 Flash", category: "multimodal-agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; accès Paid requis avant retrait. Ne pas router." },
-  { id: "@cf/moonshotai/kimi-k2.6", name: "Kimi K2.6", category: "agentic-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; accès Workers Paid requis avant retrait. Ne pas router." },
-  { id: "@cf/moonshotai/kimi-k2.7-code", name: "Kimi K2.7 Code", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; accès Workers Paid requis avant retrait. Ne pas router." },
-  { id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", name: "DeepSeek R1 Distill Qwen 32B", category: "reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/qwen/qwq-32b", name: "QwQ 32B", category: "reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", category: "agentic-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; accès Workers Paid requis avant retrait. Ne pas router." },
-  { id: "@cf/deepseek-ai/deepseek-v4-pro-0813", name: "DeepSeek V4 Pro 0813", category: "agentic-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; accès Workers Paid requis avant retrait. Ne pas router." },
   { id: "@cf/swiss-ai/apertus-v1.5-8b", name: "Apertus 1.5 8B", category: "multilingual-general", status: "access-request-required", activation_allowed: false, note: "Le catalogue Cloudflare exige une demande d'accès via formulaire ; pas de routage avant autorisation." },
   { id: "@cf/utter-project/eurollm-9b-it", name: "EuroLLM 9B Instruct", category: "multilingual-general", status: "access-request-required", activation_allowed: false, note: "Le catalogue Cloudflare exige une demande d'accès via formulaire ; pas de routage avant autorisation." },
   { id: "@cf/pfnet/plamo-embedding-1b", name: "PLaMo Embedding 1B", category: "embeddings", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle d'embeddings japonais ; non conversationnel." },
@@ -67,11 +58,9 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", family: "GPT-OSS", status: "selectable-awaiting-live-test", routable: true, reason: "Variante 120B de la famille GPT-OSS déjà représentée par GPT-OSS 20B." },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", family: "Llama 4", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte disponible ; capacités vision non exposées par le formulaire texte actuel." },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", family: "SEA-LION", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte multilingue ; quota gratuit partagé." },
-  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "general-chat", family: "Mistral", status: "pricing-unverified", routable: false, reason: "Cloudflare confirme que la variante LoRA reste active, mais son tarif actuel n'est pas publié dans la grille consultée ; exclu du chat tant que le coût n'est pas vérifié." },
+  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "general-chat", family: "Mistral", status: "selectable-awaiting-live-test", routable: true, reason: "Modèle texte documenté par Cloudflare ; coût à contrôler lors du test réel." },
   { id: "@cf/thinkingmachines/inkling-2-small", name: "Inkling 2 Small", category: "general-multimodal-reasoning", family: "Inkling", status: "paid-required-excluded", routable: false, reason: "Exclu : Cloudflare exige le plan Paid ou des crédits prépayés ; ne pas appeler avec le budget 0 €." },
 
-  { id: "@cf/meta/llama-3.1-8b-instruct-fp8-fast", name: "Llama 3.1 8B Fast", category: "general-chat-code", family: "Llama 3.1", status: "selectable-awaiting-live-test", routable: true, reason: "Modèle texte léger ; tarif listé et variante rapide active selon la documentation Cloudflare. Appel réel requis." },
-  { id: "@cf/meta/llama-3.1-70b-instruct-fp8-fast", name: "Llama 3.1 70B Fast", category: "general-chat-code", family: "Llama 3.1", status: "selectable-awaiting-live-test", routable: true, reason: "Modèle texte 70B ; tarif listé et identifiant rapide présent dans la grille. Appel réel requis ; consommation potentiellement élevée." },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "general-chat-voice-agent", family: "PhoneLLM", status: "selectable-awaiting-live-test", routable: true, reason: "Cloudflare documente aussi une entrée messages en texte ; l’interface actuelle ne demande pas de modalité audio." },
   { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", family: "Llama Guard", status: "specialist-adapter-pending", routable: false, reason: "Classe les prompts et réponses ; ne remplace pas un assistant conversationnel." },
   { id: "@cf/cloudflare/clairic", name: "Clairic", category: "structured-extraction-decision", family: "Clairic", status: "specialist-preview", routable: false, reason: "Extraction, calcul et prévision à sortie typée ; nécessite un adaptateur de schéma." },
@@ -95,22 +84,7 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/black-forest-labs/flux-2-klein-9b", name: "FLUX.2 Klein 9B", category: "image-generation-editing", family: "FLUX", status: "specialist-adapter-pending", routable: false, reason: "Génération et édition d’images ; ne répond pas comme un chatbot." },
   { id: "@cf/microsoft/resnet-50", name: "Microsoft ResNet 50", category: "image-classification", family: "ResNet", status: "specialist-adapter-pending", routable: false, reason: "Classification d’images ; sortie de classe, pas une conversation." },
   { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", family: "Qwen3", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", family: "Nemotron", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", name: "DeepSeek R1 Distill Qwen 32B", category: "general-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", category: "general-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/deepseek-ai/deepseek-v4-pro-0813", name: "DeepSeek V4 Pro 0813", category: "general-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/qwen/qwq-32b", name: "QwQ 32B", category: "reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/moonshotai/kimi-k2.6", name: "Kimi K2.6", category: "reasoning-code", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/moonshotai/kimi-k2.7-code", name: "Kimi K2.7 Code", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/zai-org/glm-5.2", name: "GLM-5.2", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/zai-org/glm-5.3-flash", name: "GLM-5.3 Flash", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/meta/llama-2-7b-chat-hf-lora", name: "Llama 2 7B Chat LoRA", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/google/gemma-2b-it-lora", name: "Gemma 2B IT LoRA", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/google/gemma-7b-it-lora", name: "Gemma 7B IT LoRA", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/meta/llama-3.1-8b-instruct-fp8", name: "Llama 3.1 8B FP8", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; utiliser uniquement une variante actuelle documentée." },
-  { id: "@cf/meta/llama-3.2-1b-instruct", name: "Llama 3.2 1B", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/meta/llama-3.2-3b-instruct", name: "Llama 3.2 3B", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
-  { id: "@cf/myshell-ai/melotts", name: "MeloTTS", category: "text-to-speech", status: "deprecated-excluded", activation_allowed: false, note: "Retiré du catalogue le 20 novembre 2026 ; le catalogue recommande Deepgram Aura 2 à la place." },
+  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", family: "Nemotron", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." }
 ];
 
 // Models selectable for explicit single-engine tests. Only established engines are eligible
@@ -696,7 +670,7 @@ export default {
       );
       return response({
         ok: true,
-        registry_version: 5,
+        registry_version: 4,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
@@ -732,10 +706,9 @@ export default {
         chat_models: DIRECT_CHAT_MODELS.map(model => ({
           id: model.id,
           name: model.name,
-          category: CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id)?.category || "general",
-          status: model.status || "configured-not-recently-tested",
-          selectable: true,
-          fallback_allowed: Boolean(model.fallbackAllowed)
+          category: "general",
+          status: "configured-not-recently-tested",
+          selectable: true
         })),
         extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
           id: model.id,
