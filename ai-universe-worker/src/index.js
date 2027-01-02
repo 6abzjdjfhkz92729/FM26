@@ -641,7 +641,7 @@ export default {
           const answer = await askModel(env, model.id, [
             { role: "user", content: prompt }
           ], model.maxTokens || 120);
-          const codeValid = /function\\s+isEven|const\\s+isEven|isEven\\s*=/.test(answer);
+          const codeValid = /(?:function\\s+isEven\\s*\\(\\s*n\\s*\\)|(?:const|let|var)\\s+isEven\\s*=\\s*(?:\\(\\s*n\\s*\\)|n)\\s*=>)/.test(answer);
           results.push({
             ...model,
             status: codeValid ? "call-tested" : "failed-validation",
@@ -650,7 +650,7 @@ export default {
           });
         } catch (error) {
           const raw = String(error && error.message || error);
-          const quota = /quota|neuron|limit|exceed|rate|permission|forbidden|unauthori[sz]ed|http.?40[13]/i.test(raw);
+          const quota = /quota|neuron|limit|exceed|rate|permission|forbidden|unauthori[sz]ed|http.?40[13]|billing|payment required/i.test(raw);
           results.push({
             ...model,
             status: quota ? "blocked-quota" : "failed",
@@ -982,7 +982,7 @@ export default {
       for (const model of fallbackModels) {
         try {
           const answer = await askModel(env, model.id, [
-            { role: "system", content: characterSystem + contextLabel + context },
+            { role: "system", content: characterSystem + codingSystem + contextLabel + context },
             ...history,
             { role: "user", content: userMessage }
           ], responseTokenBudget);
