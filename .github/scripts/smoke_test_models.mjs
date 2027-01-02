@@ -4,12 +4,7 @@ const endpoint = "https://fm26-ai-universe.credonpourleboulot.workers.dev/intern
 const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
 const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
 const oidcAudience = "fm26-ai-universe-smoke-test";
-const candidates = [
-  { name: "Qwen2.5-Coder 32B", role: "code" },
-  { name: "GPT-OSS 120B", role: "reasoning-code" },
-  { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
-];
+let candidates = [];
 const results = [];
 let endpointError = "";
 let registrySummary = "Non vérifié.";
@@ -23,17 +18,13 @@ try {
   if (!registryResponse.ok || !Array.isArray(registryData.selectable_chat_models)) {
     throw new Error("Prévol /models impossible (HTTP " + registryResponse.status + ").");
   }
-  const availableIds = new Set(registryData.selectable_chat_models.map(model => model.id));
-  const expectedIds = [
-    "@cf/qwen/qwen2.5-coder-32b-instruct",
-    "@cf/openai/gpt-oss-120b",
-    "@cf/meta/llama-4-scout-17b-16e-instruct",
-    "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
-    "@cf/daily-co/phonellm-mini-alpha-2"
-  ];
-  const missing = expectedIds.filter(id => !availableIds.has(id));
-  if (missing.length) throw new Error("Modèles manquants dans /models : " + missing.join(", "));
-  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 5 nouveaux moteurs manuels sont bien publiés.";
+  candidates = registryData.selectable_chat_models.map(model => ({
+    id: model.id,
+    name: model.name || model.id,
+    role: model.category || "chat"
+  }));
+  if (!candidates.length) throw new Error("Aucun moteur sélectionnable dans /models.");
+  registrySummary = candidates.length + " moteurs sélectionnables ; le test couvrira toute la liste publiée.";
   console.log("Worker registry preflight OK: " + registrySummary);
 } catch (error) {
   registrySummary = "Échec : " + String(error?.message || error).slice(0, 180);
@@ -93,10 +84,10 @@ const lines = [
   "",
   "- Date UTC : " + new Date().toISOString(),
   "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
-  "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
+  "- Requêtes : une requête séquentielle par moteur sélectionnable, réponse limitée à 8 tokens.",
   "- Prévol du registre /models : " + registrySummary,
   "- Aucun service payant ni basculement payant n'est utilisé.",
-  "- Réponses validées : " + passed + "/" + candidates.length,
+  "- Moteurs testés avec succès : " + passed + "/" + candidates.length,
   endpointError ? "- Erreur de lancement : " + endpointError : "",
   "",
   "| Modèle | Rôle | Statut | Détail |",
