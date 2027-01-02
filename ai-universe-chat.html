@@ -46,11 +46,9 @@ async function loadModelOptions(){
     const data=await response.json();
     if(!response.ok||!data.ok||!Array.isArray(data.selectable_chat_models)) throw new Error("Liste indisponible");
     for(const model of data.selectable_chat_models){
-      if([...modelSelect.options].some(option=>option.value===model.id)) continue;
-      const option=document.createElement("option");
-      option.value=model.id;
-      option.textContent=model.name+" — essai non validé";
-      modelSelect.append(option);
+      let option=[...modelSelect.options].find(item=>item.value===model.id);
+      if(!option){option=document.createElement("option");option.value=model.id;modelSelect.append(option);}
+      option.textContent=model.name+(model.status==="call-tested"?" — testé":" — test non validé");
     }
     statusBox.textContent="Liste des moteurs chargée. Les modèles marqués « essai non validé » sont sélectionnables pour un test individuel, mais ne sont pas déclarés actifs.";
   }catch(_){
