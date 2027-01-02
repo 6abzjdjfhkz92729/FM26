@@ -32,6 +32,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate Worker JavaScript syntax
+        run: node --check ai-universe-worker/src/index.js
       - name: Deploy Worker
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
         uses: cloudflare/wrangler-action@v3
@@ -42,7 +44,7 @@ jobs:
           command: deploy --config wrangler.jsonc
       - name: Allow the Worker deployment to propagate
         run: sleep 4
-      - name: Smoke-test four candidates through the Worker AI binding
+      - name: Smoke-test all 12 chat engines sequentially through the Worker AI binding
         id: smoke-test
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_model_smoke_tests == true }}
         continue-on-error: true
