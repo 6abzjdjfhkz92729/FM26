@@ -77,7 +77,7 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/deepgram/aura-1", name: "Deepgram Aura 1", category: "text-to-speech", family: "Deepgram Aura", status: "specialist-adapter-pending", routable: false, reason: "Synthèse vocale ; sortie audio à intégrer." },
   { id: "@cf/deepgram/aura-2-en", name: "Deepgram Aura 2 English", category: "text-to-speech", family: "Deepgram Aura", status: "specialist-adapter-pending", routable: false, reason: "Synthèse vocale anglaise ; sortie audio à intégrer." },
   { id: "@cf/baai/bge-m3", name: "BAAI BGE M3", category: "embeddings", family: "BGE", status: "specialist-adapter-pending", routable: false, reason: "Transforme les textes en vecteurs pour recherche sémantique ; pas de réponse conversationnelle." },
-  { id: "@cf/baai/bge-reranker-base", name: "BAAI BGE Reranker Base", category: "reranking", family: "BGE Reranker", status: "specialist-adapter-pending", routable: false, reason: "Classe des documents par pertinence ; nécessite une étape de recherche documentaire." },
+  { id: "@cf/baai/bge-reranker-base", name: "BAAI BGE Reranker Base", category: "reranking", family: "BGE Reranker", status: "specialist-adapter-ready-awaiting-live-test", routable: false, reason: "Adaptateur dédié POST /specialists/rerank prêt ; appel réel en attente de quota gratuit." },
   { id: "@cf/ai4bharat/indictrans2-en-indic-1B", name: "IndicTrans2 EN-Indic", category: "translation", family: "IndicTrans2", status: "specialist-adapter-pending", routable: false, reason: "Traduction spécialisée anglais vers langues indiennes ; adaptateur de traduction requis." },
   { id: "@cf/meta/m2m100-1.2b", name: "Meta M2M100 1.2B", category: "translation", family: "M2M100", status: "specialist-adapter-pending", routable: false, reason: "Traduction multilingue many-to-many ; adaptateur de traduction requis." },
   { id: "@cf/black-forest-labs/flux-2-klein-4b", name: "FLUX.2 Klein 4B", category: "image-generation-editing", family: "FLUX", status: "specialist-adapter-pending", routable: false, reason: "Génération et édition d’images ; ne répond pas comme un chatbot." },
@@ -688,6 +688,59 @@ export default {
         blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
         note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Les spécialistes sont catalogués séparément et ne sont pas des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre tous les modèles."
       }, 200, origin, allowedOrigin);
+    }
+
+    if (request.method === "POST" && url.pathname === "/specialists/rerank") {
+      if (!checkRateLimit(request)) {
+        return response({ ok: false, error: "Trop de demandes rapprochées." }, 429, origin, allowedOrigin);
+      }
+      if (!env.AI || typeof env.AI.run !== "function") {
+        return response({ ok: false, error: "Workers AI n'est pas disponible. Aucun service payant ne sera appelé." }, 503, origin, allowedOrigin);
+      }
+      let raw = "";
+      try {
+        raw = await request.text();
+        if (raw.length > 14_000) {
+          return response({ ok: false, error: "La demande de classement est trop volumineuse." }, 413, origin, allowedOrigin);
+        }
+      } catch (_) {
+        return response({ ok: false, error: "Impossible de lire la demande de classement." }, 400, origin, allowedOrigin);
+      }
+      let input;
+      try { input = JSON.parse(raw); }
+      catch (_) { return response({ ok: false, error: "Format JSON invalide." }, 400, origin, allowedOrigin); }
+
+      const query = cleanText(input.query, 600).trim();
+      const contexts = Array.isArray(input.contexts)
+        ? input.contexts.slice(0, 12).map((item, index) => ({
+            id: cleanText(item && item.id, 80).trim() || String(index + 1),
+            text: cleanText(item && item.text, 1200).trim()
+          })).filter(item => item.text)
+        : [];
+      if (!query || !contexts.length) {
+        return response({ ok: false, error: "Une question et au moins un document sont nécessaires." }, 400, origin, allowedOrigin);
+      }
+      if (contexts.reduce((total, item) => total + item.text.length, query.length) > 10_000) {
+        return response({ ok: false, error: "Le contenu dépasse la limite de sécurité de 10 000 caractères." }, 413, origin, allowedOrigin);
+      }
+      const topK = Number.isInteger(input.top_k) ? Math.max(1, Math.min(input.top_k, contexts.length)) : contexts.length;
+      try {
+        const result = await env.AI.run("@cf/baai/bge-reranker-base", {
+          query,
+          contexts: contexts.map(item => ({ text: item.text })),
+          top_k: topK
+        });
+        return response({
+          ok: true,
+          mode: "document-reranking",
+          model: "@cf/baai/bge-reranker-base",
+          ranked: result && result.response ? result.response : result,
+          context_ids: contexts.map(item => item.id),
+          note: "Le moteur classe les documents par pertinence ; il ne génère pas de réponse conversationnelle. Appel réel à confirmer dans le registre."
+        }, 200, origin, allowedOrigin);
+      } catch (error) {
+        return response({ ok: false, stage: "bge-reranker", error: friendlyError(error) }, 503, origin, allowedOrigin);
+      }
     }
 
     if (request.method === "GET" && url.pathname === "/health") {
