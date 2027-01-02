@@ -17,8 +17,6 @@ const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "programmation, sauvegardes et performance", agentIds: ["unit_tests","integration_tests","e2e_tests","regression_tests","test_fixtures","mocking","property_tests","debugging","code_review","refactoring","lint_quality","accessibility_code","i18n","deterministic_rng"] },
   { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "programmation, qualité et sécurité", agentIds: ["match_state","match_events_code","substitution_code","referee_logic","tactics_engine","player_progression_code","transfer_engine","inbox_engine","career_persistence","data_consistency","match_balance","competition_rules","calendar_logic","player_roles","training_design"] },
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] },
-  { id: "@cf/swiss-ai/apertus-v1.5-8b", speaker: "Swiss AI Apertus 1.5 8B", focus: "assistant généraliste multilingue et revue de code", agentIds: ["code_review","documentation","architecture_front"] },
-  { id: "@cf/utter-project/eurollm-9b-it", speaker: "EuroLLM 9B", focus: "assistant multilingue européen", agentIds: ["i18n","documentation","localization"] }
 ];
 
 const STAGED_CLOUDFLARE_MODELS = [
@@ -41,6 +39,8 @@ const DIRECT_CHAT_MODELS = [
 
 const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
+  { id: "@cf/swiss-ai/apertus-v1.5-8b", name: "Swiss AI Apertus 1.5 8B", category: "general-multilingual", status: "access-request-required", activation_allowed: false, note: "Cloudflare demande une demande d’accès ; non compté comme accessible immédiatement." },
+  { id: "@cf/utter-project/eurollm-9b-it", name: "EuroLLM 9B", category: "general-multilingual", status: "access-request-required", activation_allowed: false, note: "Cloudflare demande une demande d’accès ; non compté comme accessible immédiatement." },
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et format d'entrée." },
   { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Adaptateur vision requis." },
