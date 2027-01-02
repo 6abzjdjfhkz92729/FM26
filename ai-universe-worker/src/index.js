@@ -62,6 +62,8 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   {"id":"@cf/meta/llama-3.3-70b-instruct-fp8-fast","name":"Meta Llama 3.3 70B Instruct FP8 Fast","category":"general-reasoning","status":"catalogue-candidate-not-tested","activation_allowed":false,"note":"Répertorié dans la grille tarifaire Workers AI actuelle ; coût en Neurons élevé, vérifier le quota et l'accès avant tout routage."},
   {"id":"@cf/deepseek-ai/deepseek-r1-distill-qwen-32b","name":"DeepSeek R1 Distill Qwen 32B","category":"reasoning","status":"catalogue-candidate-not-tested","activation_allowed":false,"note":"Répertorié dans la grille tarifaire Workers AI actuelle ; coût en Neurons élevé, vérifier le quota et l'accès avant tout routage."},
   {"id":"@cf/moonshotai/kimi-k2.5","name":"Moonshot Kimi K2.5","category":"reasoning-multimodal","status":"catalogue-candidate-not-tested","activation_allowed":false,"note":"Répertorié dans la grille tarifaire Workers AI actuelle ; modèle coûteux en Neurons, accès gratuit non garanti, aucune activation avant vérification."},
+  {"id":"@cf/deepseek-ai/deepseek-v4-flash-0731","name":"DeepSeek V4 Flash 0731","category":"reasoning","status":"catalogue-candidate-not-tested","activation_allowed":false,"note":"Présent dans la grille tarifaire Workers AI ; accès et faisabilité dans le quota gratuit partagé à confirmer avant routage."},
+  {"id":"@cf/deepseek-ai/deepseek-v4-pro-0813","name":"DeepSeek V4 Pro 0813","category":"reasoning","status":"catalogue-candidate-not-tested","activation_allowed":false,"note":"Présent dans la grille tarifaire Workers AI ; coût élevé en Neurons, accès et faisabilité dans le quota gratuit partagé à confirmer avant routage."},
 ];
 
 // Candidate chat models are selectable only for explicit, individual manual tests.
