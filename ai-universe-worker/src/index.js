@@ -702,7 +702,7 @@ export default {
           openai: external.openai
         },
         external_models: [],
-        models: [MODEL_ONE, MODEL_TWO],
+        models: DIRECT_CHAT_MODELS.map(model => model.id),
         chat_models: DIRECT_CHAT_MODELS.map(model => {
           const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
           return {
