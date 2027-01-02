@@ -56,12 +56,14 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 
 ## Validation et déploiement
 
-- Le registre Worker bloque Mistral 7B tant que le coût n'est pas confirmé.
-- Contrôle qualité du commit courant `77d3d70295787a83d5af0763869e6f4dfa7dd6b5` : réussi (`FM26 quality checks`, run `53293903466`).
-- Déploiement du Worker confirmé : run `53293883760`, conclusion `success`, commit `ba9888aca40cdcb5ee5d62715f0eca4bf3162c43`. Le fichier `index.js` de ce déploiement a le même SHA de contenu que celui de `main` au moment de la vérification.
-- Déploiement GitHub Pages du commit courant : encore `queued` au moment de la vérification (run `53293903481`) ; ne pas le déclarer terminé avant confirmation.
-- L'étape de smoke test des quatre candidats a été `skipped` sur le déploiement Worker ; aucun nouvel appel d'inférence n'a donc été effectué dans cette vague.
+- Registre Worker actuel : commit `1b0e64c3fe1810bf26d7686816f40dc528bc069f`.
+- Déploiement Worker : réussi, run `53293961989`; étape de propagation réussie.
+- Smoke tests des quatre candidats : volontairement ignorés (`skipped`) pour préserver le quota gratuit ; aucun nouvel appel d'inférence n'est revendiqué.
+- Contrôles qualité sur le code Worker : réussis, run `53293962049` pour le commit `1b0e64c3fe1810bf26d7686816f40dc528bc069f`. Les contrôles incluent la syntaxe du Worker et le contrat de la route de programmation.
+- Déploiement GitHub Pages : réussi, run `53293963533`, commit `7defc0fcea129cf03d73302a489305f8b007409b`. La mise à jour documentaire actuelle ne change pas le code du site.
+- Dernière mise à jour du rapport de recherche : commit `ec10d20f7289858ee25dce95048d22a98adedd22`.
 - Aucun nouveau candidat n'est déclaré actif-vérifié. Le quota gratuit est préservé.
+- Aucun paiement, crédit prépayé, abonnement ou fournisseur externe n'a été activé.
 
 ## Sources officielles
 
