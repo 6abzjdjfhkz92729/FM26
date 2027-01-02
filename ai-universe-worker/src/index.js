@@ -88,6 +88,21 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/microsoft/resnet-50", name: "Microsoft ResNet 50", category: "image-classification", family: "ResNet", status: "specialist-adapter-pending", routable: false, reason: "Classification d’images ; sortie de classe, pas une conversation." },
   { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", family: "Qwen3", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
   { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", family: "Nemotron", status: "deprecated-excluded", routable: false, reason: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." }
+  { id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", name: "DeepSeek R1 Distill Qwen 32B", category: "general-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", category: "general-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/deepseek-ai/deepseek-v4-pro-0813", name: "DeepSeek V4 Pro 0813", category: "general-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/qwen/qwq-32b", name: "QwQ 32B", category: "reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/moonshotai/kimi-k2.6", name: "Kimi K2.6", category: "reasoning-code", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/moonshotai/kimi-k2.7-code", name: "Kimi K2.7 Code", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/zai-org/glm-5.2", name: "GLM-5.2", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/zai-org/glm-5.3-flash", name: "GLM-5.3 Flash", category: "agentic-coding", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/meta/llama-2-7b-chat-hf-lora", name: "Llama 2 7B Chat LoRA", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/google/gemma-2b-it-lora", name: "Gemma 2B IT LoRA", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/google/gemma-7b-it-lora", name: "Gemma 7B IT LoRA", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/meta/llama-3.1-8b-instruct-fp8", name: "Llama 3.1 8B FP8", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; utiliser uniquement une variante actuelle documentée." },
+  { id: "@cf/meta/llama-3.2-1b-instruct", name: "Llama 3.2 1B", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/meta/llama-3.2-3b-instruct", name: "Llama 3.2 3B", category: "general-chat", status: "deprecated-excluded", activation_allowed: false, note: "Retiré de Workers AI le 20 novembre 2026 ; ne pas router." },
+  { id: "@cf/myshell-ai/melotts", name: "MeloTTS", category: "text-to-speech", status: "deprecated-excluded", activation_allowed: false, note: "Retiré du catalogue le 20 novembre 2026 ; le catalogue recommande Deepgram Aura 2 à la place." },
 ];
 
 // Models selectable for explicit single-engine tests. Only established engines are eligible
