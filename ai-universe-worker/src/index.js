@@ -630,12 +630,11 @@ export default {
         return response({ ok: false, error: "Workers AI n'est pas disponible." }, 503, origin, allowedOrigin);
       }
 
-      const smokeModels = [
-        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
-        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
-        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
-      ];
+      const smokeModels = DIRECT_CHAT_MODELS.map(model => ({
+        id: model.id,
+        name: model.name,
+        category: "chat"
+      }));
       const results = [];
       let stopReason = "";
       for (const model of smokeModels) {
@@ -650,13 +649,18 @@ export default {
           results.push({ ...model, status: "call-tested", answer: answer.slice(0, 60) });
         } catch (error) {
           const raw = String(error && error.message || error);
-          const quota = /quota|neuron|limit|exceed|rate/i.test(raw);
+          const quota = /quota|neuron|limit|exceed|rate|too many requests|capacity|overloaded/i.test(raw);
+          const accessBlocked = /\b(401|403|404|410)\b|unauthori[sz]ed|forbidden|not found|deprecated|access denied|model.*not.*available/i.test(raw);
           results.push({
             ...model,
-            status: quota ? "blocked-quota" : "failed",
+            status: quota ? "blocked-quota" : accessBlocked ? "blocked-access" : "failed",
             detail: friendlyError(error)
           });
-          if (quota) stopReason = "Arrêt du lot : quota ou limite Workers AI.";
+          if (quota) {
+            stopReason = "Arrêt du lot : quota, capacité ou limite Workers AI.";
+          } else if (accessBlocked) {
+            stopReason = "Arrêt du lot : un moteur est inaccessible ou absent du catalogue ; aucun autre appel n'est lancé.";
+          }
         }
       }
       return response({
