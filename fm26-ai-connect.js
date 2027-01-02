@@ -103,9 +103,10 @@
       const names = Array.isArray(window.FM26AIProviderNames) && window.FM26AIProviderNames.length
         ? window.FM26AIProviderNames.join(', ')
         : 'les modèles disponibles sur Cloudflare';
-      note.textContent = endpoint
+      const noticeText = endpoint
         ? 'AI Universe : choisis un moteur ou la collaboration ci-dessus. Le Conseil des 7 consomme davantage le quota gratuit partagé de Cloudflare. Évite les informations personnelles.'
         : 'Mode local : les réponses sont simulées dans le navigateur. Aucune IA externe n’est contactée.';
+      if (note.textContent !== noticeText) note.textContent = noticeText;
     }
     showState();
   }
