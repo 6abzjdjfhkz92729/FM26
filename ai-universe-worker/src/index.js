@@ -911,10 +911,37 @@ export default {
       firstAnswer = await askModel(env, MODEL_ONE, [
         { role: "system", content: characterSystem + contextLabel + context }
       ].concat(history, [{ role: "user", content: userMessage }]));
-    } catch (error) {
+    } catch (gemmaError) {
+      // Fail over to another already-configured Cloudflare engine if Gemma is unavailable.
+      // Stop immediately on a shared quota/rate-limit error to avoid wasting requests.
+      const fallbackModels = DIRECT_CHAT_MODELS.filter(model => model.id !== MODEL_ONE);
+      const fallbackMessages = [];
+      let fallbackError = gemmaError;
+      for (const model of fallbackModels) {
+        try {
+          const answer = await askModel(env, model.id, [
+            { role: "system", content: characterSystem + contextLabel + context },
+            ...history,
+            { role: "user", content: userMessage }
+          ], 500);
+          fallbackMessages.push({ speaker: model.name, text: answer });
+          return response({
+            ok: true,
+            partial: true,
+            mode: "fallback-single-model",
+            models: [model.id],
+            messages: fallbackMessages,
+            warning: "Gemma n'a pas répondu. Un autre moteur configuré a pris le relais."
+          }, 200, origin, allowedOrigin);
+        } catch (error) {
+          fallbackError = error;
+          const detail = String(error && error.message || error);
+          if (/quota|neuron|rate.?limit|too many requests|exceed/i.test(detail)) break;
+        }
+      }
       return response({
         ok: false,
-        error: "Gemma : " + friendlyError(error)
+        error: "Gemma et les moteurs de secours n'ont pas pu répondre : " + friendlyError(fallbackError)
       }, 503, origin, allowedOrigin);
     }
 
