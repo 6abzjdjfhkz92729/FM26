@@ -148,7 +148,11 @@
     });
     if(!seen||!Object.keys(seen).length){catalogue.textContent='Aucun candidat supplémentaire.';}
     var waitingCount=selectable.filter(function(model){return model.status==='selectable-awaiting-live-test';}).length;
-    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement, dont '+waitingCount+' identifiants en attente d’un test réel. GPT-OSS 120B est une variante de la famille GPT-OSS déjà représentée par le 20B. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
+    var counts=data.counts||{};
+    var catalogueTotal=Number(data.catalogue_entries!=null?data.catalogue_entries:counts.catalogue_entries)||0;
+    var target=Number(counts.model_engine_goal)||100;
+    var remaining=Number(counts.remaining_to_goal!=null?counts.remaining_to_goal:Math.max(0,target-catalogueTotal));
+    $('engineHint').textContent=catalogueTotal+'/'+target+' moteurs ou modèles uniques référencés dans le catalogue ; '+remaining+' entrées restent à documenter pour atteindre l’objectif. '+selectable.length+' moteurs de chat sont sélectionnables, dont '+waitingCount+' en attente d’un test réel ; '+(Number(counts.active_verified)||0)+' appel(s) réussi(s) confirmé(s). Les spécialistes (vision, audio, traduction, embeddings, etc.) sont comptés séparément du chat texte et ne sont pas des chatbots. GPT-OSS 120B est une variante de la famille GPT-OSS déjà représentée par le 20B.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
