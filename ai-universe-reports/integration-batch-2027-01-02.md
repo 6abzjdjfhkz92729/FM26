@@ -1,54 +1,67 @@
-# AI Universe — intégration des candidats Cloudflare
+# AI Universe — intégration et audit des candidats Cloudflare
 Date : 2 janvier 2027
 
-## Ce qui a été intégré au routage de chat
+## État réel du registre
 
-Six nouveaux modèles textuels sont maintenant déclarés sélectionnables pour des tests individuels depuis l'interface AI Universe :
+Le Worker contient 7 modèles initiaux et 7 identifiants supplémentaires déclarés routables pour une sélection individuelle, soit **14 identifiants de chat sélectionnables dans le registre**. Ce total ne correspond pas à 14 familles distinctes : GPT-OSS 120B est une variante de GPT-OSS 20B ; Llama 3.1 8B et 70B sont deux tailles de la même famille. Les familles nouvelles réellement représentées par les modèles routables sont Qwen2.5-Coder, Llama 4, SEA-LION, Llama 3.1 et PhoneLLM. Les modèles déjà présents et les variantes ne sont pas comptés deux fois.
 
-| Modèle | Identifiant Workers AI | Famille distincte ? | Statut |
+### Sept identifiants supplémentaires routables (non testés)
+
+| Modèle | Identifiant Workers AI | Famille distincte par rapport aux 7 initiaux ? | Statut |
 |---|---|---|---|
-| Qwen2.5-Coder 32B | `@cf/qwen/qwen2.5-coder-32b-instruct` | Oui | Sélectionnable, appel réel à tester |
-| GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Non, variante de GPT-OSS déjà représenté par 20B | Sélectionnable, appel réel à tester |
-| Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Oui | Sélectionnable, appel réel à tester |
-| Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Oui | Sélectionnable, appel réel à tester |
-| PhoneLLM Mini Alpha 2 | `@cf/daily-co/phonellm-mini-alpha-2` | Oui | Chat texte documenté, sélectionnable, appel réel à tester |
-| Mistral 7B Instruct v0.2 LoRA | `@cf/mistral/mistral-7b-instruct-v0.2-lora` | Non, famille Mistral déjà représentée par Mistral Small 3.1 | Sélectionnable, prix exact à vérifier avant test |
+| Qwen2.5-Coder 32B | `@cf/qwen/qwen2.5-coder-32b-instruct` | Oui | Sélectionnable, appel réel requis |
+| GPT-OSS 120B | `@cf/openai/gpt-oss-120b` | Non, famille GPT-OSS déjà représentée | Sélectionnable, appel réel requis |
+| Llama 4 Scout | `@cf/meta/llama-4-scout-17b-16e-instruct` | Oui | Sélectionnable, appel réel requis |
+| Gemma SEA-LION 27B | `@cf/aisingapore/gemma-sea-lion-v4-27b-it` | Oui | Sélectionnable, appel réel requis |
+| Llama 3.1 8B Fast | `@cf/meta/llama-3.1-8b-instruct-fp8-fast` | Oui | Sélectionnable, appel réel requis |
+| Llama 3.1 70B Fast | `@cf/meta/llama-3.1-70b-instruct-fp8-fast` | Non, même famille Llama 3.1 que le 8B | Sélectionnable, appel réel requis |
+| PhoneLLM Mini Alpha 2 | `@cf/daily-co/phonellm-mini-alpha-2` | Oui | Entrée texte documentée ; sélectionnable, appel réel requis |
 
-Les six sont déclarés dans le registre du Worker pour sélection individuelle. GPT-OSS 120B et Mistral 7B sont des variantes de familles déjà représentées ; PhoneLLM est documenté avec une entrée texte, malgré son orientation agent vocal. Le Worker les route uniquement lorsqu'ils sont explicitement choisis ; ils ne sont pas ajoutés au fallback automatique ni au Conseil des 7. Leurs réponses n'ont pas encore été testées.
+**Mistral 7B Instruct v0.2 LoRA n'est pas routable** : son prix exact n'est pas confirmé dans la documentation tarifaire consultée. Il reste dans le registre comme candidat bloqué par vérification de coût. Ne pas le compter parmi les 7 identifiants supplémentaires routables.
 
-## Entrées classées séparément
+Les 7 identifiants ci-dessus ne sont pas encore validés par un appel réussi. Ils ne sont pas ajoutés au routage automatique ni au Conseil des 7.
 
-- PhoneLLM Mini Alpha 2 : spécialiste audio/voix ; non routé dans le chat texte actuel, adaptateur audio nécessaire.
-- Llama 3.2 Vision 11B : conservé comme candidat bloqué tant que l'acceptation explicite de la licence Meta et de l'AUP n'a pas été effectuée par le titulaire du compte. Aucun appel d'acceptation n'a été envoyé.
-- Mistral 7B Instruct v0.2 LoRA : prix et disponibilité exacte à reconfirmer ; non routé.
-- Clairic, Clairic Flash, Clef et variantes : outils de décision structurée spécialisés ; adaptateurs et conditions Preview à vérifier avant routage.
+## Modèles spécialisés ou bloqués
+
+- PhoneLLM Mini Alpha 2 : modèle orienté agent vocal, mais la documentation fournit aussi une entrée texte. Il est donc listé comme chat texte en attente de test ; les fonctions audio temps réel ne sont pas intégrées.
+- Llama 3.2 Vision 11B : candidat bloqué tant que le titulaire du compte n'a pas accepté explicitement la licence Meta et l'AUP.
+- Mistral 7B Instruct v0.2 LoRA : coût exact non confirmé ; non routable.
+- Clairic, Clairic Flash, Clef, Clef 2, Clef Flash et Clef Omni : modèles de décision/extraction structurée, à utiliser via des adaptateurs spécialisés ; ne pas les compter comme assistants de chat généralistes.
 - Llama Guard 3 : classificateur de sécurité, pas un assistant généraliste.
-- Qwen3 30B A3B et NVIDIA Nemotron 3 120B : statut de cycle de vie à reconfirmer avant routage.
-- Inkling 2 Small : explicitement exclu. La documentation Cloudflare indique que Workers Paid ou des crédits AI Gateway prépayés sont requis. Aucun usage, facturation ou crédit n'a été activé.
-- Gemma 3 12B : déprécié par Cloudflare le 30 mai 2026 ; non ajouté.
+- Whisper, Deepgram Nova/Flux : reconnaissance vocale ; adaptateur audio requis.
+- Deepgram Aura : synthèse vocale ; sortie audio requise.
+- BGE, EmbeddingGemma, PLaMo et Qwen Embedding : modèles de représentation/recherche, pas des chatbots.
+- Moondream : compréhension d'images ; adaptateur image requis.
+- M2M100 et IndicTrans2 : traduction ; adaptateur de traduction requis.
+- FLUX.2 Klein : génération/édition d'images ; pas un chatbot.
+- Smart Turn v2 : détection de fin de tour audio ; composant d'agent vocal.
+
+## Exclusions vérifiées
+
+- DeepSeek V4.1 Flash 1017 et sa version actuelle 1214 : Workers Paid ou crédits AI Gateway prépayés requis. Exclusion du budget 0 €.
+- GLM-5.3 : Workers Paid ou crédits prépayés requis. Exclusion du budget 0 €.
+- Inkling 2 Small : Workers Paid ou crédits prépayés requis. Exclusion du budget 0 €.
+- Apertus 1.5 8B et EuroLLM 9B : demande d'accès requise ; pas de routage avant autorisation.
+- Qwen3 30B A3B, NVIDIA Nemotron 3 120B, DeepSeek R1 Distill Qwen 32B, QwQ 32B, DeepSeek V4 Flash 0731/Pro 0813, Kimi K2.6/K2.7 Code, GLM-5.2 et GLM-5.3 Flash : modèles annoncés dépréciés à compter du 20 novembre 2026 ; ne pas les router.
+- Gemma 3 12B : déprécié par Cloudflare le 30 mai 2026 ; non routable.
 
 ## Budget et quota
 
-Workers AI Free inclut une allocation partagée de 10 000 Neurons par jour, réinitialisée à 00:00 UTC. Au-delà, les requêtes échouent sur Free ; le dépassement nécessite Workers Paid. La présence d'un prix en Neurons par modèle signifie que les modèles consomment ce quota commun : ils ne sont pas illimités ni gratuits sans limite.
+Workers AI Free fournit une allocation partagée de 10 000 Neurons par jour, réinitialisée à 00:00 UTC. Au-delà, les requêtes échouent sur Free ; aucun dépassement payant ne doit être activé. Certains modèles exigent un plan Paid ou des crédits prépayés, même si d'autres modèles du catalogue restent utilisables dans la limite gratuite.
 
-Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n'a été activé.
+Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n'a été activé. Aucun secret ou clé API n'est requis pour les modèles hébergés par Cloudflare.
 
-## Interface
+## Validation et déploiement
 
-- Le sélecteur reçoit les modèles chat autorisés depuis `/models`.
-- Le registre distingue moteurs configurés, modèles sélectionnables non testés et spécialistes non routés.
-- Les raisons de blocage ou d'adaptateur requis sont affichées.
-- Les profils d'agents ne sont pas comptés comme des moteurs.
-
-## Validation
-
-- Modifications de code enregistrées dans le dépôt.
-- Déploiement Worker terminé avec succès (workflow `53293369118`, étape Deploy Worker réussie et propagation terminée). GitHub Pages déployé avec succès (workflow `53293369084`).
-- Le smoke test automatique a été explicitement ignoré dans le workflow ; aucun appel d'inférence n'a été exécuté.
-- Aucun test d'inférence n'a été lancé dans cette intégration, conformément à la demande de réserver les tests à la prochaine session et au quota précédemment épuisé. Le Worker est déployé, mais les six modèles supplémentaires restent non vérifiés.
+- Le Worker contient les 7 identifiants supplémentaires routables et sépare les spécialistes non conversationnels.
+- Déploiement Worker précédent terminé avec succès (workflow `53293369118`).
+- GitHub Pages précédent déployé avec succès (workflow `53293369084`).
+- Le smoke test précédent a été ignoré volontairement pour préserver le quota.
+- Le présent commit ajoute l'identifiant DeepSeek V4.1 Flash 1214 dans la liste des modèles payants exclus ; cela ne l'active pas et ne lance aucun appel.
+- Le nouveau déploiement déclenché par ce commit doit être vérifié avant de le déclarer terminé.
 - Aucun nouveau modèle n'est déclaré actif-vérifié.
 
-## Références officielles consultées
+## Références officielles
 
 - https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
 - https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
@@ -56,6 +69,6 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 - https://developers.cloudflare.com/workers-ai/models/gemma-sea-lion-v4-27b-it/
 - https://developers.cloudflare.com/workers-ai/models/phonellm-mini-alpha-2/
 - https://developers.cloudflare.com/workers-ai/models/mistral-7b-instruct-v0.2-lora/
-- https://developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct/
-- https://developers.cloudflare.com/workers-ai/models/inkling-2-small/
+- https://developers.cloudflare.com/workers-ai/models/deepseek-v4.1-flash-1214/
 - https://developers.cloudflare.com/workers-ai/platform/pricing/
+- https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
