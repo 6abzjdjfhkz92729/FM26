@@ -1,7 +1,9 @@
 import fs from "node:fs";
 
 const endpoint = "https://fm26-ai-universe.credonpourleboulot.workers.dev/internal/smoke-test";
-const token = process.env.AI_SMOKE_TEST_TOKEN || "";
+const oidcRequestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL || "";
+const oidcRequestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN || "";
+const oidcAudience = "fm26-ai-universe-smoke-test";
 const candidates = [
   { name: "Qwen2.5-Coder 32B", role: "code" },
   { name: "GPT-OSS 120B", role: "reasoning-code" },
@@ -11,14 +13,28 @@ const candidates = [
 const results = [];
 let endpointError = "";
 
-if (!token) {
-  endpointError = "Jeton temporaire de test absent.";
+if (!oidcRequestUrl || !oidcRequestToken) {
+  endpointError = "L'identité OpenID Connect de GitHub Actions n'est pas disponible.";
 } else {
   try {
+    const oidcUrl = new URL(oidcRequestUrl);
+    oidcUrl.searchParams.set("audience", oidcAudience);
+    const oidcResponse = await fetch(oidcUrl, {
+      headers: {
+        "Authorization": "Bearer " + oidcRequestToken,
+        "Accept": "application/json"
+      },
+      signal: AbortSignal.timeout(30000)
+    });
+    const oidcData = await oidcResponse.json().catch(() => ({}));
+    const token = typeof oidcData.value === "string" ? oidcData.value : "";
+    if (!oidcResponse.ok || !token) {
+      throw new Error("Impossible d'obtenir le jeton OIDC de GitHub Actions (HTTP " + oidcResponse.status + ").");
+    }
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "X-AI-Smoke-Test-Token": token,
+        "Authorization": "Bearer " + token,
         "Origin": "https://6abzjdjfhkz92729.github.io",
         "Content-Type": "application/json"
       },
@@ -41,7 +57,7 @@ const lines = [
   "# AI Universe — tests courts de modèles candidats",
   "",
   "- Date UTC : " + new Date().toISOString(),
-  "- Transport : binding Workers AI du Worker, sans appel API REST direct.",
+  "- Transport : identité OIDC signée de GitHub Actions, vérifiée par le Worker.",
   "- Requêtes : une requête séquentielle par modèle, réponse limitée à 8 tokens.",
   "- Aucun service payant ni basculement payant n'est utilisé.",
   "- Réponses validées : " + passed + "/" + candidates.length,
