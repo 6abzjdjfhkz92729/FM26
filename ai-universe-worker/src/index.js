@@ -41,13 +41,13 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
 // Candidate chat models are selectable only for explicit, individual manual tests.
 // They are excluded from collaborative/automatic routing and remain unverified until a real call succeeds.
 const STAGED_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "selectable-awaiting-live-test", routable: false },
-  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "selectable-awaiting-live-test", routable: false },
-  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "selectable-awaiting-live-test", routable: false },
-  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "selectable-awaiting-live-test", routable: true },
-  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true },
-  { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", status: "selectable-awaiting-live-test", routable: false },
-  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", status: "selectable-awaiting-live-test", routable: false }
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", family: "Qwen2.5-Coder", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte et programmation ; quota gratuit partagé." },
+  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", family: "GPT-OSS", status: "selectable-awaiting-live-test", routable: true, reason: "Variante 120B de la famille GPT-OSS déjà représentée par GPT-OSS 20B." },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", family: "Llama 4", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte disponible ; capacités vision non exposées par le formulaire texte actuel." },
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", family: "SEA-LION", status: "selectable-awaiting-live-test", routable: true, reason: "Chat texte multilingue ; quota gratuit partagé." },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "audio-voice", family: "PhoneLLM", status: "specialist-adapter-pending", routable: false, reason: "Spécialiste audio/voix ; nécessite un adaptateur audio, pas une route de chat texte." },
+  { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", family: "Qwen3", status: "catalogue-status-recheck", routable: false, reason: "Statut de cycle de vie à reconfirmer avant routage." },
+  { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", family: "Nemotron", status: "catalogue-status-recheck", routable: false, reason: "Statut de cycle de vie à reconfirmer avant routage." }
 ];
 
 // Models selectable for explicit single-engine tests. Only established engines are eligible
@@ -58,7 +58,7 @@ const DIRECT_CHAT_MODELS = [
   ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
     id: model.id, name: model.speaker, status: "configured-not-recently-tested", fallbackAllowed: false
   })),
-  ...STAGED_CLOUDFLARE_MODELS.map(model => ({
+  ...STAGED_CLOUDFLARE_MODELS.filter(model => model.routable).map(model => ({
     id: model.id, name: model.name, status: model.status, fallbackAllowed: false
   }))
 ];
@@ -643,7 +643,8 @@ export default {
         configured_models: CONFIGURED_MODEL_REGISTRY,
         selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
-        note: "Configured means registered in Worker code. Selectable staged models are manual-test only and are not active-verified; configured is not the same as active."
+        specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable),
+        note: "Configured means registered in Worker code. Four added text-chat candidates are selectable for explicit individual tests only; none is active-verified. Specialist and lifecycle-unverified entries are visible but not routed."
       }, 200, origin, allowedOrigin);
     }
 
