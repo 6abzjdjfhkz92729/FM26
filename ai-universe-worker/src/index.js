@@ -23,7 +23,7 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et format d'entrée." },
-  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Adaptateur vision requis." },
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Modèle vision dans le catalogue ; Cloudflare demande une acceptation explicite de la licence Meta et de l’AUP avant utilisation. Pas de routage tant que cette étape n’est pas effectuée." },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et langues utiles." },
   { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Classificateur de sécurité, pas un chatbot." },
   { id: "@cf/cloudflare/clairic", name: "Clairic", category: "structured-decision", status: "preview-candidate-not-tested", activation_allowed: false, note: "Outil spécialisé ; schéma et accès preview à valider." },
@@ -43,7 +43,6 @@ const STAGED_CLOUDFLARE_MODELS = [
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "selectable-awaiting-live-test", routable: false },
   { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "selectable-awaiting-live-test", routable: true },
-  { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "multimodal-text-chat", status: "selectable-awaiting-live-test", routable: true },
   { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text-chat", status: "selectable-awaiting-live-test", routable: true }
 ];
 
