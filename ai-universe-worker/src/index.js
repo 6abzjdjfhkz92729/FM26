@@ -632,7 +632,8 @@ export default {
         { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
         { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
         { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
-        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
+        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" },
+        { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "text-chat-voice-agent" }
       ];
       const results = [];
       let stopReason = "";
@@ -909,18 +910,30 @@ export default {
     if (requestedMode === "council" && !extraCloudflareModelsEnabled(env)) {
       return response({ ok: false, error: "Le Conseil des 7 n'est pas activé dans cette configuration." }, 503, origin, allowedOrigin);
     }
-    const selectedModel = requestedMode !== "council" && requestedModelId && requestedModelId !== "collaboration"
-      ? DIRECT_CHAT_MODELS.find(model => model.id === requestedModelId)
+    const isAiUniverseChat = cleanText(input.app, 40).trim() === "ai-universe";
+    const codingMode = isAiUniverseChat && threadRole === "Développeur logiciel";
+    // Choosing the developer role is an explicit request to use the code-specialist engine.
+    // Qwen remains marked as awaiting a live test; it is never counted as verified here.
+    const automaticCodingModel = requestedMode !== "council" && codingMode &&
+      (!requestedModelId || requestedModelId === "collaboration")
+      ? DIRECT_CHAT_MODELS.find(model => model.id === "@cf/qwen/qwen2.5-coder-32b-instruct")
       : null;
+    const selectedModel = automaticCodingModel || (
+      requestedMode !== "council" && requestedModelId && requestedModelId !== "collaboration"
+        ? DIRECT_CHAT_MODELS.find(model => model.id === requestedModelId)
+        : null
+    );
     if (requestedMode !== "council" && requestedModelId && requestedModelId !== "collaboration" && !selectedModel) {
       return response({ ok: false, error: "Ce moteur n'est pas dans la liste des modèles sélectionnables." }, 400, origin, allowedOrigin);
     }
-
-    const isAiUniverseChat = cleanText(input.app, 40).trim() === "ai-universe";
     const characterSystem = isAiUniverseChat
       ? [
           "Tu es un assistant IA généraliste d'AI Universe.",
           "Tu aides à analyser, expliquer, programmer, relire du code, comparer des idées et préparer des plans d'action.",
+          ...(codingMode ? [
+            "MODE DÉVELOPPEUR : fournis du code complet et directement intégrable, indique les fichiers et emplacements concernés, explique les choix techniques et ajoute des tests ou étapes de vérification.",
+            "Ne prétends pas avoir exécuté les tests ou modifié les fichiers si cela n'a pas été fait. Préfère des solutions compatibles avec le projet existant et signale les risques de régression."
+          ] : []),
           "Réponds en français, avec des explications claires, utiles et structurées.",
           "N'invente pas de faits, de tests, de sources, de connexions ni de résultats.",
           "Ne prétends jamais avoir modifié un dépôt, exécuté un code ou appelé un service si aucune action technique ne l'a réellement fait.",
@@ -946,7 +959,7 @@ export default {
           { role: "system", content: characterSystem + contextLabel + context },
           ...history,
           { role: "user", content: userMessage }
-        ], 500);
+        ], codingMode ? 1600 : 500);
         return response({
           ok: true,
           mode: "single-model",

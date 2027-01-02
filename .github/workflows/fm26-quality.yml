@@ -21,3 +21,5 @@ jobs:
         run: node scripts/validate.mjs
       - name: Validate AI Universe Worker JavaScript syntax
         run: node --check ai-universe-worker/src/index.js
+      - name: Validate AI Universe coding-route contract
+        run: node scripts/validate_ai_universe.mjs
