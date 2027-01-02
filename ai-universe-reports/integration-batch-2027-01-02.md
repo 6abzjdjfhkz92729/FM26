@@ -56,11 +56,12 @@ Aucun plan payant, moyen de paiement, crédit prépayé ou fournisseur externe n
 
 ## Validation et déploiement
 
-- Le registre Worker a été modifié pour bloquer Mistral 7B tant que le coût n'est pas confirmé.
-- Contrôle qualité du commit précédent `3c0f9ae487a552c51236a25dc3c3f4d8c6191828` : réussi, y compris validation de syntaxe du Worker.
-- Le déploiement du Worker et celui de GitHub Pages pour le commit le plus récent doivent être vérifiés avant d'être annoncés comme terminés.
-- Aucun test d'inférence n'a été lancé dans cette vague ; le quota gratuit est préservé.
-- Aucun nouveau candidat n'est déclaré actif-vérifié.
+- Le registre Worker bloque Mistral 7B tant que le coût n'est pas confirmé.
+- Contrôle qualité du commit courant `77d3d70295787a83d5af0763869e6f4dfa7dd6b5` : réussi (`FM26 quality checks`, run `53293903466`).
+- Déploiement du Worker confirmé : run `53293883760`, conclusion `success`, commit `ba9888aca40cdcb5ee5d62715f0eca4bf3162c43`. Le fichier `index.js` de ce déploiement a le même SHA de contenu que celui de `main` au moment de la vérification.
+- Déploiement GitHub Pages du commit courant : encore `queued` au moment de la vérification (run `53293903481`) ; ne pas le déclarer terminé avant confirmation.
+- L'étape de smoke test des quatre candidats a été `skipped` sur le déploiement Worker ; aucun nouvel appel d'inférence n'a donc été effectué dans cette vague.
+- Aucun nouveau candidat n'est déclaré actif-vérifié. Le quota gratuit est préservé.
 
 ## Sources officielles
 
