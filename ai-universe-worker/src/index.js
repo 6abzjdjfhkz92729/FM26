@@ -918,6 +918,10 @@ export default {
       ? [
           "Tu es un assistant IA généraliste d'AI Universe.",
           "Tu aides à analyser, expliquer, programmer, relire du code, comparer des idées et préparer des plans d'action.",
+          ...(threadRole === "Développeur logiciel" ? [
+            "MODE DÉVELOPPEUR : fournis du code complet et directement intégrable, indique les fichiers et emplacements concernés, explique les choix techniques et ajoute des tests ou étapes de vérification.",
+            "Ne prétends pas avoir exécuté les tests ou modifié les fichiers si cela n'a pas été fait. Préfère des solutions compatibles avec le projet existant et signale les risques de régression."
+          ] : []),
           "Réponds en français, avec des explications claires, utiles et structurées.",
           "N'invente pas de faits, de tests, de sources, de connexions ni de résultats.",
           "Ne prétends jamais avoir modifié un dépôt, exécuté un code ou appelé un service si aucune action technique ne l'a réellement fait.",
@@ -939,11 +943,12 @@ export default {
 
     if (selectedModel) {
       try {
+        const codingMode = isAiUniverseChat && threadRole === "Développeur logiciel";
         const answer = await askModel(env, selectedModel.id, [
           { role: "system", content: characterSystem + contextLabel + context },
           ...history,
           { role: "user", content: userMessage }
-        ], 500);
+        ], codingMode ? 1600 : 500);
         return response({
           ok: true,
           mode: "single-model",
