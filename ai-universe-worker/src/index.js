@@ -878,7 +878,7 @@ export default {
     const selectedModel = requestedModelId && requestedModelId !== "collaboration" && requestedModelId !== "council"
       ? DIRECT_CHAT_MODELS.find(model => model.id === requestedModelId)
       : null;
-    if (requestedModelId && requestedModelId !== "collaboration" && !selectedModel) {
+    if (requestedModelId && requestedModelId !== "collaboration" && requestedModelId !== "council" && !selectedModel) {
       return response({ ok: false, error: "Ce moteur n'est pas dans la liste des modèles sélectionnables." }, 400, origin, allowedOrigin);
     }
 
