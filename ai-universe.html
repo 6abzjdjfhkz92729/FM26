@@ -96,6 +96,7 @@
   }
   function setStatus(message){$('chatStatus').textContent=message;}
   function statusLabel(status){
+    if(status==='integrated-awaiting-test')return 'Intégré · test en attente';
     if(status==='configured-not-recently-tested')return 'Configuré · test récent absent';
     if(status==='configured-awaiting-quota-test')return 'En attente de test · non sélectionnable';
     if(status==='selectable-awaiting-live-test')return 'Sélectionnable · test réel en attente';
