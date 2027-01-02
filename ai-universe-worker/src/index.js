@@ -641,7 +641,9 @@ export default {
           const answer = await askModel(env, model.id, [
             { role: "user", content: prompt }
           ], model.maxTokens || 120);
-          const codeValid = /(?:function\s+isEven\s*\(\s*n\s*\)|(?:const|let|var)\s+isEven\s*=\s*(?:\(\s*n\s*\)|n)\s*=>)/.test(answer);
+          const hasFunction = /(?:function\s+isEven\s*\(\s*n\s*\)|(?:const|let|var)\s+isEven\s*=\s*(?:\(\s*n\s*\)|n)\s*=>)/.test(answer);
+          const hasParityLogic = /(?:%\s*2|&\s*1)/.test(answer);
+          const codeValid = hasFunction && hasParityLogic;
           results.push({
             ...model,
             status: codeValid ? "call-tested" : "failed-validation",
@@ -650,13 +652,13 @@ export default {
           });
         } catch (error) {
           const raw = String(error && error.message || error);
-          const quota = /quota|neuron|limit|exceed|rate|permission|forbidden|unauthori[sz]ed|http.?40[13]|billing|payment required/i.test(raw);
+          const blocked = /quota|neuron|limit|exceed|rate|permission|forbidden|unauthori[sz]ed|http.?40[13]|billing|payment required/i.test(raw);
           results.push({
             ...model,
-            status: quota ? "blocked-quota" : "failed",
+            status: blocked ? "blocked-quota-or-access" : "failed",
             detail: friendlyError(error)
           });
-          if (quota) stopReason = "Arrêt du lot : quota ou limite Workers AI.";
+          if (blocked) stopReason = "Arrêt du lot : quota, accès ou facturation non gratuite."
         }
       }
       return response({
