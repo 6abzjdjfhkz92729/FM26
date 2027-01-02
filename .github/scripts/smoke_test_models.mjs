@@ -8,10 +8,11 @@ const candidates = [
   { name: "Qwen2.5-Coder 32B", role: "code-specialist" },
   { name: "GPT-OSS 120B", role: "developer-generalist" },
   { name: "Qwen 3.8 27B", role: "agentic-developer-generalist" },
-  { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" },
-  { name: "PhoneLLM Mini Alpha 2", role: "voice-agent-text-chat" },
-  { name: "Llama 3.2 Vision 11B (text)", role: "vision-text-chat" }
+  { name: "GPT-OSS 20B", role: "developer-generalist" },
+  { name: "GLM-4.7-Flash", role: "developer-generalist" },
+  { name: "IBM Granite 4.0 H Micro", role: "agentic-developer-generalist" },
+  { name: "Llama 3.3 70B", role: "developer-generalist" },
+  { name: "Mistral Small 3.1 24B", role: "developer-generalist" }
 ];
 const results = [];
 let endpointError = "";
@@ -31,14 +32,15 @@ try {
     "@cf/qwen/qwen2.5-coder-32b-instruct",
     "@cf/openai/gpt-oss-120b",
     "@cf/qwen/qwen3.8-27b",
-    "@cf/meta/llama-4-scout-17b-16e-instruct",
-    "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
-    "@cf/daily-co/phonellm-mini-alpha-2",
-    "@cf/meta/llama-3.2-11b-vision-instruct"
+    "@cf/openai/gpt-oss-20b",
+    "@cf/zai-org/glm-4.7-flash",
+    "@cf/ibm-granite/granite-4.0-h-micro",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/mistralai/mistral-small-3.1-24b-instruct"
   ];
   const missing = expectedIds.filter(id => !availableIds.has(id));
   if (missing.length) throw new Error("Modèles manquants dans /models : " + missing.join(", "));
-  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 6 candidats manuels attendus sont publiés.";
+  registrySummary = registryData.selectable_chat_models.length + " moteurs sélectionnables ; les 8 moteurs du contrôle code sont présents.";
   console.log("Worker registry preflight OK: " + registrySummary);
 } catch (error) {
   registrySummary = "Échec : " + String(error?.message || error).slice(0, 180);
