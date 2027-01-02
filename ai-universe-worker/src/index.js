@@ -502,7 +502,57 @@ export default {
       return response({ ok: true }, 200, origin, allowedOrigin);
     }
 
+
     const url = new URL(request.url);
+    if (request.method === "POST" && url.pathname === "/internal/smoke-test") {
+      const expectedToken = String(env.AI_SMOKE_TEST_TOKEN || "");
+      const suppliedToken = String(request.headers.get("Authorization") || "");
+      if (!expectedToken || suppliedToken !== "Bearer " + expectedToken) {
+        return response({ ok: false, error: "Not found." }, 404, origin, allowedOrigin);
+      }
+      if (!checkRateLimit(request)) {
+        return response({ ok: false, error: "Trop de demandes rapprochées." }, 429, origin, allowedOrigin);
+      }
+      if (!env.AI || typeof env.AI.run !== "function") {
+        return response({ ok: false, error: "Workers AI n'est pas disponible." }, 503, origin, allowedOrigin);
+      }
+
+      const smokeModels = [
+        { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code" },
+        { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code" },
+        { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal" },
+        { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual" }
+      ];
+      const results = [];
+      let stopReason = "";
+      for (const model of smokeModels) {
+        if (stopReason) {
+          results.push({ ...model, status: "not-run", detail: stopReason });
+          continue;
+        }
+        try {
+          const answer = await askModel(env, model.id, [
+            { role: "user", content: "Réponds uniquement : OK." }
+          ], 8);
+          results.push({ ...model, status: "call-tested", answer: answer.slice(0, 60) });
+        } catch (error) {
+          const raw = String(error && error.message || error);
+          const quota = /quota|neuron|limit|exceed|rate/i.test(raw);
+          results.push({
+            ...model,
+            status: quota ? "blocked-quota" : "failed",
+            detail: friendlyError(error)
+          });
+          if (quota) stopReason = "Arrêt du lot : quota ou limite Workers AI.";
+        }
+      }
+      return response({
+        ok: results.length === smokeModels.length && results.every(item => item.status === "call-tested"),
+        mode: "short-sequential-smoke-test",
+        results,
+        note: "Un test réussi confirme un appel court, pas encore l'activation dans le routage normal."
+      }, 200, origin, allowedOrigin);
+    }
     if (request.method === "GET" && url.pathname === "/models") {
       return response({
         ok: true,
