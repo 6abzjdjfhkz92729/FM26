@@ -25,14 +25,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Deploy Worker
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: ai-universe-worker
-          command: deploy --config wrangler.jsonc
       - name: Create temporary smoke-test token
         id: smoke-token
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
@@ -43,7 +35,16 @@ jobs:
           token="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
           echo "::add-mask::$token"
           printf '%s' "$token" | npx wrangler secret put AI_SMOKE_TEST_TOKEN --config wrangler.jsonc
+          npx wrangler secret list --config wrangler.jsonc
           echo "token=$token" >> "$GITHUB_OUTPUT"
+      - name: Deploy Worker
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: ai-universe-worker
+          command: deploy --config wrangler.jsonc
       - name: Smoke-test four candidates through the Worker AI binding
         id: smoke-test
         if: ${{ steps.smoke-token.outcome == 'success' }}
@@ -52,15 +53,30 @@ jobs:
         run: node .github/scripts/smoke_test_models.mjs
       - name: Save smoke-test report
         if: ${{ always() }}
+        shell: bash
         run: |
-          if [ ! -f ai-universe-reports/model-smoke-tests.md ]; then
-            echo "No smoke-test report was generated." > ai-universe-reports/model-smoke-tests.md
+          set -euo pipefail
+          report="ai-universe-reports/model-smoke-tests.md"
+          mkdir -p ai-universe-reports
+          if [ ! -f "$report" ]; then
+            echo "No smoke-test report was generated." > "$report"
           fi
+          cp "$report" "$RUNNER_TEMP/model-smoke-tests.md"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ai-universe-reports/model-smoke-tests.md
-          git commit -m "docs(ai-universe): save candidate model smoke tests" || exit 0
-          git push
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp "$RUNNER_TEMP/model-smoke-tests.md" "$report"
+            git add "$report"
+            git commit -m "docs(ai-universe): save candidate model smoke tests" || true
+            if git push; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Unable to save the model smoke-test report after three attempts."
+          exit 1
       - name: Remove temporary smoke-test token
         if: ${{ always() && steps.smoke-token.outcome == 'success' }}
         working-directory: ai-universe-worker
