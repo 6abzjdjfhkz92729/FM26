@@ -42,10 +42,12 @@
       <p>Choisis un modèle pour lui parler individuellement ou lance une analyse collective. Les réponses affichent le nom du moteur qui les a réellement produites. Les candidats payants, dépréciés ou spécialisés restent signalés séparément.</p>
     </section>
     <section class="stats" aria-label="État des moteurs">
-      <div class="stat"><small>Moteurs sélectionnables</small><strong id="selectableCount">—</strong><span>Identifiants routables</span></div>
-      <div class="stat"><small>Familles distinctes</small><strong id="familyCount">—</strong><span>Objectif : 100 familles</span></div>
-      <div class="stat"><small>Sans test validé</small><strong id="pendingTestCount">—</strong><span>Appel réel encore nécessaire</span></div>
-      <div class="stat"><small>Appels validés</small><strong id="verifiedCount">—</strong><span>Succès confirmés par le registre</span></div>
+      <div class="stat"><small>Références cataloguées</small><strong id="catalogueCount">—</strong><span>Entrées fournisseur + modèle</span></div>
+      <div class="stat"><small>Intégrés au Worker</small><strong id="integratedCount">—</strong><span>Déclarés dans le routage</span></div>
+      <div class="stat"><small>Encore à intégrer</small><strong id="catalogueOnlyCount">—</strong><span>Catalogue uniquement, non routables</span></div>
+      <div class="stat"><small>Moteurs sélectionnables</small><strong id="selectableCount">—</strong><span>Appels individuels préparés</span></div>
+      <div class="stat"><small>Tests en attente</small><strong id="pendingTestCount">—</strong><span>Appel réel encore nécessaire</span></div>
+      <div class="stat"><small>Appels validés</small><strong id="verifiedCount">—</strong><span>Réponses confirmées par un appel réussi</span></div>
     </section>
     <div class="layout">
       <main>
@@ -116,8 +118,10 @@
     var configured=Array.isArray(data.configured_models)?data.configured_models:[];
     var selectable=Array.isArray(data.selectable_chat_models)?data.selectable_chat_models:[];
     state.models=selectable;
+    $('catalogueCount').textContent=String(data.counts&&data.counts.catalogued_total!=null?data.counts.catalogued_total:0);
+    $('integratedCount').textContent=String(data.counts&&data.counts.worker_integrated!=null?data.counts.worker_integrated:0);
+    $('catalogueOnlyCount').textContent=String(data.counts&&data.counts.catalogue_only!=null?data.counts.catalogue_only:0);
     $('selectableCount').textContent=String(data.counts&&data.counts.selectable_chat!=null?data.counts.selectable_chat:selectable.length);
-    $('familyCount').textContent=String(data.counts&&data.counts.selectable_chat_families!=null?data.counts.selectable_chat_families:'—');
     $('pendingTestCount').textContent=String(data.counts&&data.counts.pending_live_test!=null?data.counts.pending_live_test:selectable.length);
     $('verifiedCount').textContent=String(data.counts&&data.counts.active_verified!=null?data.counts.active_verified:0);
     var select=$('engine');select.innerHTML='';
