@@ -648,7 +648,7 @@ export default {
         } catch (error) {
           const raw = String(error && error.message || error);
           const quota = /quota|neuron|limit|exceed|rate|too many requests|capacity|overloaded/i.test(raw);
-          const accessBlocked = /\\b(401|403|404|410)\\b|unauthori[sz]ed|forbidden|not found|deprecated|access denied|model.*not.*available/i.test(raw);
+          const accessBlocked = /\b(401|403|404|410)\b|unauthori[sz]ed|forbidden|not found|deprecated|access denied|model.*not.*available/i.test(raw);
           results.push({
             ...model,
             status: quota ? "blocked-quota" : accessBlocked ? "blocked-access" : "failed",
