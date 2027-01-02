@@ -28,4 +28,18 @@ for (const id of [
   "@cf/daily-co/phonellm-mini-alpha-2"
 ]) assert.ok(smokeHandler.includes(id), "manual smoke-test batch must include " + id);
 
-console.log("AI Universe coding-route contract OK (static checks only; no model inference performed).");
+for (const [route, modelId, status] of [
+  ['/specialists/embeddings', '@cf/baai/bge-m3', 'specialist-adapter-ready-awaiting-live-test'],
+  ['/specialists/safety', '@cf/meta/llama-guard-3-8b', 'specialist-adapter-ready-awaiting-live-test']
+]) {
+  const start = worker.indexOf('url.pathname === "' + route + '"');
+  const end = worker.indexOf('if (request.method === "GET" && url.pathname === "/health")', start);
+  const handler = worker.slice(start, end);
+  assert.ok(start >= 0 && handler.includes(modelId), route + ' must call its exact model ID');
+  assert.ok(handler.includes('checkRateLimit(request)'), route + ' must use rate limiting');
+  assert.ok(worker.includes('status: "' + status + '"'), modelId + ' must remain unverified');
+}
+assert.ok(worker.includes('texts.slice(0, 20)'), 'embedding adapter must cap batch size');
+assert.ok(worker.includes('expectedRole'), 'safety adapter must validate alternating message roles');
+
+console.log("AI Universe coding, embeddings and safety adapter contracts OK (static checks only; no model inference performed).");
