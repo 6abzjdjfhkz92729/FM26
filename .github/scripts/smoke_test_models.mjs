@@ -8,7 +8,8 @@ const candidates = [
   { name: "Qwen2.5-Coder 32B", role: "code" },
   { name: "GPT-OSS 120B", role: "reasoning-code" },
   { name: "Llama 4 Scout", role: "general-multimodal" },
-  { name: "Gemma SEA-LION 27B", role: "multilingual" }
+  { name: "Gemma SEA-LION 27B", role: "multilingual" },
+  { name: "PhoneLLM Mini Alpha 2", role: "text-chat-voice-agent" }
 ];
 const results = [];
 let endpointError = "";
