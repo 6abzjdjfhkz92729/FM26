@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11101d">
+  <title>AI Universe — Centre de conversation</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0b14;--panel:#151526;--panel2:#1b1b31;--line:#ffffff16;--muted:#a8a6bc;--text:#f7f5ff;--violet:#a78bfa;--green:#57d6a0;--amber:#f1c878}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#33245b55,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:#c7b5ff;text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:1180px;margin:0 auto;padding:24px 18px 48px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#845cf5,#3c8acb);display:grid;place-items:center;font-size:23px;font-weight:800;box-shadow:0 10px 35px #7654db44}
+    .eyebrow{margin:0;color:#b9a7f7;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.brand h1{font-size:22px;margin:2px 0 0}.header-links{display:flex;gap:15px;flex-wrap:wrap;font-size:13px}
+    .intro{margin:20px 0 24px}.intro h2{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:7px 0}.intro p{max-width:760px;color:var(--muted);margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(180deg,#1b1b31,#131321);border:1px solid var(--line);border-radius:16px}.stat{padding:14px 16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:26px;letter-spacing:-.03em}.stat span{color:var(--muted);font-size:11px;display:block}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}.panel{padding:18px}.panel h3{margin:0 0 13px;font-size:16px}
+    .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.field label{display:block;color:#c7c4d7;font-weight:650;font-size:12px;margin-bottom:7px}
+    select,textarea{width:100%;border:1px solid #ffffff24;background:#0e0e1b;color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}select:focus,textarea:focus{border-color:var(--violet)}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}
+    button{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:750;color:#100d1c;background:linear-gradient(135deg,#c4b5fd,#8b7cf6);cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#ffffff10;color:#e5e0f6;border:1px solid var(--line);font-size:12px;padding:8px 11px}
+    .chat{display:flex;flex-direction:column;min-height:500px;margin-top:14px}.chat-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}.chat-head p{margin:0;color:var(--muted);font-size:12px}
+    #messages{display:flex;flex-direction:column;gap:12px;flex:1;min-height:310px;max-height:520px;overflow:auto;padding:16px 2px}
+    .empty{color:var(--muted);text-align:center;margin:auto;max-width:410px;padding:32px 12px}.empty strong{display:block;color:#ece8ff;font-size:17px;margin-bottom:6px}
+    .bubble{max-width:min(88%,760px);padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#1a1a2e;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;background:#332854;border-color:#a78bfa55}.bubble.ai{align-self:flex-start}.bubble.system{align-self:center;max-width:100%;background:#342b1a66;color:#f4dca8;font-size:13px}
+    .speaker{display:block;color:#c5b2ff;font-size:11px;font-weight:800;letter-spacing:.05em;margin-bottom:5px;text-transform:uppercase}
+    .composer{display:flex;gap:9px;align-items:end;border-top:1px solid var(--line);padding-top:14px}.composer textarea{resize:vertical;min-height:54px;max-height:150px}.composer button{min-height:48px}
+    .inventory{display:flex;flex-direction:column;gap:9px}.model{padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:#10101c}.model b{display:block;font-size:13px}.model small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-right:6px}.dot.good{background:var(--green)}
+    .note{padding:12px;border:1px solid #f1c87844;background:#342b1a55;border-radius:11px;color:#e6d5aa;font-size:12px;margin-top:14px}.muted{color:var(--muted)}.status{font-size:12px;color:var(--muted)}.status strong{color:#ddd5ff}
+    footer{margin-top:22px;color:var(--muted);font-size:11px;text-align:center}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.side{order:2}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}}
+    @media(max-width:560px){.shell{padding:16px 12px 30px}header{align-items:flex-start;flex-direction:column}.controls{grid-template-columns:1fr}.controls button{width:100%}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.composer{flex-direction:column;align-items:stretch}.composer button{width:100%}.bubble{max-width:96%}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="logo">✦</div><div><p class="eyebrow">Espace collaboratif</p><h1>AI Universe</h1></div></div>
+      <nav class="header-links"><a href="./index.html">← Retour à FM26</a><a href="https://github.com/6abzjdjfhkz92729/FM26" target="_blank" rel="noopener">Dépôt GitHub ↗</a></nav>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">Centre de conversation</p>
+      <h2>Discute avec les moteurs d’IA.</h2>
+      <p>Choisis un modèle pour lui parler individuellement ou lance une analyse collective. Les réponses affichent le nom du moteur qui les a réellement produites.</p>
+    </section>
+    <section class="stats" aria-label="État des moteurs">
+      <div class="stat"><small>Moteurs sélectionnables</small><strong id="selectableCount">—</strong><span>Enregistrés dans le routage du Worker</span></div>
+      <div class="stat"><small>Moteurs configurés</small><strong id="configuredCount">—</strong><span>Modèles et candidats enregistrés</span></div>
+      <div class="stat"><small>Appels validés récemment</small><strong id="verifiedCount">—</strong><span>Succès confirmés par le registre</span></div>
+    </section>
+    <div class="layout">
+      <main>
+        <section class="panel">
+          <div class="controls">
+            <div class="field"><label for="engine">Moteur à utiliser</label><select id="engine"><option value="">Chargement des moteurs…</option></select></div>
+            <button id="refresh" class="secondary" type="button">Actualiser la liste</button>
+          </div>
+          <p id="engineHint" class="hint">Les statuts distinguent les moteurs enregistrés des appels réellement validés.</p>
+        </section>
+        <section class="panel chat">
+          <div class="chat-head"><div><h3 style="margin:0">Conversation AI Universe</h3><p id="chatStatus" aria-live="polite">Connexion au Worker…</p></div><button id="clear" class="secondary" type="button">Nouvelle conversation</button></div>
+          <div id="messages" role="log" aria-live="polite" aria-relevant="additions text"><div class="empty"><strong>Bienvenue dans AI Universe</strong>Écris une demande, choisis un moteur, puis envoie ton message.</div></div>
+          <form id="composer" class="composer">
+            <textarea id="prompt" rows="2" maxlength="1200" placeholder="Écris ta demande… (Entrée pour envoyer, Maj + Entrée pour une nouvelle ligne)" required></textarea>
+            <button id="send" type="submit">Envoyer ↗</button>
+          </form>
+          <p class="hint">Limite actuelle du Worker : 6 requêtes par minute. Les conversations de cette page ne sont pas sauvegardées.</p>
+        </section>
+      </main>
+      <aside class="panel side">
+        <h3>Registre des moteurs</h3>
+        <div id="inventory" class="inventory"><p class="muted">Chargement…</p></div>
+        <div class="note">Important : « configuré » ne signifie pas « testé avec succès ». Le quota gratuit Cloudflare peut bloquer un appel. AI Universe n’utilise aucun basculement payant.</div>
+        <p id="serverStatus" class="status" style="margin:13px 0 0">Vérification du serveur…</p>
+      </aside>
+    </div>
+    <footer>AI Universe · Les messages envoyés sont transmis au Worker et au moteur sélectionné. N’envoie pas de mot de passe ni d’information confidentielle.</footer>
+  </div>
+<script>
+(function(){
+  'use strict';
+  var API='https://fm26-ai-universe.credonpourleboulot.workers.dev/chat';
+  var MODELS=API.replace(/\/chat\/?$/,'/models');
+  var HEALTH=API.replace(/\/chat\/?$/,'/health');
+  var state={history:[],busy:false,models:[]};
+  var $=function(id){return document.getElementById(id);};
+  function bubble(kind,speaker,content){
+    var box=document.createElement('div');box.className='bubble '+kind;
+    if(speaker){var label=document.createElement('span');label.className='speaker';label.textContent=speaker;box.appendChild(label);}
+    var body=document.createElement('div');body.textContent=content;box.appendChild(body);
+    $('messages').appendChild(box);$('messages').scrollTop=$('messages').scrollHeight;
+  }
+  function showEmpty(){
+    $('messages').innerHTML='<div class="empty"><strong>Bienvenue dans AI Universe</strong>Écris une demande, choisis un moteur, puis envoie ton message.</div>';
+  }
+  function setStatus(message){$('chatStatus').textContent=message;}
+  function statusLabel(status){
+    if(status==='configured-not-recently-tested')return 'Configuré · test récent absent';
+    if(status==='configured-awaiting-quota-test')return 'En attente de test · non sélectionnable';
+    if(status==='active-verified')return 'Actif · appel vérifié';
+    return String(status||'Statut à vérifier');
+  }
+  function renderRegistry(data){
+    var configured=Array.isArray(data.configured_models)?data.configured_models:[];
+    var selectable=Array.isArray(data.selectable_chat_models)?data.selectable_chat_models:[];
+    state.models=selectable;
+    $('selectableCount').textContent=String(selectable.length);
+    $('configuredCount').textContent=String(data.counts&&data.counts.configured!=null?data.counts.configured:configured.length);
+    $('verifiedCount').textContent=String(data.counts&&data.counts.active_verified!=null?data.counts.active_verified:0);
+    var select=$('engine');select.innerHTML='';
+    var collective=document.createElement('option');collective.value='collaboration';collective.textContent='Collaboration · plusieurs moteurs';select.appendChild(collective);
+    selectable.forEach(function(model){
+      var option=document.createElement('option');option.value=model.id;option.textContent=model.name+' · '+statusLabel(model.status);select.appendChild(option);
+    });
+    if(selectable.length)select.value=selectable[0].id;
+    var list=$('inventory');list.innerHTML='';
+    configured.forEach(function(model){
+      var item=document.createElement('div');item.className='model';
+      var title=document.createElement('b');title.textContent=model.name||model.id;item.appendChild(title);
+      var meta=document.createElement('small');meta.innerHTML='<span class="dot'+(model.status==='active-verified'?' good':'')+'"></span>'+statusLabel(model.status);item.appendChild(meta);
+      list.appendChild(item);
+    });
+    if(!configured.length){list.textContent='Aucun modèle n’est renvoyé par le registre.';}
+    $('engineHint').textContent=selectable.length+' moteurs peuvent être sélectionnés dans le Worker. Les statuts ne garantissent pas la disponibilité du quota au moment de l’appel.';
+  }
+  async function loadRegistry(){
+    $('refresh').disabled=true;
+    $('chatStatus').textContent='Chargement du registre…';
+    try{
+      var responses=await Promise.all([fetch(MODELS,{cache:'no-store'}),fetch(HEALTH,{cache:'no-store'})]);
+      var modelData=await responses[0].json();var healthData=await responses[1].json();
+      if(!responses[0].ok||!modelData.ok)throw new Error(modelData.error||'Le registre des modèles est indisponible.');
+      renderRegistry(modelData);
+      $('serverStatus').innerHTML='Worker : <strong>'+ (healthData.ready?'liaison IA détectée':'liaison IA indisponible')+'</strong>';
+      setStatus(healthData.ready?'Worker connecté · choisis un moteur.':'Worker joignable, mais la liaison IA n’est pas disponible.');
+    }catch(error){
+      $('serverStatus').textContent='Connexion au registre impossible.';
+      setStatus('Erreur de connexion : '+String(error.message||error));
+      $('engine').innerHTML='<option value="collaboration">Collaboration · disponibilité du serveur inconnue</option>';
+    }finally{$('refresh').disabled=false;}
+  }
+  async function sendMessage(message){
+    if(state.busy||!message)return;
+    var modelId=$('engine').value||'collaboration';
+    var history=state.history.slice(-8);
+    state.busy=true;$('send').disabled=true;$('prompt').disabled=true;
+    bubble('user','Vous',message);
+    $('prompt').value='';setStatus('Les moteurs traitent la demande…');
+    try{
+      var response=await fetch(API,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          app:'ai-universe',
+          modelId:modelId,
+          thread:{name:'AI Universe',role:'assistant généraliste'},
+          message:message,
+          history:history,
+          context:{workspace:'AI Universe',purpose:'Assistant généraliste, aide à la programmation, analyse et coordination.'}
+        })
+      });
+      var data={};try{data=await response.json();}catch(_){}
+      if(!response.ok||!data.ok){
+        bubble('system','AI Universe',String(data.error||'La demande n’a pas abouti.'));
+        setStatus('Le moteur n’a pas pu répondre.');
+      }else{
+        state.history.push({role:'user',content:message});
+        (Array.isArray(data.messages)?data.messages:[]).forEach(function(item){
+          var speaker=String(item.speaker||'Moteur IA');
+          var answer=String(item.text||'');
+          if(answer){bubble('ai',speaker,answer);state.history.push({role:'assistant',content:speaker+': '+answer});}
+        });
+        if(data.warning)bubble('system','Avertissement',String(data.warning));
+        state.history=state.history.slice(-8);
+        setStatus(data.partial?'Réponse partielle · un moteur secondaire n’a pas répondu.':(data.mode==='collaboration'?'Analyse collective terminée.':'Réponse du moteur reçue.'));
+      }
+    }catch(error){
+      bubble('system','Connexion',String(error.message||'Connexion impossible. Réessaie plus tard.'));
+      setStatus('Connexion au Worker impossible.');
+    }finally{
+      state.busy=false;$('send').disabled=false;$('prompt').disabled=false;$('prompt').focus();
+    }
+  }
+  $('composer').addEventListener('submit',function(event){event.preventDefault();sendMessage($('prompt').value.trim());});
+  $('prompt').addEventListener('keydown',function(event){if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('composer').requestSubmit();}});
+  $('refresh').addEventListener('click',loadRegistry);
+  $('clear').addEventListener('click',function(){state.history=[];showEmpty();setStatus('Nouvelle conversation prête.');});
+  loadRegistry();
+})();
+</script>
+</body>
+</html>
