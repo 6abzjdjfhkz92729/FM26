@@ -20,7 +20,7 @@ const EXTRA_CLOUDFLARE_MODELS = [
 ];
 
 const CANDIDATE_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif et disponibilité dans le compte." },
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Modèle spécialisé en code. Utilisation décomptée du quota Workers AI gratuit partagé de 10 000 Neurons/jour ; sur Workers Free, les appels au-delà du quota échouent sans bascule payante." },
   { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Priorité de test ; vérifier tarif, limites et disponibilité." },
   { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Vérifier tarif et format d'entrée." },
   { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B", category: "vision", status: "catalogue-candidate-not-tested", activation_allowed: false, note: "Modèle vision dans le catalogue ; Cloudflare demande une acceptation explicite de la licence Meta et de l’AUP avant utilisation. Pas de routage tant que cette étape n’est pas effectuée." },
@@ -694,13 +694,17 @@ export default {
         },
         external_models: [],
         models: [MODEL_ONE, MODEL_TWO],
-        chat_models: DIRECT_CHAT_MODELS.map(model => ({
-          id: model.id,
-          name: model.name,
-          category: "general",
-          status: "configured-not-recently-tested",
-          selectable: true
-        })),
+        chat_models: DIRECT_CHAT_MODELS.map(model => {
+          const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
+          return {
+            id: model.id,
+            name: model.name,
+            category: registryEntry && registryEntry.category || "general",
+            status: registryEntry && registryEntry.status || model.status || "configured-not-recently-tested",
+            selectable: true,
+            verified: false
+          };
+        }),
         extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
           id: model.id,
           speaker: model.speaker,
