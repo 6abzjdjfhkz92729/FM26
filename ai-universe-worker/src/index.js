@@ -373,14 +373,9 @@ async function askModel(env, model, messages, maxTokens = 500) {
   return extractText(result);
 }
 
-function providerState(env) {
-  return {
-    gemini: env.GEMINI_ENABLED === "true" && Boolean(env.GEMINI_API_KEY),
-    mistral: env.MISTRAL_ENABLED === "true" &&
-      env.MISTRAL_PAID_APPROVED === "true" && Boolean(env.MISTRAL_API_KEY),
-    openai: env.OPENAI_ENABLED === "true" &&
-      env.OPENAI_PAID_APPROVED === "true" && Boolean(env.OPENAI_API_KEY)
-  };
+// External APIs are intentionally disabled for the zero-euro AI Universe configuration.
+function providerState(_env) {
+  return { gemini: false, mistral: false, openai: false };
 }
 
 function enabledProviderNames(states) {
@@ -468,27 +463,9 @@ async function askChatProvider(env, provider, messages, maxTokens) {
   return extractText(data);
 }
 
-async function askOptionalProviders(env, messages, maxTokens = 400) {
-  const states = providerState(env);
-  const providers = [
-    { id: "gemini", speaker: "Google Gemini" },
-    { id: "mistral", speaker: "Mistral" },
-    { id: "openai", speaker: "ChatGPT via OpenAI API" }
-  ].filter(provider => states[provider.id]);
-
-  return Promise.all(providers.map(async provider => {
-    try {
-      const answer = provider.id === "gemini"
-        ? await askGemini(env, messages, maxTokens)
-        : await askChatProvider(env, provider.id, messages, maxTokens);
-      return { speaker: provider.speaker, text: answer };
-    } catch (_) {
-      return {
-        speaker: provider.speaker,
-        warning: provider.speaker + " n'a pas répondu. Vérifie sa clé, son quota et son modèle."
-      };
-    }
-  }));
+// No external provider is called in the zero-euro configuration.
+async function askOptionalProviders(_env, _messages, _maxTokens = 400) {
+  return [];
 }
 
 function friendlyError(error) {
@@ -671,6 +648,13 @@ export default {
         },
         external_models: enabledProviderNames(external),
         models: [MODEL_ONE, MODEL_TWO],
+        chat_models: DIRECT_CHAT_MODELS.map(model => ({
+          id: model.id,
+          name: model.name,
+          category: "general",
+          status: "configured-not-recently-tested",
+          selectable: true
+        })),
         extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
           id: model.id,
           speaker: model.speaker,
@@ -867,14 +851,22 @@ export default {
     ].join(" ");
 
     const requestedModelId = cleanText(input.modelId, 160).trim();
-    if (requestedModelId && requestedModelId !== "collaboration") {
+    const requestedMode = cleanText(input.aiMode, 24).trim() ||
+      (requestedModelId === "council" ? "council" : "collaboration");
+    if (!["collaboration", "council"].includes(requestedMode)) {
+      return response({ ok: false, error: "Mode AI Universe inconnu." }, 400, origin, allowedOrigin);
+    }
+    if (requestedMode === "council" && !extraCloudflareModelsEnabled(env)) {
+      return response({ ok: false, error: "Le Conseil des 7 n'est pas activé dans cette configuration." }, 503, origin, allowedOrigin);
+    }
+    if (requestedMode !== "council" && requestedModelId && requestedModelId !== "collaboration") {
       const selectedModel = DIRECT_CHAT_MODELS.find(model => model.id === requestedModelId);
       if (!selectedModel) {
         return response({ ok: false, error: "Ce moteur n'est pas dans la liste des modèles sélectionnables." }, 400, origin, allowedOrigin);
       }
       try {
         const answer = await askModel(env, selectedModel.id, [
-          { role: "system", content: characterSystem + "\\nContexte de carrière : " + context },
+          { role: "system", content: characterSystem + "\nContexte de carrière : " + context },
           ...history,
           { role: "user", content: userMessage }
         ], 500);
@@ -918,31 +910,24 @@ export default {
       const secondAnswer = await askModel(env, MODEL_TWO, [
         { role: "user", content: reviewerPrompt }
       ]);
-      const optionalResults = await askOptionalProviders(env, [
-        { role: "system", content: "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français et reste cohérent avec les faits fournis." },
-        { role: "user", content: [
-          reviewerPrompt,
-          "Avis complémentaire de GLM :",
-          secondAnswer,
-          "Lis les réponses précédentes et apporte un avis utile sans répéter inutilement ce qui a déjà été dit."
-        ].join("\n") }
-      ], 400);
-      const optionalMessages = optionalResults.filter(item => item.text);
-      const optionalWarnings = optionalResults.filter(item => item.warning).map(item => item.warning);
-      const extraResults = await askExtraCloudflareModels(env, [
-        { role: "system", content: "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français, vérifie les faits et évite les répétitions." },
-        { role: "user", content: [
-          reviewerPrompt,
-          "Avis complémentaire de GLM :",
-          secondAnswer,
-          "Apporte un avis indépendant et concret au manager."
-        ].join("\n") }
-      ], 400);
-      const allOptionalMessages = optionalMessages.concat(extraResults.results);
-      const allWarnings = optionalWarnings.concat(extraResults.warnings);
+      // The regular collaborative mode uses Gemma + GLM only.
+      // The five extra Cloudflare engines run only when the user explicitly selects the Council.
+      const extraResults = requestedMode === "council"
+        ? await askExtraCloudflareModels(env, [
+            { role: "system", content: "Tu es un conseiller indépendant de l'équipe AI Universe de FM26. Réponds en français, vérifie les faits et évite les répétitions." },
+            { role: "user", content: [
+              reviewerPrompt,
+              "Avis complémentaire de GLM :",
+              secondAnswer,
+              "Apporte un avis indépendant et concret au manager."
+            ].join("\n") }
+          ], 400)
+        : { results: [], warnings: [] };
+      const allOptionalMessages = extraResults.results;
+      const allWarnings = extraResults.warnings;
       return response({
         ok: true,
-        mode: "collaboration",
+        mode: requestedMode,
         models: [MODEL_ONE, MODEL_TWO].concat(allOptionalMessages.map(item => item.speaker)),
         messages: [
           { speaker: "Google Gemma 4", text: firstAnswer },
