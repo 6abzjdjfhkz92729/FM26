@@ -37,6 +37,15 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", name: "Mistral 7B Instruct v0.2 LoRA", category: "chat", status: "pricing-unverified", activation_allowed: false, note: "Tarif exact non confirmé ; ne pas appeler avant vérification." }
 ];
 
+// Candidate chat models staged in the registry. They are available for private smoke tests
+// but deliberately excluded from normal chat routing until a real call is validated.
+const STAGED_CLOUDFLARE_MODELS = [
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", name: "Qwen2.5-Coder 32B", category: "code", status: "configured-awaiting-quota-test", routable: false },
+  { id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B", category: "reasoning-code", status: "configured-awaiting-quota-test", routable: false },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", status: "configured-awaiting-quota-test", routable: false },
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", status: "configured-awaiting-quota-test", routable: false }
+];
+
 const CONFIGURED_MODEL_REGISTRY = [
   { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", category: "general", status: "configured-not-recently-tested" },
   { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", category: "general-code", status: "configured-not-recently-tested" },
@@ -45,7 +54,8 @@ const CONFIGURED_MODEL_REGISTRY = [
     name: model.speaker,
     category: "general-code",
     status: "configured-not-recently-tested"
-  }))
+  })),
+  ...STAGED_CLOUDFLARE_MODELS
 ];
 
 const AI_UNIVERSE_AGENTS = [
@@ -554,18 +564,21 @@ export default {
       }, 200, origin, allowedOrigin);
     }
     if (request.method === "GET" && url.pathname === "/models") {
+      const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
+        candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
+      );
       return response({
         ok: true,
-        registry_version: 1,
+        registry_version: 2,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
-          candidates: CANDIDATE_CLOUDFLARE_MODELS.length,
+          candidates: unconfiguredCandidates.length,
           active_verified: 0
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        candidates: CANDIDATE_CLOUDFLARE_MODELS,
-        note: "Configured means present in Worker code, not proven healthy. Candidates are not called or activated by this endpoint."
+        candidates: unconfiguredCandidates,
+        note: "Configured means registered in Worker code. Staged candidates remain unroutable until a real call is validated; configured is not the same as active."
       }, 200, origin, allowedOrigin);
     }
 
