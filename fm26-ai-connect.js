@@ -10,6 +10,8 @@
   const endpoint = String(window.FM26_AI_ENDPOINT || '').trim().replace(/\/+$/, '');
   let connectionState = endpoint ? 'checking' : 'local';
   let requestBusy = false;
+  let modelCatalog = [];
+  let aiSelection = 'collaboration';
   const ux = window.FM26UX;
 
   function save() {
@@ -30,23 +32,78 @@
     };
     const activeNames = Array.isArray(window.FM26AIProviderNames) ? window.FM26AIProviderNames : [];
     badge.textContent = connectionState === 'ready'
-      ? 'AI Universe connecté · ' + activeNames.length + ' IA'
+      ? 'AI Universe connecté · ' + activeNames.length + ' moteurs configurés'
       : (labels[connectionState] || labels.offline);
     badge.title = connectionState === 'ready'
-      ? 'Modèles actifs : ' + activeNames.join(', ')
+      ? 'Moteurs configurés (tests récents à confirmer) : ' + activeNames.join(', ')
       : 'Les conversations locales restent disponibles.';
+  }
+
+  function insertModelSelector(panel) {
+    const messages = panel.querySelector('#fm26-chat-messages');
+    if (!messages) return;
+
+    let control = panel.querySelector('.fm26-ai-model-control');
+    if (!control) {
+      control = document.createElement('div');
+      control.className = 'fm26-ai-model-control';
+      control.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin:12px 0;padding:10px;border:1px solid #ffffff20;border-radius:10px;background:#111126';
+      const label = document.createElement('label');
+      label.htmlFor = 'fm26-ai-model-select';
+      label.textContent = 'Choisir les IA pour cette discussion';
+      label.style.cssText = 'font-size:12px;font-weight:700;color:#d8cdf8';
+      const select = document.createElement('select');
+      select.id = 'fm26-ai-model-select';
+      select.setAttribute('aria-label', 'Choisir un mode ou un moteur IA');
+      select.style.cssText = 'width:100%;padding:9px;border-radius:8px;border:1px solid #ffffff30;background:#17172d;color:#fff';
+      select.addEventListener('change', function () {
+        aiSelection = select.value || 'collaboration';
+      });
+      control.appendChild(label);
+      control.appendChild(select);
+      messages.parentNode.insertBefore(control, messages);
+    }
+
+    const select = control.querySelector('select');
+    if (!select) return;
+    const signature = modelCatalog.map(model => model.id).join('|');
+    if (select.dataset.catalogSignature !== signature) {
+      const collaboration = document.createElement('option');
+      collaboration.value = 'collaboration';
+      collaboration.textContent = 'Collaboration — Gemma 4 + GLM-4.7 (2 IA)';
+      const council = document.createElement('option');
+      council.value = 'council';
+      council.textContent = 'Conseil des 7 — tous les moteurs (quota plus élevé)';
+      const options = [collaboration, council];
+      if (modelCatalog.length) {
+        const group = document.createElement('optgroup');
+        group.label = 'Choisir un seul moteur';
+        modelCatalog.forEach(model => {
+          const option = document.createElement('option');
+          option.value = 'model:' + model.id;
+          option.textContent = model.name + ' · ' + model.category;
+          group.appendChild(option);
+        });
+        options.push(group);
+      }
+      select.replaceChildren(...options);
+      select.dataset.catalogSignature = signature;
+      if (!options.some(option => option.value === aiSelection)) aiSelection = 'collaboration';
+    }
+    select.value = aiSelection;
   }
 
   function updateNotice() {
     const panel = document.querySelector('.fm26-conversation');
     if (!panel) return;
+    insertModelSelector(panel);
     const note = panel.querySelector('.fm26-choice-list + div + small.mu');
     if (note) {
       const names = Array.isArray(window.FM26AIProviderNames) && window.FM26AIProviderNames.length
         ? window.FM26AIProviderNames.join(', ')
         : 'les modèles disponibles sur Cloudflare';
       note.textContent = endpoint
-        ? 'AI Universe : ton message et un résumé de carrière peuvent être transmis aux IA activées (' + names + '). N’écris aucune information personnelle.'
+        ? 'AI Universe : choisis un moteur ou la collaboration ci-dessus. Le Conseil des 7 consomme davantage le quota gratuit partagé de Cloudflare. Évite les informations personnelles.'
         : 'Mode local : les réponses sont simulées dans le navigateur. Aucune IA externe n’est contactée.';
     }
     showState();
@@ -106,10 +163,13 @@
       const healthUrl = endpoint.replace(/\/chat\/?$/, '/health');
       const response = await fetch(healthUrl, { method: 'GET', cache: 'no-store' });
       const data = await response.json();
-      const activeNames = ['Google Gemma 4', 'Z.ai GLM-4.7-Flash'];
-      if (data && data.providers && data.providers.gemini) activeNames.push('Google Gemini');
-      if (data && data.providers && data.providers.mistral) activeNames.push('Mistral');
-      if (data && data.providers && data.providers.openai) activeNames.push('ChatGPT via OpenAI API');
+      modelCatalog = data && Array.isArray(data.chat_models)
+        ? data.chat_models.filter(model => model && model.id && model.name && model.selectable !== false)
+        : [];
+      window.FM26AIModelCatalog = modelCatalog.slice();
+      const activeNames = modelCatalog.length
+        ? modelCatalog.map(model => model.name)
+        : ['Google Gemma 4', 'Z.ai GLM-4.7-Flash'];
       window.FM26AIProviderNames = activeNames;
       connectionState = data && data.ready ? 'ready' : 'missing';
     } catch (_) {
@@ -137,10 +197,13 @@
 
       requestBusy = true;
       thread.messages.push({ from: 'me', text: message });
-      const waiting = {
-        from: 'them',
-        text: 'AI Universe : Gemma prépare une réponse, GLM la relit, puis les autres IA activées apportent leur avis.'
-      };
+      const selected = aiSelection;
+      const waitingText = selected === 'council'
+        ? 'AI Universe : le Conseil des 7 prépare ses avis. Ce mode utilise davantage le quota.'
+        : selected.indexOf('model:') === 0
+          ? 'AI Universe : le moteur sélectionné prépare sa réponse.'
+          : 'AI Universe : Gemma prépare une proposition et GLM la relit.';
+      const waiting = { from: 'them', text: waitingText };
       thread.messages.push(waiting);
       thread.messages = thread.messages.slice(-30);
       if (input) input.value = '';
@@ -161,7 +224,9 @@
             thread: { name: thread.name, role: thread.role },
             message,
             history,
-            context: gameContext(key)
+            context: gameContext(key),
+            aiMode: selected === 'council' ? 'council' : (selected.indexOf('model:') === 0 ? 'single' : 'collaboration'),
+            modelId: selected.indexOf('model:') === 0 ? selected.slice(6) : ''
           })
         });
         let data = {};
