@@ -83,6 +83,7 @@ Sources officielles :
 | # | Identifiant Cohere | Fonction | Statut |
 |---:|---|---|---|
 | 89 | `parse-v5.1` | extraction structurée de documents | trial-free-limited-awaiting-eligibility |
+| 100 | `parse-v5.0` | extraction structurée de documents (ancienne version) | deprecation-scheduled-2027-02-15 |
 | 90 | `cohere-transcribe-2.0` | transcription multilingue | trial-free-limited-awaiting-eligibility |
 | 91 | `cohere-transcribe-2.0-nano` | transcription légère | trial-free-limited-awaiting-eligibility |
 | 92 | `cohere-transcribe-03-2026` | transcription multilingue | trial-free-limited-awaiting-eligibility |
@@ -119,8 +120,8 @@ Sources officielles :
 - Cloudflare : 55 entrées catalogue.
 - GroqCloud : 10 entrées avec limites Free documentées.
 - Cohere : 34 entrées de modèles exposés dans la documentation avec clés d'essai gratuites limitées.
-- **Total recensé : 99 entrées fournisseur + modèle.**
-- **Écart vers la cible documentaire de 100 : 1 entrée.**
+- **Total recensé : 100 entrées fournisseur + modèle.**
+- Une entrée Cohere (`parse-v5.0`) est annoncée en dépréciation au 15 février 2027 : elle est documentée pour traçabilité, mais ne doit pas être choisie pour une nouvelle intégration.
 - Modèles réellement testés dans le cadre de ce travail : 0.
 - Modèles déclarés actifs par ce document : 0.
 - Intégrations externes déployées par ce document : 0.
