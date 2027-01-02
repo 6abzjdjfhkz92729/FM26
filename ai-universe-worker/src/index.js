@@ -1,3 +1,4 @@
+import { MODEL_CATALOG } from "./model-catalog.js";
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 6;
 const recentRequests = new Map();
@@ -672,24 +673,29 @@ export default {
       const selectableFamilies = new Set(DIRECT_CHAT_MODELS.map(model => model.family).filter(Boolean));
       const activeVerified = 0;
       const pendingLiveTest = Math.max(0, DIRECT_CHAT_MODELS.length - activeVerified);
-      const targetChatFamilies = 100;
+      const integratedCatalogEntries = MODEL_CATALOG.filter(model => model.integrationStatus === "worker-configured-awaiting-live-test").length;
+      const catalogueOnlyEntries = MODEL_CATALOG.length - integratedCatalogEntries;
       return response({
         ok: true,
-        registry_version: 6,
+        registry_version: 7,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
+          catalogued_total: MODEL_CATALOG.length,
+          worker_integrated: integratedCatalogEntries,
+          catalogue_only: catalogueOnlyEntries,
           selectable_chat: DIRECT_CHAT_MODELS.length,
           selectable_chat_families: selectableFamilies.size,
           pending_live_test: pendingLiveTest,
-          target_chat_families: targetChatFamilies,
-          missing_chat_families: Math.max(0, targetChatFamilies - selectableFamilies.size),
+          target_models: 100,
+          missing_integrations: catalogueOnlyEntries,
           specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
           active_verified: activeVerified
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
-        catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
+        catalogue_entries: MODEL_CATALOG.length,
+        model_catalog: MODEL_CATALOG,
         selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, family: model.family, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
