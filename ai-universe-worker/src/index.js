@@ -11,6 +11,63 @@ const CORE_AGENT_IDS = {
 
 // Additional Cloudflare-hosted models. They require no separate provider API key.
 // Optional model seats are attempted only when enabled in Worker configuration; failures are reported without paid fallback.
+
+const EXTERNAL_PROVIDER_CONFIG = {
+  groq: { endpoint: "https://api.groq.com/openai/v1/chat/completions", secretName: "GROQ_API_KEY" },
+  cohere: { endpoint: "https://api.cohere.ai/compatibility/v1/chat/completions", secretName: "COHERE_API_KEY" },
+  gemini: { endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", secretName: "GEMINI_API_KEY" }
+};
+const EXTERNAL_CHAT_MODELS = [
+  { id: "external:groq:openai/gpt-oss-20b", provider: "groq", providerModelId: "openai/gpt-oss-20b", name: "GPT-OSS 20B · Groq", family: "GPT-OSS", category: "general-reasoning", pricingStatus: "free-tier-limited" },
+  { id: "external:groq:openai/gpt-oss-120b", provider: "groq", providerModelId: "openai/gpt-oss-120b", name: "GPT-OSS 120B · Groq", family: "GPT-OSS", category: "reasoning-code", pricingStatus: "free-tier-limited" },
+  { id: "external:groq:qwen/qwen3.8-27b", provider: "groq", providerModelId: "qwen/qwen3.8-27b", name: "Qwen 3.8 27B · Groq", family: "Qwen", category: "multimodal-reasoning", pricingStatus: "free-tier-limited" },
+  { id: "external:cohere:north-mini-code-1.0", provider: "cohere", providerModelId: "north-mini-code-1.0", name: "North Mini Code · Cohere", family: "North", category: "agentic-coding", pricingStatus: "trial-free-with-rate-limits" },
+  { id: "external:cohere:command-a-reasoning-08-2025", provider: "cohere", providerModelId: "command-a-reasoning-08-2025", name: "Command A Reasoning · Cohere", family: "Command A", category: "reasoning-agentic", pricingStatus: "trial-free-with-rate-limits" },
+  { id: "external:cohere:command-a-plus-05-2026", provider: "cohere", providerModelId: "command-a-plus-05-2026", name: "Command A+ · Cohere", family: "Command A", category: "multimodal-reasoning", pricingStatus: "trial-free-with-rate-limits" },
+  { id: "external:gemini:gemini-3.8-flash", provider: "gemini", providerModelId: "gemini-3.8-flash", name: "Gemini 3.8 Flash", family: "Gemini 3", category: "general-reasoning", pricingStatus: "free-quota-must-be-confirmed" },
+  { id: "external:gemini:gemini-3.7-flash", provider: "gemini", providerModelId: "gemini-3.7-flash", name: "Gemini 3.7 Flash", family: "Gemini 3", category: "general-reasoning", pricingStatus: "free-quota-must-be-confirmed" },
+  { id: "external:gemini:gemini-3.6-flash", provider: "gemini", providerModelId: "gemini-3.6-flash", name: "Gemini 3.6 Flash", family: "Gemini 3", category: "general-multimodal", pricingStatus: "free-quota-must-be-confirmed" },
+  { id: "external:gemini:gemini-3.5-flash-lite", provider: "gemini", providerModelId: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite", family: "Gemini 3", category: "fast-general", pricingStatus: "free-quota-must-be-confirmed" }
+];
+function externalProvidersEnabled(env) {
+  return env.EXTERNAL_AI_ENABLED === "true" && env.EXTERNAL_AI_ZERO_COST_CONFIRMED === "true";
+}
+function getDirectChatModels(env) {
+  const configuredExternal = externalProvidersEnabled(env)
+    ? EXTERNAL_CHAT_MODELS.filter(model => {
+        const provider = EXTERNAL_PROVIDER_CONFIG[model.provider];
+        return Boolean(provider && env[provider.secretName]);
+      }).map(model => ({
+        id: model.id, name: model.name, family: model.family,
+        status: "external-provider-configured-awaiting-live-test",
+        fallbackAllowed: false, provider: model.provider
+      }))
+    : [];
+  return DIRECT_CHAT_MODELS.concat(configuredExternal);
+}
+async function askExternalProviderModel(env, model, messages, maxTokens) {
+  if (!externalProvidersEnabled(env)) throw new Error("EXTERNAL_AI_DISABLED_ZERO_COST_GUARD");
+  const provider = EXTERNAL_PROVIDER_CONFIG[model.provider];
+  const apiKey = provider && env[provider.secretName];
+  if (!provider || !apiKey) throw new Error("EXTERNAL_PROVIDER_SECRET_MISSING");
+  const upstream = await fetch(provider.endpoint, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: model.providerModelId, messages,
+      max_tokens: Math.min(Math.max(Number(maxTokens) || 500, 1), 1600),
+      temperature: 0.65
+    }),
+    signal: AbortSignal.timeout(90000)
+  });
+  const data = await upstream.json().catch(() => ({}));
+  if (!upstream.ok) {
+    const code = data && data.error && (data.error.message || data.error.code);
+    throw new Error("EXTERNAL_PROVIDER_HTTP_" + upstream.status + (code ? ": " + String(code).slice(0, 180) : ""));
+  }
+  return extractText(data);
+}
+
 const EXTRA_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", family: "Qwen", focus: "développement et systèmes joueurs", agentIds: ["ios_safari","responsive_css","css_arch","ui_components","rendering","memory_leaks","profiling","web_vitals","storage_local","save_migrations","serialization","data_validation","api_contracts","worker_runtime"] },
   { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", family: "GPT-OSS", focus: "programmation, presse et messagerie", agentIds: ["ai_orchestration","prompt_engineering","token_budget","rate_limits","fault_tolerance","logging","observability","security_web","xss","privacy","secrets","github_actions","ci_cd","deployment"] },
@@ -431,6 +488,8 @@ function extractText(result) {
 }
 
 async function askModel(env, model, messages, maxTokens = 500) {
+  const externalModel = EXTERNAL_CHAT_MODELS.find(item => item.id === model);
+  if (externalModel) return askExternalProviderModel(env, externalModel, messages, maxTokens);
   if (!env.AI || typeof env.AI.run !== "function") {
     throw new Error("AI_BINDING_MISSING");
   }
@@ -445,8 +504,14 @@ async function askModel(env, model, messages, maxTokens = 500) {
 }
 
 // AI Universe uses Workers AI only in the strict zero-euro configuration.
-function providerState(_env) {
-  return { gemini: false, mistral: false, openai: false };
+function providerState(env) {
+  const enabled = externalProvidersEnabled(env);
+  return {
+    gemini: enabled && Boolean(env.GEMINI_API_KEY),
+    groq: enabled && Boolean(env.GROQ_API_KEY),
+    cohere: enabled && Boolean(env.COHERE_API_KEY),
+    mistral: false, openai: false
+  };
 }
 
 function enabledProviderNames(states) {
@@ -690,29 +755,40 @@ export default {
       const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
         candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
       );
-      const selectableFamilies = new Set(DIRECT_CHAT_MODELS.map(model => model.family).filter(Boolean));
+      const selectableFamilies = new Set(getDirectChatModels(env).map(model => model.family).filter(Boolean));
       const activeVerified = 0;
-      const pendingLiveTest = Math.max(0, DIRECT_CHAT_MODELS.length - activeVerified);
+      const pendingLiveTest = Math.max(0, getDirectChatModels(env).length - activeVerified);
       const targetChatFamilies = 100;
       return response({
         ok: true,
-        registry_version: 6,
+        registry_version: 7,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
-          selectable_chat: DIRECT_CHAT_MODELS.length,
+          selectable_chat: getDirectChatModels(env).length,
           selectable_chat_families: selectableFamilies.size,
           pending_live_test: pendingLiveTest,
           target_chat_families: targetChatFamilies,
           missing_chat_families: Math.max(0, targetChatFamilies - selectableFamilies.size),
           specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
+          external_provider_candidates: EXTERNAL_CHAT_MODELS.length,
+          external_provider_selectable: EXTERNAL_CHAT_MODELS.filter(model => getDirectChatModels(env).some(item => item.id === model.id)).length,
           active_verified: activeVerified
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
         catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
-        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, family: model.family, status: model.status || "configured-not-recently-tested" })),
+        selectable_chat_models: getDirectChatModels(env).map(model => ({ id: model.id, name: model.name, family: model.family, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
+        external_provider_candidates: EXTERNAL_CHAT_MODELS.map(model => ({
+          id: model.id, name: model.name, provider: model.provider,
+          category: model.category, pricing_status: model.pricingStatus,
+          selectable: getDirectChatModels(env).some(item => item.id === model.id),
+          status: getDirectChatModels(env).some(item => item.id === model.id)
+            ? "provider-configured-awaiting-live-test"
+            : "catalogued-provider-key-and-zero-cost-confirmation-required"
+        })),
+        external_providers_enabled: externalProvidersEnabled(env),
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
         blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
         note: "Les modèles sélectionnables sont des routes de chat individuel, mais restent non vérifiés jusqu’à un appel réussi. Les spécialistes sont catalogués séparément et ne sont pas des chatbots. Le quota gratuit de 10 000 Neurons/jour est partagé entre tous les modèles."
@@ -728,12 +804,14 @@ export default {
         providers: {
           cloudflare_workers_ai: ready,
           gemini: external.gemini,
+          groq: external.groq,
+          cohere: external.cohere,
           mistral: external.mistral,
           openai: external.openai
         },
-        external_models: [],
+        external_models: EXTERNAL_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, provider: model.provider, configured: getDirectChatModels(env).some(item => item.id === model.id), active_verified: false })),
         models: [MODEL_ONE, MODEL_TWO],
-        chat_models: DIRECT_CHAT_MODELS.map(model => {
+        chat_models: getDirectChatModels(env).map(model => {
           const registryEntry = CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id);
           return {
             id: model.id,
@@ -756,7 +834,7 @@ export default {
         ai_universe_agents: AI_UNIVERSE_AGENTS,
         configured_cloudflare_backends: 2 + EXTRA_CLOUDFLARE_MODELS.length,
         specialist_seats_per_backend: { gemma: CORE_AGENT_IDS.gemma.length, glm: CORE_AGENT_IDS.glm.length, qwen: EXTRA_CLOUDFLARE_MODELS[0].agentIds.length, gpt_oss: EXTRA_CLOUDFLARE_MODELS[1].agentIds.length, granite: EXTRA_CLOUDFLARE_MODELS[2].agentIds.length, llama: EXTRA_CLOUDFLARE_MODELS[3].agentIds.length, mistral: EXTRA_CLOUDFLARE_MODELS[4].agentIds.length },
-        mode: "paid-providers-disabled-unless-explicitly-approved"
+        mode: externalProvidersEnabled(env) ? "external-provider-zero-cost-confirmed-by-operator" : "external-providers-disabled-by-default"
       }, 200, origin, allowedOrigin);
     }
 
@@ -945,11 +1023,11 @@ export default {
     // Qwen remains marked as awaiting a live test; it is never counted as verified here.
     const automaticCodingModel = requestedMode !== "council" && codingMode &&
       (!requestedModelId || requestedModelId === "collaboration")
-      ? DIRECT_CHAT_MODELS.find(model => model.id === "@cf/qwen/qwen2.5-coder-32b-instruct")
+      ? getDirectChatModels(env).find(model => model.id === "@cf/qwen/qwen2.5-coder-32b-instruct")
       : null;
     const selectedModel = automaticCodingModel || (
       requestedMode !== "council" && requestedModelId && requestedModelId !== "collaboration"
-        ? DIRECT_CHAT_MODELS.find(model => model.id === requestedModelId)
+        ? getDirectChatModels(env).find(model => model.id === requestedModelId)
         : null
     );
     if (requestedMode !== "council" && requestedModelId && requestedModelId !== "collaboration" && !selectedModel) {
@@ -1008,7 +1086,7 @@ export default {
     } catch (gemmaError) {
       // Fail over to another already-configured Cloudflare engine if Gemma is unavailable.
       // Stop immediately on a shared quota/rate-limit error to avoid wasting requests.
-      const fallbackModels = DIRECT_CHAT_MODELS.filter(model => model.id !== MODEL_ONE && model.fallbackAllowed === true);
+      const fallbackModels = getDirectChatModels(env).filter(model => model.id !== MODEL_ONE && model.fallbackAllowed === true);
       const fallbackMessages = [];
       let fallbackError = gemmaError;
       for (const model of fallbackModels) {
