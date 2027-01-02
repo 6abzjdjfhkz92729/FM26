@@ -19,8 +19,8 @@ assert.match(chat, /<option value="Développeur logiciel">/,
 assert.match(chat, /role:\s*document\.getElementById\("role"\)\.value/,
   "the selected role must be sent to the Worker");
 
-assert.match(worker, /const smokeModels = DIRECT_CHAT_MODELS\.filter\(model => model\.fallbackAllowed === false \|\| model\.id === MODEL_ONE \|\| model\.id === MODEL_TWO\)/,
-  "manual smoke-test batch must be built dynamically from the live direct-chat registry");
+assert.match(worker, /const smokeModels = DIRECT_CHAT_MODELS\\.map\\(model => \\(\\{/,
+  "manual smoke-test batch must be built dynamically from the direct-chat registry");
 for (const id of [
   "@cf/qwen/qwen2.5-coder-32b-instruct",
   "@cf/openai/gpt-oss-120b",
@@ -28,7 +28,7 @@ for (const id of [
   "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
   "@cf/daily-co/phonellm-mini-alpha-2"
 ]) assert.ok(worker.includes(id), "staged chat registry must retain " + id);
-assert.match(worker, /const selectableChatModels = DIRECT_CHAT_MODELS\.map\(/,
+assert.match(worker, /selectable_chat_models:\\s*DIRECT_CHAT_MODELS\\.map\\(/,
   "the published chat registry must be generated from direct chat models");
 
 console.log("AI Universe coding-route contract OK (static checks only; no model inference performed).");
