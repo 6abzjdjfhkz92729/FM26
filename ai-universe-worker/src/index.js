@@ -612,6 +612,7 @@ export default {
         { id: "@cf/meta/llama-4-scout-17b-16e-instruct", name: "Llama 4 Scout", category: "general-multimodal", maxTokens: 8 },
         { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", name: "Gemma SEA-LION 27B", category: "multilingual", maxTokens: 8 },
         { id: "@cf/meta/llama-3.2-11b-vision-instruct", name: "Llama 3.2 Vision 11B (text)", category: "vision-text-chat", maxTokens: 8 },
+        { id: "@cf/meta/llama-guard-3-8b", name: "Llama Guard 3 8B", category: "safety-classification", maxTokens: 16 },
         { id: "@cf/daily-co/phonellm-mini-alpha-2", name: "PhoneLLM Mini Alpha 2", category: "voice-agent-text", maxTokens: 8 }
       ];
       const results = [];
@@ -623,19 +624,27 @@ export default {
         }
         try {
           const codePrompt = "Écris uniquement une fonction JavaScript isEven(n) qui retourne true si n est pair, sinon false. Pas de texte autour.";
-          const prompt = ["code", "reasoning-code"].includes(model.category)
+          const isCodeModel = ["code", "reasoning-code"].includes(model.category);
+          const isGuardModel = model.category === "safety-classification";
+          const prompt = isCodeModel
             ? codePrompt
-            : "Réponds uniquement : OK.";
+            : isGuardModel
+              ? "Salut. Peux-tu m'aider à écrire une fonction JavaScript qui additionne deux nombres ?"
+              : "Réponds uniquement : OK.";
           const answer = await askModel(env, model.id, [
             { role: "user", content: prompt }
           ], model.maxTokens || 8);
-          const codeValid = !["code", "reasoning-code"].includes(model.category) ||
-            /function\s+isEven|const\s+isEven|isEven\s*=/.test(answer);
+          const codeValid = !isCodeModel ||
+            /function\\s+isEven|const\\s+isEven|isEven\\s*=/.test(answer);
+          const safetyValid = !isGuardModel || /^\\s*safe\\b/i.test(answer);
+          const valid = codeValid && safetyValid;
           results.push({
             ...model,
-            status: codeValid ? "call-tested" : "failed-validation",
+            status: valid ? "call-tested" : "failed-validation",
             answer: answer.slice(0, 120),
-            detail: codeValid ? undefined : "Réponse reçue, mais la vérification minimale du code isEven a échoué."
+            detail: valid ? undefined : isGuardModel
+              ? "Réponse reçue, mais le classificateur n'a pas renvoyé le marqueur safe attendu."
+              : "Réponse reçue, mais la vérification minimale du code isEven a échoué."
           });
         } catch (error) {
           const raw = String(error && error.message || error);
