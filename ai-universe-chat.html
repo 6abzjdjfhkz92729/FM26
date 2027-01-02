@@ -27,7 +27,7 @@ button{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color
 <header><div><h1>AI Universe</h1><p>Conversation avec les moteurs IA de FM26</p></div><span class="pill">Interface de discussion</span></header>
 <section class="panel">
 <div class="toolbar">
-<label>Moteur IA<select id="model"><option value="collaboration">Équipe AI Universe — collaboration</option><option value="@cf/google/gemma-4-26b-a4b-it">Google Gemma 4 26B A4B</option><option value="@cf/zai-org/glm-4.7-flash">Z.AI GLM-4.7-Flash</option><option value="@cf/qwen/qwen3.8-27b">Alibaba Qwen 3.8 27B</option><option value="@cf/openai/gpt-oss-20b">OpenAI GPT-OSS 20B</option><option value="@cf/ibm-granite/granite-4.0-h-micro">IBM Granite 4.0 H Micro</option><option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">Meta Llama 3.3 70B</option><option value="@cf/mistralai/mistral-small-3.1-24b-instruct">Mistral Small 3.1 24B</option><option value="@cf/qwen/qwen2.5-coder-32b-instruct">Qwen2.5-Coder 32B · code</option><option value="@cf/openai/gpt-oss-120b">GPT-OSS 120B · raisonnement et code</option><option value="@cf/meta/llama-4-scout-17b-16e-instruct">Llama 4 Scout · multimodal</option><option value="@cf/aisingapore/gemma-sea-lion-v4-27b-it">Gemma SEA-LION 27B · multilingue</option><option value="@cf/daily-co/phonellm-mini-alpha-2">PhoneLLM Mini Alpha 2 · dialogue</option></select></label>
+<label>Moteur IA<select id="model"><option value="collaboration">Équipe AI Universe — collaboration</option><option value="local-webgpu-qwen-coder">Qwen2.5-Coder 1.5B · local WebGPU · 1,6 Go VRAM estimés · non testé</option><option value="@cf/google/gemma-4-26b-a4b-it">Google Gemma 4 26B A4B</option><option value="@cf/zai-org/glm-4.7-flash">Z.AI GLM-4.7-Flash</option><option value="@cf/qwen/qwen3.8-27b">Alibaba Qwen 3.8 27B</option><option value="@cf/openai/gpt-oss-20b">OpenAI GPT-OSS 20B</option><option value="@cf/ibm-granite/granite-4.0-h-micro">IBM Granite 4.0 H Micro</option><option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">Meta Llama 3.3 70B</option><option value="@cf/mistralai/mistral-small-3.1-24b-instruct">Mistral Small 3.1 24B</option><option value="@cf/qwen/qwen2.5-coder-32b-instruct">Qwen2.5-Coder 32B · code</option><option value="@cf/openai/gpt-oss-120b">GPT-OSS 120B · raisonnement et code</option><option value="@cf/meta/llama-4-scout-17b-16e-instruct">Llama 4 Scout · multimodal</option><option value="@cf/aisingapore/gemma-sea-lion-v4-27b-it">Gemma SEA-LION 27B · multilingue</option><option value="@cf/daily-co/phonellm-mini-alpha-2">PhoneLLM Mini Alpha 2 · dialogue</option></select></label>
 <label>Interlocuteur<select id="role"><option value="Conseiller général">Conseiller général</option><option value="Architecte logiciel">Architecte logiciel</option><option value="Développeur logiciel">Développeur logiciel · mode code</option><option value="Expert programmation">Expert programmation</option><option value="Directeur sportif">Directeur sportif</option><option value="Entraîneur adjoint">Entraîneur adjoint</option><option value="Analyste tactique">Analyste tactique</option><option value="Responsable recrutement">Responsable recrutement</option><option value="Responsable communication">Responsable communication</option></select></label>
 <label>Nom affiché<input id="name" value="AI Universe" maxlength="80"></label>
 </div>
@@ -38,26 +38,177 @@ button{border:0;border-radius:10px;padding:0 20px;background:var(--accent);color
 <p style="margin-top:16px"><a class="back" href="./">← Retour à FM26</a></p>
 </main>
 <script>
-const endpoint="https://fm26-ai-universe.credonpourleboulot.workers.dev/chat";
-const modelSelect=document.getElementById("model");
-async function loadModelOptions(){
-  try{
-    const response=await fetch(endpoint.replace("/chat","/models"));
-    const data=await response.json();
-    if(!response.ok||!data.ok||!Array.isArray(data.selectable_chat_models)) throw new Error("Liste indisponible");
-    for(const model of data.selectable_chat_models){
-      let option=[...modelSelect.options].find(item=>item.value===model.id);
-      if(!option){option=document.createElement("option");option.value=model.id;modelSelect.append(option);}
-      option.textContent=model.name+(model.status==="call-tested"?" — testé":" — test non validé");
+const endpoint = "https://fm26-ai-universe.credonpourleboulot.workers.dev/chat";
+const modelSelect = document.getElementById("model");
+const form = document.getElementById("chatForm");
+const promptBox = document.getElementById("prompt");
+const messages = document.getElementById("messages");
+const statusBox = document.getElementById("status");
+const send = document.getElementById("send");
+const history = [];
+const LOCAL_MODEL_OPTION = "local-webgpu-qwen-coder";
+const LOCAL_MODEL_ID = "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC";
+let localEnginePromise = null;
+let localEngine = null;
+let localModelVerified = false;
+
+async function loadModelOptions() {
+  try {
+    const response = await fetch(endpoint.replace("/chat", "/models"));
+    const data = await response.json();
+    if (!response.ok || !data.ok || !Array.isArray(data.selectable_chat_models)) {
+      throw new Error("Liste indisponible");
     }
-    statusBox.textContent="Liste des moteurs chargée. Les modèles marqués « essai non validé » sont sélectionnables pour un test individuel, mais ne sont pas déclarés actifs.";
-  }catch(_){
-    statusBox.textContent="Liste locale affichée ; impossible de récupérer les nouveaux moteurs pour le moment.";
+    for (const model of data.selectable_chat_models) {
+      let option = [...modelSelect.options].find(item => item.value === model.id);
+      if (!option) {
+        option = document.createElement("option");
+        option.value = model.id;
+        modelSelect.append(option);
+      }
+      option.textContent = model.name + (model.status === "call-tested" ? " — testé" : " — test non validé");
+    }
+    statusBox.textContent = "Liste Cloudflare chargée. Les moteurs non testés ne sont pas déclarés actifs. Le moteur Qwen local fonctionne séparément, sur cet appareil.";
+  } catch (_) {
+    statusBox.textContent = "Liste locale affichée ; impossible de récupérer les moteurs Cloudflare pour le moment. Le mode local reste disponible si WebGPU est pris en charge.";
   }
 }
-const form=document.getElementById("chatForm"),promptBox=document.getElementById("prompt"),messages=document.getElementById("messages"),statusBox=document.getElementById("status"),send=document.getElementById("send");
-const history=[];
+
+function addMessage(speaker, text, user = false) {
+  const welcome = messages.querySelector(".welcome");
+  if (welcome) welcome.remove();
+  const element = document.createElement("article");
+  element.className = "msg" + (user ? " user" : "");
+  const title = document.createElement("div");
+  title.className = "speaker";
+  title.textContent = speaker;
+  const body = document.createElement("div");
+  body.textContent = text;
+  element.append(title, body);
+  messages.append(element);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function getLocalCoderEngine() {
+  if (localEngine && localModelVerified) return localEngine;
+  if (!navigator.gpu) {
+    throw new Error("WebGPU n'est pas disponible dans ce navigateur ou sur cet appareil. Utilise un moteur Cloudflare à la place.");
+  }
+  if (!localEnginePromise) {
+    localEnginePromise = (async () => {
+      statusBox.textContent = "Chargement de WebLLM et téléchargement initial du modèle local. Garde cette page ouverte…";
+      const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
+      const engine = await webllm.CreateMLCEngine(
+        LOCAL_MODEL_ID,
+        {
+          initProgressCallback: progress => {
+            statusBox.textContent = progress && progress.text
+              ? "Qwen local : " + progress.text
+              : "Chargement du modèle local…";
+          }
+        },
+        { context_window_size: 4096 }
+      );
+
+      statusBox.textContent = "Vérification locale : test de génération JavaScript…";
+      const probe = await engine.chat.completions.create({
+        messages: [{
+          role: "user",
+          content: "Écris uniquement une fonction JavaScript nommée isEven(n) qui retourne true si n est pair, sinon false. Sans Markdown ni explication."
+        }],
+        temperature: 0.1,
+        max_tokens: 96
+      });
+      const probeText = String(probe && probe.choices && probe.choices[0] && probe.choices[0].message && probe.choices[0].message.content || "");
+      if (!/function\s+isEven|const\s+isEven|isEven\s*=/.test(probeText)) {
+        throw new Error("Le modèle local a répondu, mais le test de génération JavaScript n'a pas été validé.");
+      }
+
+      localEngine = engine;
+      localModelVerified = true;
+      const option = [...modelSelect.options].find(item => item.value === LOCAL_MODEL_OPTION);
+      if (option) option.textContent = "Qwen2.5-Coder 1.5B · local WebGPU · test réussi sur cet appareil";
+      return engine;
+    })().catch(error => {
+      localEnginePromise = null;
+      throw error;
+    });
+  }
+  return localEnginePromise;
+}
+
 loadModelOptions();
-function addMessage(speaker,text,user=false){const welcome=messages.querySelector(".welcome");if(welcome)welcome.remove();const el=document.createElement("article");el.className="msg"+(user?" user":"");const title=document.createElement("div");title.className="speaker";title.textContent=speaker;const body=document.createElement("div");body.textContent=text;el.append(title,body);messages.append(el);messages.scrollTop=messages.scrollHeight}
-form.addEventListener("submit",async e=>{e.preventDefault();const message=promptBox.value.trim();if(!message)return;addMessage("Toi",message,true);history.push({role:"user",content:message});promptBox.value="";send.disabled=true;statusBox.textContent="Les IA préparent leurs réponses…";try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,app:"ai-universe",modelId:document.getElementById("model").value,thread:{name:document.getElementById("name").value.trim()||"AI Universe",role:document.getElementById("role").value},context:{project:"AI Universe / FM26"},history:history.slice(-8)})});let data;try{data=await res.json()}catch{throw new Error("Réponse illisible du serveur (HTTP "+res.status+").")}if(!res.ok||!data.ok)throw new Error(data.error||("Erreur serveur HTTP "+res.status));for(const item of (data.messages||[])){addMessage(item.speaker||"IA",item.text||"");history.push({role:"assistant",content:(item.speaker||"IA")+": "+(item.text||"")})}statusBox.textContent=data.warning||"Réponses reçues. Tu peux continuer la conversation."; }catch(err){addMessage("Erreur",err.message);statusBox.textContent="Vérifie que le service est disponible. Si le quota Cloudflare est atteint, les réponses reprendront après réinitialisation du quota."}finally{send.disabled=false;promptBox.focus()}});
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const message = promptBox.value.trim();
+  if (!message) return;
+
+  const modelId = modelSelect.value;
+  addMessage("Toi", message, true);
+  history.push({ role: "user", content: message });
+  promptBox.value = "";
+  send.disabled = true;
+  statusBox.textContent = "Les IA préparent leurs réponses…";
+
+  try {
+    if (modelId === LOCAL_MODEL_OPTION) {
+      const engine = await getLocalCoderEngine();
+      const completion = await engine.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: "Tu es Qwen2.5-Coder, un assistant de programmation local. Réponds en français. Pour une demande de code, fournis un exemple complet, indique où l'intégrer et précise ce qui n'a pas été testé. N'affirme jamais avoir modifié le dépôt ou exécuté des tests."
+          },
+          ...history.slice(-8)
+        ],
+        temperature: 0.2,
+        max_tokens: 900
+      });
+      const answer = String(completion && completion.choices && completion.choices[0] && completion.choices[0].message && completion.choices[0].message.content || "").trim();
+      if (!answer) throw new Error("Qwen local n'a renvoyé aucun texte.");
+      addMessage("Qwen2.5-Coder 1.5B · local WebGPU", answer);
+      history.push({ role: "assistant", content: "Qwen local : " + answer });
+      statusBox.textContent = "Réponse générée sur cet appareil. Le test JavaScript initial a réussi ; aucun appel au Worker ni quota Cloudflare n'a été utilisé.";
+    } else {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          app: "ai-universe",
+          modelId,
+          thread: {
+            name: document.getElementById("name").value.trim() || "AI Universe",
+            role: document.getElementById("role").value
+          },
+          context: { project: "AI Universe / FM26" },
+          history: history.slice(-8)
+        })
+      });
+      let data;
+      try {
+        data = await response.json();
+      } catch (_) {
+        throw new Error("Réponse illisible du serveur (HTTP " + response.status + ").");
+      }
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || ("Erreur serveur HTTP " + response.status));
+      }
+      for (const item of data.messages || []) {
+        const speaker = item.speaker || "IA";
+        const text = item.text || "";
+        addMessage(speaker, text);
+        history.push({ role: "assistant", content: speaker + ": " + text });
+      }
+      statusBox.textContent = data.warning || "Réponses reçues. Tu peux continuer la conversation.";
+    }
+  } catch (error) {
+    addMessage("Erreur", String(error && error.message || error));
+    statusBox.textContent = "Vérifie la disponibilité du moteur choisi. Le mode local ne consomme pas le quota Cloudflare ; le mode Cloudflare reste soumis au quota gratuit du compte.";
+  } finally {
+    send.disabled = false;
+    promptBox.focus();
+  }
+});
 </script></body></html>
