@@ -193,3 +193,22 @@ Modèles nécessitant Workers Paid/crédits prépayés, APIs payantes, hébergem
 - Hugging Face Inference Providers pricing: https://huggingface.co/docs/inference-providers/main/pricing
 - SEA-LION API and deployment options: https://sea-lion.ai/try-sea-lion/
 - Devstral Small 2 model card: https://huggingface.co/RedHatAI/Devstral-Small-2-24B-Instruct-2512
+
+
+## Mise à jour de conformité — NVIDIA NIM (2 janvier 2027)
+
+Le catalogue NVIDIA affiche actuellement plusieurs modèles orientés programmation ou agents, notamment MiniMax M3.1 Flash, Nemotron 3.5 Super VL et Laguna XS 2.1. Leur étiquette « Free Endpoint » ne suffit toutefois pas à en faire des intégrations utilisables dans AI Universe.
+
+Les conditions officielles NVIDIA API Trial Terms indiquent que l'accord ne peut être accepté que par une personne majeure selon la loi du pays d'utilisation. Elles encadrent aussi les API d'essai comme des services de prototypage, recherche, développement et évaluation ; l'utilisation en production, notamment pour servir de vrais utilisateurs finaux, requiert une licence NVIDIA AI Enterprise. La FAQ NVIDIA confirme la séparation entre accès de développement et usage de production.
+
+Décision pour ce projet :
+- aucun compte d'essai NVIDIA, aucune clé API et aucun appel ne sont créés ou demandés ;
+- aucun endpoint NVIDIA Free n'est ajouté au Worker ni présenté comme moteur opérationnel ;
+- les références NVIDIA restent de la veille documentaire uniquement ;
+- elles ne seront reconsidérées que si une voie d'accès et une licence adaptées sont légalement disponibles, sans contourner les conditions d'âge ni les restrictions de production.
+
+Sources officielles :
+- Conditions d'essai NVIDIA API (PDF) : https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf
+- FAQ officielle NVIDIA NIM : https://docs.api.nvidia.com/nim/docs/product
+- Catalogue de modèles NVIDIA : https://build.nvidia.com/models?q=coding
+
