@@ -31,17 +31,24 @@ if (!oidcRequestUrl || !oidcRequestToken) {
     if (!oidcResponse.ok || !token) {
       throw new Error("Impossible d'obtenir le jeton OIDC de GitHub Actions (HTTP " + oidcResponse.status + ").");
     }
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + token,
-        "Origin": "https://6abzjdjfhkz92729.github.io",
-        "Content-Type": "application/json"
-      },
-      body: "{}",
-      signal: AbortSignal.timeout(180000)
-    });
-    const data = await response.json().catch(() => ({}));
+    let response;
+    let data = {};
+    for (let attempt = 0; attempt < 6; attempt++) {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Origin": "https://6abzjdjfhkz92729.github.io",
+          "Content-Type": "application/json"
+        },
+        body: "{}",
+        signal: AbortSignal.timeout(180000)
+      });
+      data = await response.json().catch(() => ({}));
+      // A just-deployed Worker can take a moment to reach every edge location.
+      if (response.status !== 404 || attempt === 5) break;
+      await new Promise(resolve => setTimeout(resolve, 1800));
+    }
     if (Array.isArray(data.results)) results.push(...data.results);
     console.log("Worker smoke-test HTTP " + response.status + ".");
     if (!response.ok) endpointError = "Le Worker a répondu HTTP " + response.status + " — " + String(data.error || "erreur inconnue") + (data.diagnostics ? " (" + JSON.stringify(data.diagnostics) + ")" : "") + ".";
