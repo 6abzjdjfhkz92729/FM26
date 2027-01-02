@@ -7,8 +7,8 @@ Les tests d'inférence Workers AI sont réservés au workflow manuel avec l'opti
 - Huit modèles sont appelés séquentiellement par le binding `env.AI`.
 - Chaque moteur reçoit le même petit exercice : écrire une fonction JavaScript `isEven(n)`.
 - Chaque réponse est limitée à 120 tokens.
-- `call-tested` est attribué uniquement après un appel réel renvoyant une signature de fonction reconnue.
-- Une réponse non vide sans la fonction demandée devient `failed-validation`.
+- `call-tested` est attribué uniquement après un appel réel renvoyant une signature de fonction et une expression de parité reconnues.
+- Une réponse sans fonction `isEven(n)` ou sans expression de parité (`% 2` ou `& 1`) devient `failed-validation`.
 - Les erreurs de quota, paiement requis, limite ou autorisation arrêtent le lot ; les modèles restants deviennent `not-run`.
 - Rien dans ce test ne déclenche un passage à un plan payant, ne consomme des crédits prépayés ou ne bascule vers un fournisseur tiers.
 - Même un résultat `call-tested` ne met pas automatiquement à jour `active_verified`. Il indique seulement que l'appel de test a réussi à cet instant.
