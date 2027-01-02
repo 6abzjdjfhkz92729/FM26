@@ -12,7 +12,7 @@
     header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#845cf5,#3c8acb);display:grid;place-items:center;font-size:23px;font-weight:800;box-shadow:0 10px 35px #7654db44}
     .eyebrow{margin:0;color:#b9a7f7;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.brand h1{font-size:22px;margin:2px 0 0}.header-links{display:flex;gap:15px;flex-wrap:wrap;font-size:13px}
     .intro{margin:20px 0 24px}.intro h2{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:7px 0}.intro p{max-width:760px;color:var(--muted);margin:0}
-    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(180deg,#1b1b31,#131321);border:1px solid var(--line);border-radius:16px}.stat{padding:14px 16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:26px;letter-spacing:-.03em}.stat span{color:var(--muted);font-size:11px;display:block}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(180deg,#1b1b31,#131321);border:1px solid var(--line);border-radius:16px}.stat{padding:14px 16px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:26px;letter-spacing:-.03em}.stat span{color:var(--muted);font-size:11px;display:block}
     .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}.panel{padding:18px}.panel h3{margin:0 0 13px;font-size:16px}
     .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.field label{display:block;color:#c7c4d7;font-weight:650;font-size:12px;margin-bottom:7px}
     select,textarea{width:100%;border:1px solid #ffffff24;background:#0e0e1b;color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}select:focus,textarea:focus{border-color:var(--violet)}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}
@@ -42,9 +42,10 @@
       <p>Choisis un modèle pour lui parler individuellement ou lance une analyse collective. Les réponses affichent le nom du moteur qui les a réellement produites. Les candidats payants, dépréciés ou spécialisés restent signalés séparément.</p>
     </section>
     <section class="stats" aria-label="État des moteurs">
-      <div class="stat"><small>Moteurs sélectionnables</small><strong id="selectableCount">—</strong><span>Enregistrés dans le routage du Worker</span></div>
-      <div class="stat"><small>Moteurs configurés</small><strong id="configuredCount">—</strong><span>Modèles et candidats enregistrés</span></div>
-      <div class="stat"><small>Appels validés récemment</small><strong id="verifiedCount">—</strong><span>Succès confirmés par le registre</span></div>
+      <div class="stat"><small>Moteurs sélectionnables</small><strong id="selectableCount">—</strong><span>Identifiants routables</span></div>
+      <div class="stat"><small>Familles distinctes</small><strong id="familyCount">—</strong><span>Objectif : 100 familles</span></div>
+      <div class="stat"><small>Sans test validé</small><strong id="pendingTestCount">—</strong><span>Appel réel encore nécessaire</span></div>
+      <div class="stat"><small>Appels validés</small><strong id="verifiedCount">—</strong><span>Succès confirmés par le registre</span></div>
     </section>
     <div class="layout">
       <main>
@@ -115,8 +116,9 @@
     var configured=Array.isArray(data.configured_models)?data.configured_models:[];
     var selectable=Array.isArray(data.selectable_chat_models)?data.selectable_chat_models:[];
     state.models=selectable;
-    $('selectableCount').textContent=String(selectable.length);
-    $('configuredCount').textContent=String(data.counts&&data.counts.configured!=null?data.counts.configured:configured.length);
+    $('selectableCount').textContent=String(data.counts&&data.counts.selectable_chat!=null?data.counts.selectable_chat:selectable.length);
+    $('familyCount').textContent=String(data.counts&&data.counts.selectable_chat_families!=null?data.counts.selectable_chat_families:'—');
+    $('pendingTestCount').textContent=String(data.counts&&data.counts.pending_live_test!=null?data.counts.pending_live_test:selectable.length);
     $('verifiedCount').textContent=String(data.counts&&data.counts.active_verified!=null?data.counts.active_verified:0);
     var select=$('engine');select.innerHTML='';
     var collective=document.createElement('option');collective.value='collaboration';collective.textContent='Collaboration · plusieurs moteurs';select.appendChild(collective);
@@ -148,7 +150,9 @@
     });
     if(!seen||!Object.keys(seen).length){catalogue.textContent='Aucun candidat supplémentaire.';}
     var waitingCount=selectable.filter(function(model){return model.status==='selectable-awaiting-live-test';}).length;
-    $('engineHint').textContent=selectable.length+' moteurs sont sélectionnables individuellement, dont '+waitingCount+' identifiants en attente d’un test réel. GPT-OSS 120B est une variante de la famille GPT-OSS déjà représentée par le 20B. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
+    var familyCount=Number(data.counts&&data.counts.selectable_chat_families||0);
+    var missingFamilies=Number(data.counts&&data.counts.missing_chat_families||0);
+    $('engineHint').textContent=selectable.length+' identifiants sélectionnables couvrent '+familyCount+' familles distinctes ; '+missingFamilies+' familles manquent pour atteindre l’objectif de 100. '+(data.counts&&data.counts.pending_live_test||0)+' identifiants n’ont pas encore de test réel validé. Les variantes d’une même famille ne sont pas comptées deux fois. Les modèles spécialisés restent séparés du chat texte. La collaboration standard utilise Gemma + GLM ; le Conseil des 7 consomme davantage de quota.';
   }
   async function loadRegistry(){
     $('refresh').disabled=true;
