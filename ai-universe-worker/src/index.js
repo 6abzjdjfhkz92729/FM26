@@ -763,9 +763,17 @@ export default {
           candidates: unconfiguredCandidates.length,
           active_verified: 0
         },
+        providers: {
+          cloudflare_workers_ai: Boolean(env.AI && typeof env.AI.run === "function"),
+          groq: Boolean(env.GROQ_API_KEY),
+          cohere: Boolean(env.COHERE_API_KEY)
+        },
         configured_models: CONFIGURED_MODEL_REGISTRY,
         catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
-        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
+        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({
+          id: model.id, name: model.name, provider: model.provider || "cloudflare",
+          status: model.status || "configured-not-recently-tested"
+        })),
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
         blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
