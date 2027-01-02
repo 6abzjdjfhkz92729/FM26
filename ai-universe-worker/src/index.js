@@ -665,7 +665,7 @@ export default {
         ok: results.length === smokeModels.length && results.every(item => item.status === "call-tested"),
         mode: "short-sequential-smoke-test",
         results,
-        note: "Un test réussi confirme un appel court, pas encore l'activation dans le routage normal."
+        note: "call-tested confirme un appel réel avec une fonction JavaScript et une logique de parité détectées ; le registre actif vérifié reste séparé."
       }, 200, origin, allowedOrigin);
     }
     if (request.method === "GET" && url.pathname === "/models") {
