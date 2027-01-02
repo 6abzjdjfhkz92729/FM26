@@ -12,11 +12,11 @@ const CORE_AGENT_IDS = {
 // Additional Cloudflare-hosted models. They require no separate provider API key.
 // Optional model seats are attempted only when enabled in Worker configuration; failures are reported without paid fallback.
 const EXTRA_CLOUDFLARE_MODELS = [
-  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", focus: "développement et systèmes joueurs", agentIds: ["ios_safari","responsive_css","css_arch","ui_components","rendering","memory_leaks","profiling","web_vitals","storage_local","save_migrations","serialization","data_validation","api_contracts","worker_runtime"] },
-  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", focus: "programmation, presse et messagerie", agentIds: ["ai_orchestration","prompt_engineering","token_budget","rate_limits","fault_tolerance","logging","observability","security_web","xss","privacy","secrets","github_actions","ci_cd","deployment"] },
-  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", focus: "programmation, sauvegardes et performance", agentIds: ["unit_tests","integration_tests","e2e_tests","regression_tests","test_fixtures","mocking","property_tests","debugging","code_review","refactoring","lint_quality","accessibility_code","i18n","deterministic_rng"] },
-  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", focus: "programmation, qualité et sécurité", agentIds: ["match_state","match_events_code","substitution_code","referee_logic","tactics_engine","player_progression_code","transfer_engine","inbox_engine","career_persistence","data_consistency","match_balance","competition_rules","calendar_logic","player_roles","training_design"] },
-  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
+  { id: "@cf/qwen/qwen3.8-27b", speaker: "Qwen 3.8 27B", family: "Qwen", focus: "développement et systèmes joueurs", agentIds: ["ios_safari","responsive_css","css_arch","ui_components","rendering","memory_leaks","profiling","web_vitals","storage_local","save_migrations","serialization","data_validation","api_contracts","worker_runtime"] },
+  { id: "@cf/openai/gpt-oss-20b", speaker: "OpenAI GPT-OSS 20B", family: "GPT-OSS", focus: "programmation, presse et messagerie", agentIds: ["ai_orchestration","prompt_engineering","token_budget","rate_limits","fault_tolerance","logging","observability","security_web","xss","privacy","secrets","github_actions","ci_cd","deployment"] },
+  { id: "@cf/ibm-granite/granite-4.0-h-micro", speaker: "IBM Granite 4.0 H Micro", family: "Granite", focus: "programmation, sauvegardes et performance", agentIds: ["unit_tests","integration_tests","e2e_tests","regression_tests","test_fixtures","mocking","property_tests","debugging","code_review","refactoring","lint_quality","accessibility_code","i18n","deterministic_rng"] },
+  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", speaker: "Meta Llama 3.3 70B", family: "Llama 3", focus: "programmation, qualité et sécurité", agentIds: ["match_state","match_events_code","substitution_code","referee_logic","tactics_engine","player_progression_code","transfer_engine","inbox_engine","career_persistence","data_consistency","match_balance","competition_rules","calendar_logic","player_roles","training_design"] },
+  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", speaker: "Mistral Small 3.1 24B", family: "Mistral Small", focus: "UX et direction produit", agentIds: ["morale_dynamics","club_finance","scouting","youth_academy","media_sim","ux_navigation","ux_feedback","visual_hierarchy","touch_interactions","design_system","game_economy","career_immersion","feature_priorities","player_experience","release_quality"] }
 ];
 
 const CANDIDATE_CLOUDFLARE_MODELS = [
@@ -90,13 +90,13 @@ const STAGED_CLOUDFLARE_MODELS = [
 // Models selectable for explicit single-engine tests. Only established engines are eligible
 // for automatic fallback; staged models never receive traffic unless the user selects them.
 const DIRECT_CHAT_MODELS = [
-  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", status: "configured-not-recently-tested", fallbackAllowed: true },
-  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", status: "configured-not-recently-tested", fallbackAllowed: true },
+  { id: MODEL_ONE, name: "Google Gemma 4 26B A4B", family: "Gemma", status: "configured-not-recently-tested", fallbackAllowed: true },
+  { id: MODEL_TWO, name: "Z.AI GLM-4.7-Flash", family: "GLM", status: "configured-not-recently-tested", fallbackAllowed: true },
   ...EXTRA_CLOUDFLARE_MODELS.map(model => ({
-    id: model.id, name: model.speaker, status: "configured-not-recently-tested", fallbackAllowed: false
+    id: model.id, name: model.speaker, family: model.family, status: "configured-not-recently-tested", fallbackAllowed: false
   })),
   ...STAGED_CLOUDFLARE_MODELS.filter(model => model.routable).map(model => ({
-    id: model.id, name: model.name, status: model.status, fallbackAllowed: false
+    id: model.id, name: model.name, family: model.family, status: model.status, fallbackAllowed: false
   }))
 ];
 
@@ -669,20 +669,28 @@ export default {
       const unconfiguredCandidates = CANDIDATE_CLOUDFLARE_MODELS.filter(
         candidate => !CONFIGURED_MODEL_REGISTRY.some(model => model.id === candidate.id)
       );
+      const selectableFamilies = new Set(DIRECT_CHAT_MODELS.map(model => model.family).filter(Boolean));
+      const activeVerified = 0;
+      const pendingLiveTest = Math.max(0, DIRECT_CHAT_MODELS.length - activeVerified);
+      const targetChatFamilies = 100;
       return response({
         ok: true,
-        registry_version: 5,
+        registry_version: 6,
         counts: {
           configured: CONFIGURED_MODEL_REGISTRY.length,
           configured_recently_tested: 0,
           selectable_chat: DIRECT_CHAT_MODELS.length,
+          selectable_chat_families: selectableFamilies.size,
+          pending_live_test: pendingLiveTest,
+          target_chat_families: targetChatFamilies,
+          missing_chat_families: Math.max(0, targetChatFamilies - selectableFamilies.size),
           specialists: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")).length,
           candidates: unconfiguredCandidates.length,
-          active_verified: 0
+          active_verified: activeVerified
         },
         configured_models: CONFIGURED_MODEL_REGISTRY,
         catalogue_entries: CONFIGURED_MODEL_REGISTRY.length + unconfiguredCandidates.length,
-        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, status: model.status || "configured-not-recently-tested" })),
+        selectable_chat_models: DIRECT_CHAT_MODELS.map(model => ({ id: model.id, name: model.name, family: model.family, status: model.status || "configured-not-recently-tested" })),
         candidates: unconfiguredCandidates,
         specialist_models: STAGED_CLOUDFLARE_MODELS.filter(model => String(model.status).startsWith("specialist")),
         blocked_models: STAGED_CLOUDFLARE_MODELS.filter(model => !model.routable && !String(model.status).startsWith("specialist")),
