@@ -62,3 +62,23 @@ Le précédent rapport de test réel du dépôt signale que Qwen2.5-Coder 32B av
 - Fiche Qwen2.5-Coder 32B : https://developers.cloudflare.com/workers-ai/models/qwen2.5-coder-32b-instruct/
 - Tarification Workers AI : https://developers.cloudflare.com/workers-ai/platform/pricing/
 - Dépréciations Cloudflare du 20 novembre 2026 : https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/
+
+
+## Moteur supplémentaire sans quota Cloudflare : exécution locale WebGPU
+
+L'interface contient une option locale séparée : `Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC`, exécutée avec WebLLM dans le navigateur via WebGPU.
+
+- La liste officielle WebLLM contient cette variante quantifiée ; la mémoire GPU estimée est d'environ 1,6 Go et le contexte configuré est limité à 4 096 tokens.
+- Le modèle est chargé à la demande : aucun téléchargement n'est lancé tant que l'utilisateur n'a pas choisi l'option locale et envoyé un message.
+- Le premier usage télécharge les fichiers du modèle ; les appels suivants peuvent réutiliser les ressources mises en cache par le navigateur.
+- WebGPU est obligatoire. Si l'API `navigator.gpu` est absente ou si l'initialisation échoue, l'interface affiche une erreur et conserve les modèles Cloudflare.
+- Un appel local de vérification demande une fonction JavaScript `isEven`. L'option n'est marquée « test réussi sur cet appareil » que si la réponse réelle contient la fonction demandée.
+- Ce moteur local n'est pas compté dans `/models` ni dans `active_verified` du Worker : le succès ne prouve que le fonctionnement sur le navigateur et l'appareil courants.
+
+Cette voie est sans coût d'inférence cloud et sans API key, mais elle dépend des capacités GPU locales et du téléchargement initial. Elle ne doit pas être présentée comme une disponibilité universelle.
+
+Sources :
+- WebLLM — liste des modèles intégrés : https://webllm.mlc.ai/models/
+- WebLLM — installation CDN et compatibilité WebGPU : https://webllm.mlc.ai/docs/user/get_started.html
+- WebLLM — chargement et exécution d'un modèle : https://webllm.mlc.ai/docs/user/basic_usage.html
+- Qwen2.5-Coder 1.5B Instruct — fiche et licence Apache 2.0 : https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct
