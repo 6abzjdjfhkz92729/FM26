@@ -37,7 +37,10 @@ const CANDIDATE_CLOUDFLARE_MODELS = [
   { id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B A3B", category: "general-reasoning-code", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
   { id: "@cf/nvidia/nemotron-3-120b-a12b", name: "NVIDIA Nemotron 3 120B", category: "agentic-reasoning", status: "deprecated-excluded", activation_allowed: false, note: "Déprécié par Cloudflare le 20 novembre 2026 ; ne pas router." },
   { id: "@cf/thinkingmachines/inkling-2-small", name: "Inkling 2 Small", category: "general-multimodal-reasoning", status: "paid-required-excluded", activation_allowed: false, note: "Cloudflare indique explicitement que le plan Paid ou des crédits prépayés sont requis ; exclu du budget 0 €." },
-  { id: "@cf/google/gemma-3-12b-it", name: "Gemma 3 12B", category: "general-multimodal", status: "deprecated", activation_allowed: false, note: "Modèle déprécié par Cloudflare le 30 mai 2026 ; ne pas intégrer au routage." }
+  { id: "@cf/google/gemma-3-12b-it", name: "Gemma 3 12B", category: "general-multimodal", status: "deprecated", activation_allowed: false, note: "Modèle déprécié par Cloudflare le 30 mai 2026 ; ne pas intégrer au routage." },
+  { id: "@cf/moondream/moondream3.1-9B-A2B", name: "Moondream 3.1 9B A2B", category: "vision-image-understanding", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle vision spécialisé (questions sur image, légendes, détection et coordonnées) ; ne remplace pas un chatbot texte. Appel réel et quota à vérifier." },
+  { id: "@cf/openai/whisper-large-v3-turbo", name: "Whisper Large V3 Turbo", category: "audio-transcription", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Transcription audio et traduction vocale ; adaptateur audio nécessaire, non sélectionnable dans le chat texte actuel." },
+  { id: "@cf/qwen/qwen3-embedding-0.6b", name: "Qwen3 Embedding 0.6B", category: "text-embeddings", status: "specialist-candidate-not-tested", activation_allowed: false, note: "Modèle d'embeddings pour recherche sémantique et classement ; ne génère pas de réponses conversationnelles." }
 ];
 
 // Candidate chat models are selectable only for explicit, individual manual tests.
