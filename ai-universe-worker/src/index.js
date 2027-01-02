@@ -709,9 +709,10 @@ export default {
         chat_models: DIRECT_CHAT_MODELS.map(model => ({
           id: model.id,
           name: model.name,
-          category: "general",
-          status: "configured-not-recently-tested",
-          selectable: true
+          category: CONFIGURED_MODEL_REGISTRY.find(entry => entry.id === model.id)?.category || "general",
+          status: model.status || "configured-not-recently-tested",
+          selectable: true,
+          fallback_allowed: Boolean(model.fallbackAllowed)
         })),
         extra_cloudflare_models: EXTRA_CLOUDFLARE_MODELS.map(model => ({
           id: model.id,
